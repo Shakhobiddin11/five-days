@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { PublicSession } from '../evidence/public';
 import { ACTOR_LABEL, ACTOR_ORDER, PHASE_LABEL, WF } from './copy.ru';
 import type { WorklogPhase } from '../evidence/types';
@@ -8,6 +8,7 @@ import styles from './Workflow.module.css';
 
 const PHASES = Object.keys(PHASE_LABEL) as WorklogPhase[];
 const TYPES: EntryType[] = ['all', 'prompt', 'ai-error', 'my-fix'];
+export const INITIAL_SESSIONS = 8;
 
 export function Timeline({ sessions }: { sessions: readonly PublicSession[] }) {
   const id = useId();
@@ -18,7 +19,15 @@ export function Timeline({ sessions }: { sessions: readonly PublicSession[] }) {
   });
   const actors = ACTOR_ORDER.filter((a) => sessions.some((s) => s.actor === a));
   const phases = PHASES.filter((p) => sessions.some((s) => s.phase === p));
+  const [expanded, setExpanded] = useState(false);
+  const list = useRef<HTMLOListElement>(null);
   const shown = filterSessions(sessions, filter);
+  const filtered =
+    filter.actor !== 'all' || filter.phase !== 'all' || filter.type !== 'all';
+  // Progressive disclosure: the first sessions, then the rest on request.
+  // A filter always shows every match.
+  const visible =
+    expanded || filtered ? shown : shown.slice(0, INITIAL_SESSIONS);
 
   return (
     <div>
@@ -81,11 +90,11 @@ export function Timeline({ sessions }: { sessions: readonly PublicSession[] }) {
         </label>
       </div>
       <p className={styles.count} role="status">
-        {WF.shown(shown.length, sessions.length)}
+        {WF.shown(visible.length, sessions.length)}
       </p>
-      {shown.length ? (
-        <ol className={styles.timeline}>
-          {shown.map((s) => (
+      {visible.length ? (
+        <ol className={styles.timeline} ref={list}>
+          {visible.map((s) => (
             <li key={s.id}>
               <SessionCard session={s} />
             </li>
@@ -94,6 +103,25 @@ export function Timeline({ sessions }: { sessions: readonly PublicSession[] }) {
       ) : (
         <p className={styles.muted}>{WF.emptyFilter}</p>
       )}
+      {visible.length < shown.length ? (
+        <button
+          type="button"
+          className={`button button-secondary ${styles.more}`}
+          onClick={() => {
+            setExpanded(true);
+            // The button disappears: keep focus on the first new session.
+            requestAnimationFrame(() =>
+              list.current
+                ?.querySelector<HTMLElement>(
+                  `li:nth-child(${INITIAL_SESSIONS + 1}) summary`,
+                )
+                ?.focus(),
+            );
+          }}
+        >
+          {WF.showAll(shown.length)}
+        </button>
+      ) : null}
     </div>
   );
 }

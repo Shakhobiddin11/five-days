@@ -8,6 +8,7 @@ import {
   PHASE_LABEL,
   WF,
 } from './copy.ru';
+import { displayExtension, displayModel, sessionTitle } from './display';
 import { Rich, resolveHref } from './Inline';
 import styles from './Workflow.module.css';
 
@@ -42,9 +43,27 @@ export function SessionCard({ session }: { session: PublicSession }) {
           .map(([name, value]) => `${name} ${value ?? NO_DATA}`)
           .join(' · ')
       : NO_DATA;
+  const title = sessionTitle(s);
   const rows: [string, ReactNode][] = [
+    ...(title !== s.task
+      ? [
+          [WF.field.taskOriginal, <span lang="en">{s.task}</span>] as [
+            string,
+            ReactNode,
+          ],
+        ]
+      : []),
     [WF.field.context, s.context ? <Rich text={s.context} /> : NO_DATA],
-    [WF.field.prompt, s.prompt ? <Rich text={s.prompt} /> : WF.promptMissing],
+    [
+      WF.field.prompt,
+      s.prompt ? (
+        <span lang="en">
+          <Rich text={s.prompt} />
+        </span>
+      ) : (
+        WF.promptMissing
+      ),
+    ],
     ...(promptHref
       ? [
           [
@@ -60,7 +79,12 @@ export function SessionCard({ session }: { session: PublicSession }) {
           ] as [string, ReactNode],
         ]
       : []),
-    [WF.field.outcome, <Rich text={s.outcome} />],
+    [
+      WF.field.outcome,
+      <span lang="en">
+        <Rich text={s.outcome} />
+      </span>,
+    ],
     [WF.field.aiErrors, s.aiErrors.length ? <List items={s.aiErrors} /> : '—'],
     [
       WF.field.myChanges,
@@ -70,7 +94,12 @@ export function SessionCard({ session }: { session: PublicSession }) {
       WF.field.verification,
       s.verification.length ? <List items={s.verification} /> : NO_DATA,
     ],
-    [WF.field.extensions, s.extensions.length ? s.extensions.join(', ') : '—'],
+    [
+      WF.field.extensions,
+      s.extensions.length
+        ? Array.from(new Set(s.extensions.map(displayExtension))).join(', ')
+        : '—',
+    ],
     [
       WF.field.duration,
       typeof s.durationMin === 'number'
@@ -112,9 +141,9 @@ export function SessionCard({ session }: { session: PublicSession }) {
           <span>{s.id}</span>
           <span className={styles.actor}>{ACTOR_LABEL[s.actor]}</span>
           <span>{PHASE_LABEL[s.phase]}</span>
-          {s.model ? <span>{s.model}</span> : null}
+          {s.model ? <span>{displayModel(s.model)}</span> : null}
         </span>
-        <span className={styles.cardTask}>{s.task}</span>
+        <span className={styles.cardTask}>{title}</span>
       </summary>
       <dl className={styles.fields}>
         {rows.map(([label, value]) => (
