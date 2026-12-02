@@ -126,7 +126,11 @@ export function JourneyPreview(props: Props) {
     );
 
   return (
-    <aside className={styles.preview} aria-label={COPY.preview}>
+    <aside
+      className={styles.preview}
+      aria-label={COPY.preview}
+      data-release-origin
+    >
       <div className={styles.thumbnail} aria-hidden="true">
         <div className={styles.thumbnailCanvas}>
           <Preview

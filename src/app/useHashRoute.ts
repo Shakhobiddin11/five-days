@@ -22,11 +22,15 @@ const getHash = () => window.location.hash;
 export function useHashRoute() {
   const hash = useSyncExternalStore(subscribe, getHash, () => '#/');
   const navigate = useCallback(
-    (route: Route, params?: RouteParams, options?: { replace?: boolean }) => {
+    (
+      route: Route,
+      params?: RouteParams,
+      options?: { replace?: boolean; query?: string },
+    ) => {
       const next = buildHash(
         route,
         params,
-        parseHash(window.location.hash).query,
+        options?.query ?? parseHash(window.location.hash).query,
       );
       if (options?.replace) {
         window.location.replace(next);
