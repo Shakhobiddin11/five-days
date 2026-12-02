@@ -85,6 +85,7 @@ export interface EvidenceIssue {
     | 'unterminated-fence'
     | 'unterminated-comment'
     | 'malformed-fence'
+    | 'missing-file'
     | 'yaml-syntax'
     | 'schema'
     | 'missing-field'

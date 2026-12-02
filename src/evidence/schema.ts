@@ -25,7 +25,26 @@ export const WORKLOG_PHASES = [
 
 const text = z.string().trim().min(1);
 const optionalText = z.string().nullable().optional();
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD');
+/**
+ * SPEC §10.2: a calendar date (`2026-12-03`) or a start time with its zone
+ * (`2026-12-03T10:40+03:00`, `…Z`). A time without a zone is ambiguous and
+ * rejected; impossible dates such as `2026-02-30` are rejected too.
+ */
+const DATE_TIME =
+  /^(\d{4})-(\d{2})-(\d{2})(?:T([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d+)?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/;
+const isoDate = z.string().refine((value) => {
+  const match = DATE_TIME.exec(value);
+  if (!match) return false;
+  const [year, month, day] = [match[1], match[2], match[3]].map(Number);
+  const date = new Date(Date.UTC(year!, month! - 1, day!));
+  return date.getUTCMonth() === month! - 1 && date.getUTCDate() === day;
+}, 'expected YYYY-MM-DD or YYYY-MM-DDTHH:MM with a zone (Z or ±HH:MM)');
+/** Optional fields may also be written as `null` (SPEC §10.2); null → absent. */
+const nullable = <T extends z.ZodType>(schema: T) =>
+  schema
+    .nullable()
+    .optional()
+    .transform((value) => value ?? undefined);
 /** Lists may be written as `[]`, omitted, or left `null`; all mean "none". */
 const list = z
   .array(text)
@@ -68,13 +87,13 @@ export const WorklogSessionSchema = z.strictObject({
   outcome: text,
   provenance: z.literal('real'),
   durationMin: z.number().int().positive().nullable().optional(),
-  estimated: z.boolean().optional(),
+  estimated: nullable(z.boolean()),
   model: optionalText,
   extensions: list,
   context: optionalText,
   prompt: optionalText,
   promptFile: optionalText,
-  key: z.boolean().optional(),
+  key: nullable(z.boolean()),
   aiErrors: list,
   myChanges: list,
   verification: list,
@@ -89,8 +108,8 @@ export const DecisionRecordSchema = z.strictObject({
   decision: text,
   reason: text,
   alternatives: list,
-  feature: z.string().optional(),
-  kept: z.boolean().optional(),
+  feature: nullable(z.string()),
+  kept: nullable(z.boolean()),
   evidence: list,
 });
 

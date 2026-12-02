@@ -32,6 +32,29 @@ const keepItems = (values: readonly string[] | undefined) =>
   (values ?? []).filter((value) => !TODO.test(value));
 
 /**
+ * A decision whose title, decision, reason or feature link is still an owner
+ * placeholder is unfinished: it is left out entirely, so the finale and the
+ * Workflow screen can never present it as real evidence. Placeholder items
+ * in its lists are dropped as for sessions.
+ */
+export function publicDecisions(
+  decisions: readonly DecisionRecord[],
+): DecisionRecord[] {
+  return decisions
+    .filter(
+      (d) =>
+        ![d.title, d.decision, d.reason, d.feature ?? ''].some((text) =>
+          TODO.test(text),
+        ),
+    )
+    .map((d) => ({
+      ...d,
+      alternatives: keepItems(d.alternatives),
+      evidence: keepItems(d.evidence),
+    }));
+}
+
+/**
  * Visitor-facing evidence. An owner placeholder (anything containing `TODO`)
  * is dropped from lists and turned into `null` in text fields, so the site
  * shows "нет данных" instead of a reminder note. Aggregates are recomputed on
@@ -69,7 +92,7 @@ export function toPublicEvidence(
   return {
     version: 1,
     sessions,
-    decisions: parsed.decisions,
+    decisions: publicDecisions(parsed.decisions),
     aggregates: aggregateSessions(sessions),
     narrative,
     issues: {

@@ -29,14 +29,17 @@ export function SessionCard({ session }: { session: PublicSession }) {
   const s = session;
   const promptHref =
     s.promptFileExists && s.promptFile ? resolveHref(s.promptFile) : null;
+  // A field the tool did not report is unknown, never zero.
   const tokens =
     s.tokens?.source === 'tool-reported'
-      ? [
-          s.tokens.input !== null && `${WF.tokenInput} ${s.tokens.input}`,
-          s.tokens.output !== null && `${WF.tokenOutput} ${s.tokens.output}`,
-          s.tokens.total !== null && `${WF.tokenTotal} ${s.tokens.total}`,
-        ]
-          .filter(Boolean)
+      ? (
+          [
+            [WF.tokenInput, s.tokens.input],
+            [WF.tokenOutput, s.tokens.output],
+            [WF.tokenTotal, s.tokens.total],
+          ] as const
+        )
+          .map(([name, value]) => `${name} ${value ?? NO_DATA}`)
           .join(' · ')
       : NO_DATA;
   const rows: [string, ReactNode][] = [
@@ -71,7 +74,8 @@ export function SessionCard({ session }: { session: PublicSession }) {
     [
       WF.field.duration,
       typeof s.durationMin === 'number'
-        ? formatMinutes(s.durationMin) + (s.estimated ? ' (оценка)' : '')
+        ? formatMinutes(s.durationMin) +
+          (s.estimated ? ` (${WF.estimatedMark})` : '')
         : NO_DATA,
     ],
     [WF.field.tokens, tokens],

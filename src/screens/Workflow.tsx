@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { COPY } from '../content/copy.ru';
+import { decisionCopy } from '../content/decisionsCopy.ru';
 import { EVIDENCE } from '../content/evidence';
 import { LINKS } from '../content/links';
 import type { PublicEvidence, PublicSession } from '../evidence/public';
@@ -113,12 +114,21 @@ function Fold({ summary, children }: { summary: string; children: ReactNode }) {
   );
 }
 
+const COMMIT = /^[0-9a-f]{7,40}$/;
+
+/** SPEC §15 Receipt: mono header, body, footer with the РЕАЛЬНО stamp. */
 function Receipt({ session }: { session: PublicSession }) {
+  const minutes = session.durationMin;
+  const time =
+    typeof minutes === 'number'
+      ? formatMinutes(minutes) +
+        (session.estimated ? ` (${WF.estimatedMark})` : '')
+      : WF.receiptNoTime;
+  const commit = session.commits.find((sha) => COMMIT.test(sha));
   return (
     <article className={styles.receipt}>
       <p className={styles.receiptMeta}>
-        {session.id} · {ACTOR_LABEL[session.actor]} ·{' '}
-        {PHASE_LABEL[session.phase]}
+        {WF.receiptSession} {session.id} · {ACTOR_LABEL[session.actor]} · {time}
       </p>
       <p className={styles.receiptTask}>{session.task}</p>
       {session.context ? (
@@ -141,6 +151,19 @@ function Receipt({ session }: { session: PublicSession }) {
         <span>{WF.field.outcome}</span>
         <Rich text={session.outcome} />
       </p>
+      <footer className={styles.receiptFooter}>
+        <span className={styles.realBadge}>{decisionCopy.real}</span>
+        {commit && LINKS.github ? (
+          <a
+            className={styles.linkTarget}
+            href={`${LINKS.github}/commit/${commit}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {WF.commit} <code>{commit.slice(0, 7)}</code>
+          </a>
+        ) : null}
+      </footer>
     </article>
   );
 }
@@ -172,7 +195,10 @@ export function Workflow({
     [WF.stats.extensions, String(agg.extensions.length)],
     [WF.stats.aiErrors, String(agg.aiErrorCount)],
     [WF.stats.myChanges, String(agg.myChangeCount)],
-    [WF.stats.tokens, tokensKnown ? String(agg.tokens.total) : NO_DATA],
+    [
+      WF.stats.tokens,
+      agg.tokens.total === null ? NO_DATA : String(agg.tokens.total),
+    ],
   ];
 
   return (
@@ -360,15 +386,18 @@ export function Workflow({
                 {WF.recordedPartial(agg.unknownDurationCount)}
               </p>
             ) : null}
-            {agg.estimatedDurationCount > 0 ? (
-              <p className={styles.muted}>
-                {WF.estimated(agg.estimatedDurationCount)}
-              </p>
-            ) : null}
           </>
         ) : (
           <p className={styles.prose}>{WF.recordedNone(agg.sessionCount)}</p>
         )}
+        {agg.estimatedDurationCount > 0 ? (
+          <p className={styles.muted}>
+            {WF.estimatedApart(
+              formatMinutes(agg.estimatedMinutes),
+              agg.estimatedDurationCount,
+            )}
+          </p>
+        ) : null}
         <h3 className={styles.h3}>{WF.planned}</h3>
         <p className={styles.muted}>{WF.plannedNote}</p>
         {planned.length > 1 ? (
@@ -416,7 +445,9 @@ export function Workflow({
               ).map(([name, value]) => (
                 <div key={name} className={styles.stat}>
                   <dt>{name}</dt>
-                  <dd>{value}</dd>
+                  <dd className={value === null ? styles.none : undefined}>
+                    {value ?? NO_DATA}
+                  </dd>
                 </div>
               ))}
             </dl>

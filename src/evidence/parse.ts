@@ -16,7 +16,8 @@ import type {
 
 export interface EvidenceSource {
   file: string;
-  text: string;
+  /** `null` when the file does not exist (SPEC §8.4: never blocks the build). */
+  text: string | null;
 }
 
 export interface ParsedEvidence {
@@ -98,6 +99,16 @@ export function parseEvidence(
   const decisionRecords: Located<DecisionRecord>[] = [];
 
   for (const source of [worklog, decisions]) {
+    if (source.text === null) {
+      issues.push({
+        severity: mode === 'strict' ? 'error' : 'warning',
+        code: 'missing-file',
+        message: `\`${source.file}\` does not exist; no evidence was read from it`,
+        file: source.file,
+        line: 0,
+      });
+      continue;
+    }
     const extracted = extractFencedBlocks(source.text, source.file);
     issues.push(...extracted.issues);
     for (const block of extracted.blocks) {
@@ -121,7 +132,11 @@ export function parseEvidence(
 
   issues.push(
     ...checkEvidenceRules(
-      { sessions, decisions: decisionRecords, worklogMarkdown: worklog },
+      {
+        sessions,
+        decisions: decisionRecords,
+        worklogMarkdown: { file: worklog.file, text: worklog.text ?? '' },
+      },
       { mode, fileExists },
     ),
   );
@@ -131,7 +146,7 @@ export function parseEvidence(
     sessions: sessionData,
     decisions: decisionRecords.map(({ data }) => data),
     aggregates: aggregateSessions(sessionData),
-    narrative: extractNarrative(worklog.text),
+    narrative: extractNarrative(worklog.text ?? ''),
     issues: issues.sort(
       (a, b) => a.file.localeCompare(b.file) || a.line - b.line,
     ),

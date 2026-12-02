@@ -455,7 +455,7 @@ describe('checkEvidenceRules', () => {
 });
 
 describe('aggregateSessions', () => {
-  it('sums only recorded durations and tool-reported tokens', () => {
+  it('sums recorded and estimated durations apart, and only tool-reported tokens', () => {
     const result = aggregateSessions([
       session({
         id: 'a',
@@ -491,11 +491,13 @@ describe('aggregateSessions', () => {
 
     expect(result).toEqual({
       sessionCount: 4,
-      recordedMinutes: 45,
+      // b's 15 minutes were estimated afterwards: kept apart from recorded time.
+      recordedMinutes: 30,
       unknownDurationCount: 2,
       estimatedDurationCount: 1,
-      minutesByPhase: { engine: 45 },
-      minutesByActor: { codex: 30, me: 15 },
+      estimatedMinutes: 15,
+      minutesByPhase: { engine: 30 },
+      minutesByActor: { codex: 30 },
       sessionsByActor: { codex: 2, me: 1, 'claude-code': 1 },
       aiErrorCount: 2,
       myChangeCount: 1,

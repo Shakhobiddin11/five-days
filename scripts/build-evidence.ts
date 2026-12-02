@@ -10,10 +10,13 @@ import {
   fileExists,
   parseRepositoryEvidence,
   repositoryRoot,
+  scenarioClaimIssues,
 } from './evidence';
 
 const parsed = parseRepositoryEvidence('lenient');
 for (const issue of parsed.issues) console.warn(formatIssue(issue));
+const claims = scenarioClaimIssues(new Set(parsed.sessions.map((s) => s.id)));
+for (const claim of claims) console.warn(`scenario warning ${claim}`);
 
 const evidence = toPublicEvidence(parsed, fileExists);
 const directory = new URL('src/content/generated/', repositoryRoot);

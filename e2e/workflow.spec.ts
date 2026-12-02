@@ -20,15 +20,20 @@ test('AI Workflow: timeline filters narrow the session list', async ({
   page,
 }) => {
   await page.goto('/#/workflow');
-  const cards = page.locator('section:has(> h2#tasks) ol > li');
+  const timeline = page.locator('section:has(> h2#tasks)');
+  const cards = timeline.locator('ol > li');
   const all = await cards.count();
   expect(all).toBeGreaterThan(0);
   await page.getByLabel('Тип записи').selectOption('ai-error');
-  await expect(page.getByRole('status')).not.toContainText(`${all} из ${all}`);
+  await expect(timeline.getByRole('status')).not.toContainText(
+    `${all} из ${all}`,
+  );
   const errors = await cards.count();
   expect(errors).toBeGreaterThan(0);
   expect(errors).toBeLessThanOrEqual(all);
-  await expect(page.getByRole('status')).toContainText(`${errors} из ${all}`);
+  await expect(timeline.getByRole('status')).toContainText(
+    `${errors} из ${all}`,
+  );
 });
 
 for (const width of [320, 375]) {

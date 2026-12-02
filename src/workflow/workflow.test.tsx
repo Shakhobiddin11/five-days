@@ -142,6 +142,58 @@ describe('Workflow screen', () => {
   });
 });
 
+describe('Workflow review fixes', () => {
+  it('stamps each receipt РЕАЛЬНО with a SPEC header and commit link', () => {
+    const withCommit = sessions.map((s) =>
+      s.id === 's-b' ? { ...s, durationMin: 55, commits: ['abc1234'] } : s,
+    );
+    const { container } = render(<Workflow evidence={evidence(withCommit)} />);
+    const prompts = container.querySelector('#prompts')!.closest('section')!;
+    const receipts = prompts.querySelectorAll('article');
+    expect(receipts.length).toBeGreaterThan(0);
+    for (const receipt of receipts)
+      expect(receipt.querySelector('footer')?.textContent).toContain('РЕАЛЬНО');
+    const b = Array.from(receipts).find((r) => r.textContent?.includes('s-b'))!;
+    expect(b.querySelector('p')?.textContent).toBe(
+      'Сессия s-b · Codex · 55 мин',
+    );
+    expect(b.querySelector('footer a')?.getAttribute('href')).toMatch(
+      /\/commit\/abc1234$/,
+    );
+  });
+
+  it('shows estimated time apart from recorded time', () => {
+    const timed = [
+      session('s-x', { durationMin: 30 }),
+      session('s-y', { durationMin: 20, estimated: true }),
+    ];
+    const { container } = render(<Workflow evidence={evidence(timed)} />);
+    const time = container.querySelector('#time')!.closest('section')!;
+    expect(time.querySelector('ul')?.textContent).toContain('30 мин');
+    expect(time.querySelector('ul')?.textContent).not.toContain('50');
+    expect(time.textContent).toContain('Ещё 20 мин оценено задним числом');
+  });
+
+  it('shows unreported token fields as unknown, not zero', () => {
+    const reported = [
+      session('s-t', {
+        tokens: {
+          input: null,
+          output: null,
+          total: 900,
+          source: 'tool-reported',
+        },
+      }),
+    ];
+    const { container } = render(<Workflow evidence={evidence(reported)} />);
+    const tokens = container.querySelector('#tokens')!.closest('section')!;
+    const values = Array.from(tokens.querySelectorAll('dd')).map(
+      (d) => d.textContent,
+    );
+    expect(values).toEqual([NO_DATA, NO_DATA, '900']);
+  });
+});
+
 describe('workflow selectors', () => {
   it('prefers key sessions with a saved prompt file for receipts', () => {
     const { receipts, others } = receiptSessions(sessions, 1);

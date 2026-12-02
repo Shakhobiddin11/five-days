@@ -2,13 +2,17 @@ import type { WorklogSession } from './types';
 
 export interface EvidenceAggregates {
   sessionCount: number;
-  /** Sum of `durationMin` over sessions with a recorded duration. */
+  /** Sum of `durationMin` over sessions timed during the work (not estimated). */
   recordedMinutes: number;
   /** Sessions with `durationMin` null/absent — excluded from all time totals. */
   unknownDurationCount: number;
-  /** Sessions whose recorded duration is marked `estimated: true`. */
+  /** Sessions whose duration was estimated afterwards (`estimated: true`). */
   estimatedDurationCount: number;
+  /** Sum of estimated durations; kept apart and never added to recorded time. */
+  estimatedMinutes: number;
+  /** Recorded (not estimated) minutes only. */
   minutesByPhase: Record<string, number>;
+  /** Recorded (not estimated) minutes only. */
   minutesByActor: Record<string, number>;
   sessionsByActor: Record<string, number>;
   aiErrorCount: number;
@@ -16,12 +20,16 @@ export interface EvidenceAggregates {
   actors: string[];
   models: string[];
   extensions: string[];
-  /** Only tokens with `source: tool-reported`; never derived or estimated. */
+  /**
+   * Only tokens with `source: tool-reported`; never derived or estimated.
+   * A field is `null` (unknown) unless at least one reporting session gave a
+   * number for it; `total` is never computed from `input + output`.
+   */
   tokens: {
     reportingSessions: number;
-    input: number;
-    output: number;
-    total: number;
+    input: number | null;
+    output: number | null;
+    total: number | null;
   };
 }
 
@@ -33,7 +41,8 @@ const sortedUnique = (values: Iterable<string>) =>
 
 /**
  * Aggregates of SPEC §10.4, computed from **actual recorded time** only
- * (SPEC §0.1). Planned hours never enter here. Token sums include only
+ * (SPEC §0.1). Planned hours never enter here, and durations estimated
+ * afterwards (`estimated: true`) are summed separately. Token sums include only
  * numbers a tool reported; a session's missing `total` is not computed from
  * `input + output`.
  */
@@ -45,6 +54,7 @@ export function aggregateSessions(
     recordedMinutes: 0,
     unknownDurationCount: 0,
     estimatedDurationCount: 0,
+    estimatedMinutes: 0,
     minutesByPhase: {},
     minutesByActor: {},
     sessionsByActor: {},
@@ -53,19 +63,27 @@ export function aggregateSessions(
     actors: [],
     models: [],
     extensions: [],
-    tokens: { reportingSessions: 0, input: 0, output: 0, total: 0 },
+    tokens: { reportingSessions: 0, input: null, output: null, total: null },
+  };
+  const addToken = (
+    key: 'input' | 'output' | 'total',
+    value: number | null,
+  ) => {
+    if (value !== null) result.tokens[key] = (result.tokens[key] ?? 0) + value;
   };
 
   for (const session of sessions) {
     add(result.sessionsByActor, session.actor, 1);
     const minutes = session.durationMin;
-    if (typeof minutes === 'number' && Number.isFinite(minutes)) {
+    if (typeof minutes !== 'number' || !Number.isFinite(minutes)) {
+      result.unknownDurationCount += 1;
+    } else if (session.estimated) {
+      result.estimatedDurationCount += 1;
+      result.estimatedMinutes += minutes;
+    } else {
       result.recordedMinutes += minutes;
       add(result.minutesByPhase, session.phase, minutes);
       add(result.minutesByActor, session.actor, minutes);
-      if (session.estimated) result.estimatedDurationCount += 1;
-    } else {
-      result.unknownDurationCount += 1;
     }
     result.aiErrorCount += session.aiErrors?.length ?? 0;
     result.myChangeCount += session.myChanges?.length ?? 0;
@@ -73,9 +91,9 @@ export function aggregateSessions(
     const tokens = session.tokens;
     if (tokens?.source === 'tool-reported') {
       result.tokens.reportingSessions += 1;
-      result.tokens.input += tokens.input ?? 0;
-      result.tokens.output += tokens.output ?? 0;
-      result.tokens.total += tokens.total ?? 0;
+      addToken('input', tokens.input);
+      addToken('output', tokens.output);
+      addToken('total', tokens.total);
     }
   }
 
