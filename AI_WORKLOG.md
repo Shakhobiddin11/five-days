@@ -13,6 +13,8 @@
 
 **Phase 5 — принята.** Codex реализовал выпуск, персональный финал и сохранение результата по ссылке. Владелец сообщил об одобрении Claude Code и разрешил слияние после проверки CI. [PR #5](https://github.com/Shakhobiddin11/five-days/pull/5) · [Отчёт](docs/codex/P5-report.md)
 
+**Phase 6 — принята после проверки.** Claude Code реализовал сборку журнала, AI Workflow и «Стек». Codex повторил проверки на обновлённом PR, затем собрал подтверждённую модель недели и подготовил приложение к ручной приёмке. [PR #6](https://github.com/Shakhobiddin11/five-days/pull/6) · [Подтверждение владельца](docs/prompts/s-2026-12-02-57.md)
+
 ## 2. Этапы и время
 
 | Phase | Planned, h | Actual, h |
@@ -28,6 +30,8 @@
 | polish + testing + release | 4 | Нет данных |
 
 Записанные длительности сессий недоступны. Часы в плане и в симуляции ведутся отдельно.
+
+Владелец подтвердил 25,5 часа в модели своей недели. Это 8 часов сборки, 3,5 часа ревью и 14 часов качества по правилам симуляции. [Решение D-045](DECISIONS.md) · [Подтверждение](docs/prompts/s-2026-12-02-57.md)
 
 ## 3. Распределение работы
 
@@ -69,6 +73,8 @@ Codex проверил чистую установку, типы, линтер, 
 После обновления PR #3 на базе слитого PR #2 Codex повторил полный набор проверок. Прошли 178 модульных и 28 браузерных тестов, CI завершился успешно. Отдельный независимый прогон Claude Code подтвердил 832 измеренных DOM-результата для 288 состояний без расхождений. [Объединённый GitHub Actions](https://github.com/Shakhobiddin11/five-days/actions/runs/46915957676) · [Исходные измерения](docs/qa/preflight-sweep/README.md)
 
 На обновлённом PR #5 успешно прошли 184 модульных и 40 браузерных тестов. Отдельно проверены полноэкранный выпуск, уменьшенное движение, восстановление прохождения по ссылке и резервный способ копирования. Подтверждение независимых ревью PR #4 и PR #5 получено от владельца. [CI на PR #4](https://github.com/Shakhobiddin11/five-days/actions/runs/46919557431) · [CI на PR #5](https://github.com/Shakhobiddin11/five-days/actions/runs/46926822474) · [Отчёт о Phase 5](docs/codex/P5-report.md#local-verification)
+
+После обновления PR #6 повторный прогон Chromium прошёл локально и в GitHub Actions. Подготовленный кандидат сохраняет новые проверки и подтверждённую модель недели. Результаты реальных устройств, Lighthouse, российской сети и проверки новыми посетителями записываются при ручной приёмке. [CI на PR #6](https://github.com/Shakhobiddin11/five-days/actions/runs/46944360545) · [Чеклист](docs/codex/P7-acceptance.md)
 
 ## 8. Что улучшил бы дальше
 
@@ -719,5 +725,120 @@ myChanges: ["The owner selected the genuine PR #1 Back-navigation bug for the fe
 verification: ["original code at 0055f5f", "fix at 19b53ce and documented Chromium regressions", "184 unit tests", "42 desktop and mobile Chromium tests", "strict evidence parse with zero issues", "docs/codex/final-evidence-prep.md"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: ["a010f2a"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-54
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: evidence
+actor: claude-code
+model: null
+extensions: null
+task: "Implement the P6 YAML/Zod pipeline and evidence screens"
+context: "PR #6 describes the work. The original implementation prompt and session timing are unavailable."
+prompt: null
+promptFile: null
+key: true
+outcome: "Implemented build-time evidence, the strict validator, the ten AI Workflow sections and Stack."
+aiErrors: []
+myChanges: []
+verification: ["PR #6 author report","original commits c4b7770 and 6e9883f"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["c4b7770","6e9883f"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-55
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: testing
+actor: codex
+model: null
+extensions: ["Codex collaboration agents","Codex app MCP (running summary)"]
+task: "Independently review PR #6 against the Phase 5 finale"
+context: "Compared 6e9883f with the updated Phase 5 base and used a disposable combined export."
+prompt: null
+promptFile: "docs/prompts/s-2026-12-02-23.md"
+key: false
+outcome: "Reproduced timestamp and null rejection, inaccurate estimated-time and partial-token totals, incomplete provenance, and a combined timeline status locator failure. The run passed 210 unit tests and 47 of 48 Chromium cases."
+aiErrors: []
+myChanges: []
+verification: ["combined Windows suite on PR #5 and #6 heads","read-only schema and aggregate probes","docs/prompts/s-2026-12-02-23.md"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-56
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: evidence
+actor: claude-code
+model: "Claude Opus 5.5"
+extensions: null
+task: "Correct the nine PR #6 review findings"
+context: "The correction commit records the scope and Claude Code co-author. The original correction prompt and timing are unavailable."
+prompt: null
+promptFile: null
+key: false
+outcome: "Corrected dates, nullable fields, missing input handling, prompt paths, scenario claims, time and token totals, placeholder decisions, Workflow receipts and the timeline locator."
+aiErrors: []
+myChanges: []
+verification: ["commit ee3e097","GitHub Actions 46943053188"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["ee3e097"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-57
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: release
+actor: codex
+model: null
+extensions: ["Codex collaboration agents","Codex app MCP (running summary)"]
+task: "Verify and merge the approved PR #6"
+context: "The owner approved PR #6 subject to verification and confirmed the 25.5-hour model projection."
+prompt: "See the archived owner's confirmation and acceptance scope."
+promptFile: "docs/prompts/s-2026-12-02-57.md"
+key: true
+outcome: "Updated PR #6 against main, reviewed the nine corrections and merged it at d9cf0dd. Integrated the prepared evidence on p7-acceptance."
+aiErrors: []
+myChanges: ["The owner approved the 25.5-hour MY_WEEK projection and authorized the conditional PR #6 merge."]
+verification: ["243 local unit tests passed with one Windows symlink fixture skipped","48 local Chromium tests passed on a two-worker rerun","244 hosted unit and 48 hosted Chromium tests on 8d5541b","GitHub Actions 46944360545"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["8d5541b","d9cf0dd","1fa73fe"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-58
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: evidence
+actor: codex
+model: null
+extensions: ["Codex collaboration agents","Codex app MCP (running summary)"]
+task: "Finalize the approved week and prepare the P7 acceptance candidate"
+context: "Integrated the genuine featured case and scope records at 57f425c with the P6 pipeline. Separate Codex agents owned shared loading, public evidence checks, and the featured receipt and checklist."
+prompt: "See the archived owner's confirmation and acceptance scope."
+promptFile: "docs/prompts/s-2026-12-02-57.md"
+key: true
+outcome: "Finalized MY_WEEK at 25.5 model hours, consolidated actual evidence and source links, and prepared manual acceptance. Kept unavailable durations and tokens unknown."
+aiErrors: []
+myChanges: []
+verification: ["approved 25.5-hour model projection in D-045", "245 local unit tests passed with one Windows symlink fixture skipped", "52 local Chromium tests passed", "strict submission exit 0", "runtime dependency audit found no vulnerabilities", "32 sessions and 47 decisions generated with zero errors and warnings", "manual checklist at docs/codex/P7-acceptance.md"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["1be90bd"]
 provenance: real
 ```

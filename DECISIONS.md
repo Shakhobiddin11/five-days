@@ -456,3 +456,33 @@ reason: "The model produces 25.5 h from its own costs. The worklog separately re
 alternatives: ["Map the mixed core row to self if the owner chooses deployment as its representative contribution"]
 evidence: ["s-2026-12-02-06","s-2026-12-02-11","s-2026-12-02-20","s-2026-12-02-21","s-2026-12-02-50"]
 ```
+
+```decision
+id: D-045
+date: 2026-12-02
+title: "Finalize the owner-approved MY_WEEK projection"
+decision: "Supersedes the provisional status in D-044. Represent core and the other five mandatory features as AI-assisted implementation. Represent documented independent review and verification as modeled review. The owner approved the 25.5 model hours, with 8 for build, 3.5 for review and 14 for quality."
+reason: "The worklog credits the owner's deployment, Samsung visual inspection and approvals separately. Actual durations and tool token totals remain unavailable."
+alternatives: []
+evidence: ["s-2026-12-02-11","s-2026-12-02-57"]
+```
+
+```decision
+id: D-046
+date: 2026-12-02
+title: "Share published evidence and pin generated sources"
+decision: "Workflow, the featured receipt and Finale consume one build-time JSON loader. Workflow and Finale use the same actual-only time aggregate. Generated GitHub evidence links use the build commit when available."
+reason: "The preview can show the evidence it was built from, including review-branch records. Unknown duration and token values stay unavailable."
+alternatives: []
+evidence: ["s-2026-12-02-54","s-2026-12-02-56","s-2026-12-02-58"]
+```
+
+```decision
+id: D-047
+date: 2026-12-02
+title: "Require strict validation on the acceptance candidate"
+decision: "Make the CI submission job blocking on the acceptance branch after evidence is finalized. Preserve a validation summary on failure and use the manual checklist for remaining human checks."
+reason: "Build and CI verification provide the acceptance candidate. Real devices, production access, Lighthouse and reviewer timings are recorded after observation."
+alternatives: []
+evidence: ["s-2026-12-02-57","s-2026-12-02-58"]
+```
