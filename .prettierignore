@@ -1,0 +1,11 @@
+node_modules
+dist
+src/content/generated
+playwright-report
+test-results
+package-lock.json
+SPEC.md
+AI_WORKLOG.md
+DECISIONS.md
+docs/codex/P0-prompt.md
+docs/codex/P0-fixes-prompt.md
