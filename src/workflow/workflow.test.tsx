@@ -230,13 +230,242 @@ describe('workflow selectors', () => {
   });
 });
 
+describe('Timeline disclosure (P7.1)', () => {
+  const many = Array.from({ length: 12 }, (_, i) =>
+    session(`s-${String(i).padStart(2, '0')}`, {
+      aiErrors: i < 10 ? ['e'] : [],
+    }),
+  );
+
+  it('shows the first eight sessions, then all on request', () => {
+    const { container } = render(<Workflow evidence={evidence(many)} />);
+    const tasks = container.querySelector('#tasks')!.closest('section')!;
+    expect(tasks.querySelectorAll('ol > li')).toHaveLength(8);
+    expect(screen.getByText('Показано 8 из 12')).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Показать все 12 сессий' }),
+    );
+    expect(tasks.querySelectorAll('ol > li')).toHaveLength(12);
+    expect(screen.queryByRole('button', { name: /Показать все/ })).toBeNull();
+  });
+
+  it('shows every match of a filter, beyond the first eight', () => {
+    const { container } = render(<Workflow evidence={evidence(many)} />);
+    fireEvent.change(screen.getByLabelText('Тип записи'), {
+      target: { value: 'ai-error' },
+    });
+    const tasks = container.querySelector('#tasks')!.closest('section')!;
+    expect(tasks.querySelectorAll('ol > li')).toHaveLength(10);
+    expect(screen.getByText('Показано 10 из 12')).toBeTruthy();
+  });
+});
+
+describe('Workflow overview (P7.1)', () => {
+  it('opens with roles, the loop and real counts before the ten items', () => {
+    const { container } = render(<Workflow evidence={evidence(sessions)} />);
+    const overview = container.querySelector(
+      'section[aria-labelledby="overview"]',
+    )!;
+    expect(overview).not.toBeNull();
+    // Overview comes before the first assignment anchor.
+    expect(
+      overview.compareDocumentPosition(container.querySelector('h2#tools')!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const roles = within(overview as HTMLElement).getAllByRole('heading', {
+      level: 4,
+    });
+    // Only actors present in the log get a role card.
+    expect(roles.map((h) => h.textContent)).toEqual([
+      'Я — направляю проект',
+      'Claude Code — спецификация и ревью',
+      'Codex — основная реализация',
+    ]);
+    expect(overview.textContent).toContain('В журнале нет моих правок кода');
+    expect(overview.querySelectorAll('ol li').length).toBeGreaterThanOrEqual(5);
+    // Fixtures have none of the recorded story sessions: no story is shown.
+    expect(overview.querySelectorAll('article')).toHaveLength(0);
+  });
+
+  it('shows a story only when every session it retells is in the log', () => {
+    const ids = [
+      ['s-2026-12-02-07', 'claude-code'],
+      ['s-2026-12-02-08', 'codex'],
+      ['s-2026-12-02-09', 'claude-code'],
+    ] as const;
+    const list = ids.map(([id, actor]) =>
+      session(id, { actor, commits: id.endsWith('08') ? ['19b53ce'] : [] }),
+    );
+    const { container } = render(<Workflow evidence={evidence(list)} />);
+    const stories = container.querySelectorAll(
+      'section[aria-labelledby="overview"] article',
+    );
+    expect(stories).toHaveLength(1);
+    expect(stories[0]!.textContent).toContain('Кнопка «Назад» после релиза');
+    expect(stories[0]!.querySelector('footer')!.textContent).toContain(
+      'РЕАЛЬНО',
+    );
+    expect(
+      stories[0]!.querySelector('a[href$="/commit/19b53ce"]'),
+    ).not.toBeNull();
+  });
+
+  it('shows owner entries in Russian beside the original, never as code', () => {
+    const owner = session('s-2026-12-02-11', {
+      actor: 'me',
+      myChanges: ['original owner entry'],
+    });
+    const { container } = render(<Workflow evidence={evidence([owner])} />);
+    const mine = container.querySelector('#my-changes')!.closest('section')!;
+    expect(mine.textContent).toContain('Выложил Phase 0 в продакшн');
+    expect(mine.textContent).toContain('original owner entry');
+    const entriesList = Array.from(mine.querySelectorAll('ul')).at(-1)!;
+    expect(entriesList.querySelector('[lang="en"]')?.textContent).toContain(
+      'original owner entry',
+    );
+    expect(mine.textContent).toContain('а не правки кода');
+  });
+
+  it('separates the owner who decided from the session that recorded it', () => {
+    const list = [
+      session('s-2026-12-02-07', {
+        actor: 'claude-code',
+        myChanges: ['The owner approved the four-item scope.'],
+      }),
+      session('s-own', {
+        actor: 'me',
+        task: 'Проверить сайт на телефоне.',
+        outcome: 'Владелец проверил экраны вручную.',
+      }),
+    ];
+    const { container } = render(<Workflow evidence={evidence(list)} />);
+    const mine = container.querySelector('#my-changes')!.closest('section')!;
+    const metas = Array.from(
+      mine.querySelectorAll('li > span:first-child'),
+    ).map((m) => m.textContent);
+    expect(metas).toContain('Я · s-own · моя сессия');
+    expect(metas).toContain(
+      'Я · s-2026-12-02-07 · запись в сессии Claude Code',
+    );
+    // A Russian original is shown as recorded and marked Russian, not English.
+    const own = Array.from(mine.querySelectorAll('li')).find((li) =>
+      li.textContent?.includes('s-own'),
+    )!;
+    expect(own.textContent).toContain('Проверить сайт на телефоне.');
+    expect(own.querySelector('[lang="ru"]')?.textContent).toBe(
+      'Владелец проверил экраны вручную.',
+    );
+    expect(own.textContent).not.toContain('Оригинал');
+  });
+
+  it('marks a Russian-original session as Russian, with no "original" row', () => {
+    const list = [
+      session('s-ru', {
+        actor: 'codex',
+        task: 'Переработать вход по утверждённому направлению P7.1.',
+        outcome: 'Добавили два явно обозначенных пути.',
+      }),
+    ];
+    const { container } = render(<Workflow evidence={evidence(list)} />);
+    const card = container.querySelector('#tasks')!.closest('section')!;
+    expect(card.querySelector('summary')?.textContent).toContain(
+      'Переработать вход по утверждённому направлению P7.1.',
+    );
+    expect(card.textContent).not.toContain('Оригинал');
+    expect(card.querySelector('[lang="en"]')).toBeNull();
+    expect(card.querySelector('[lang="ru"]')?.textContent).toContain(
+      'Добавили два явно обозначенных пути.',
+    );
+  });
+
+  it('uses the shared provenance badge for real and measured evidence', () => {
+    const list = [
+      ['s-2026-12-02-07', 'claude-code'],
+      ['s-2026-12-02-08', 'codex'],
+      ['s-2026-12-02-09', 'claude-code'],
+      ['s-2026-12-02-18', 'claude-code'],
+    ].map(([id, actor]) =>
+      session(id!, { actor: actor as PublicSession['actor'] }),
+    );
+    const { container } = render(<Workflow evidence={evidence(list)} />);
+    const overview = container.querySelector(
+      'section[aria-labelledby="overview"]',
+    )!;
+    expect(
+      overview.querySelector('article [data-provenance="real"]')?.textContent,
+    ).toBe('РЕАЛЬНО');
+    expect(
+      overview.querySelector('dl [data-provenance="measured"]')?.textContent,
+    ).toBe('ИЗМЕРЕНО В DOM');
+  });
+
+  it('merges spellings of the same model and extension', () => {
+    const list = [
+      session('s-m1', {
+        actor: 'claude-code',
+        model: 'Claude Opus 5.5 (claude-opus-5-5)',
+        extensions: ['Codex collaboration agent'],
+      }),
+      session('s-m2', {
+        actor: 'claude-code',
+        model: 'Claude Opus 5.5',
+        extensions: ['Codex collaboration agents'],
+      }),
+    ];
+    const { container } = render(<Workflow evidence={evidence(list)} />);
+    const tools = container.querySelector('#tools')!.closest('section')!;
+    expect(tools.textContent).toContain('Записанные модели: Claude Opus 5.5.');
+    expect(tools.textContent).not.toContain('(claude-opus-5-5)');
+    const ext = container.querySelector('#extensions')!.closest('section')!;
+    expect(ext.querySelectorAll('li')).toHaveLength(1);
+    expect(ext.textContent).toContain('s-m1, s-m2');
+  });
+
+  it('shows a Russian session title with the original task beside it', () => {
+    const list = [
+      session('s-2026-12-02-14', {
+        actor: 'claude-code',
+        task: 'Review Phase 1 and 2 independently',
+      }),
+    ];
+    const { container } = render(<Workflow evidence={evidence(list)} />);
+    const card = container.querySelector('#tasks')!.closest('section')!;
+    expect(card.querySelector('summary')?.textContent).toContain(
+      'Независимое ревью Phase 1 и 2',
+    );
+    expect(card.querySelector('[lang="en"]')?.textContent).toBe(
+      'Review Phase 1 and 2 independently',
+    );
+  });
+
+  it('localizes the plan table headers', () => {
+    const { container } = render(<Workflow evidence={evidence(sessions)} />);
+    const head = container.querySelector('#time')!.closest('section')!;
+    expect(
+      Array.from(head.querySelectorAll('th')).map((th) => th.textContent),
+    ).toEqual(['Этап', 'План, ч']);
+    expect(head.querySelector('td')?.textContent).toBe('Каркас');
+  });
+});
+
 describe('Stack screen', () => {
-  it('renders every group and the not-used column', () => {
+  it('renders every category, the facts and the not-used section', () => {
     render(<Stack />);
     expect(
       screen.getByRole('heading', { name: 'Сознательно не использовал' }),
     ).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Backend / БД' })).toBeTruthy();
-    expect(screen.getByText('Библиотека маршрутизации')).toBeTruthy();
+    for (const name of [
+      'Frontend и архитектура',
+      'Состояние и хранение',
+      'Безопасность и доказательства',
+    ])
+      expect(screen.getByRole('heading', { level: 2, name })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Библиотека маршрутизации' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Backend и база данных — нет' }),
+    ).toBeTruthy();
+    expect(screen.getAllByText('Вместо этого')).toHaveLength(8);
   });
 });

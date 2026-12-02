@@ -8,16 +8,31 @@ import {
   PHASE_LABEL,
   WF,
 } from './copy.ru';
+import {
+  displayExtension,
+  displayModel,
+  sessionTitle,
+  textLang,
+} from './display';
 import { Rich, resolveHref } from './Inline';
 import styles from './Workflow.module.css';
 
 const COMMIT = /^[0-9a-f]{7,40}$/;
 
+/** A recorded text, verbatim, marked with the language it was written in. */
+function Recorded({ text }: { text: string }) {
+  return (
+    <span lang={textLang(text)}>
+      <Rich text={text} />
+    </span>
+  );
+}
+
 function List({ items }: { items: readonly string[] }) {
   return (
     <ul className={styles.plain}>
       {items.map((item, index) => (
-        <li key={index}>
+        <li key={index} lang={textLang(item)}>
           <Rich text={item} />
         </li>
       ))}
@@ -42,9 +57,21 @@ export function SessionCard({ session }: { session: PublicSession }) {
           .map(([name, value]) => `${name} ${value ?? NO_DATA}`)
           .join(' · ')
       : NO_DATA;
+  const title = sessionTitle(s);
   const rows: [string, ReactNode][] = [
-    [WF.field.context, s.context ? <Rich text={s.context} /> : NO_DATA],
-    [WF.field.prompt, s.prompt ? <Rich text={s.prompt} /> : WF.promptMissing],
+    ...(title !== s.task
+      ? [
+          [WF.field.taskOriginal, <Recorded text={s.task} />] as [
+            string,
+            ReactNode,
+          ],
+        ]
+      : []),
+    [WF.field.context, s.context ? <Recorded text={s.context} /> : NO_DATA],
+    [
+      WF.field.prompt,
+      s.prompt ? <Recorded text={s.prompt} /> : WF.promptMissing,
+    ],
     ...(promptHref
       ? [
           [
@@ -60,7 +87,7 @@ export function SessionCard({ session }: { session: PublicSession }) {
           ] as [string, ReactNode],
         ]
       : []),
-    [WF.field.outcome, <Rich text={s.outcome} />],
+    [WF.field.outcome, <Recorded text={s.outcome} />],
     [WF.field.aiErrors, s.aiErrors.length ? <List items={s.aiErrors} /> : '—'],
     [
       WF.field.myChanges,
@@ -70,7 +97,12 @@ export function SessionCard({ session }: { session: PublicSession }) {
       WF.field.verification,
       s.verification.length ? <List items={s.verification} /> : NO_DATA,
     ],
-    [WF.field.extensions, s.extensions.length ? s.extensions.join(', ') : '—'],
+    [
+      WF.field.extensions,
+      s.extensions.length
+        ? Array.from(new Set(s.extensions.map(displayExtension))).join(', ')
+        : '—',
+    ],
     [
       WF.field.duration,
       typeof s.durationMin === 'number'
@@ -112,9 +144,9 @@ export function SessionCard({ session }: { session: PublicSession }) {
           <span>{s.id}</span>
           <span className={styles.actor}>{ACTOR_LABEL[s.actor]}</span>
           <span>{PHASE_LABEL[s.phase]}</span>
-          {s.model ? <span>{s.model}</span> : null}
+          {s.model ? <span>{displayModel(s.model)}</span> : null}
         </span>
-        <span className={styles.cardTask}>{s.task}</span>
+        <span className={styles.cardTask}>{title}</span>
       </summary>
       <dl className={styles.fields}>
         {rows.map(([label, value]) => (

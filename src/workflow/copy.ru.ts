@@ -40,34 +40,42 @@ export const ANCHORS = [
   { id: 'prompts', label: 'Ключевые промпты' },
   { id: 'verification', label: 'Как проверял' },
   { id: 'ai-errors', label: 'Где AI ошибался' },
-  { id: 'my-changes', label: 'Что я изменил сам' },
+  { id: 'my-changes', label: 'Что я сделал сам' },
   { id: 'time', label: 'Время по этапам' },
   { id: 'tokens', label: 'Токены' },
 ] as const;
 export type AnchorId = (typeof ANCHORS)[number]['id'];
 
 export const WF = {
-  lead: 'Всё на этой странице собрано при сборке из AI_WORKLOG.md и DECISIONS.md. Чего нет в журнале, показано как «нет данных» — задним числом ничего не дописано.',
+  lead: 'Сайт делали четыре участника: я и три AI-инструмента. Здесь видно, кто что делал, как проверялась работа AI и где он ошибался — по журналу, который вёлся во время работы.',
+  provenance:
+    'Всё на этой странице — из AI_WORKLOG.md и DECISIONS.md. Чего нет в журнале, показано как «нет данных»: задним числом ничего не дописано.',
   sourceNote:
-    'Записи сессий приводятся на языке оригинала — так, как их вели во время работы.',
+    'Русские пересказы отмечены; исходные записи сессий — на языке оригинала, как их вели во время работы.',
+  original: 'Оригинал:',
+  recordedAs: 'В журнале:',
+  originalLanguage:
+    'Записи приводятся дословно из журнала, на языке оригинала.',
+  ownSessions: (n: number) => `Мои сессии в журнале (${n})`,
+  myChangesRecorded:
+    'Мои решения и проверки, записанные в сессиях AI-инструментов: решал я, запись вёл инструмент этой сессии.',
+  ownerMeta: (id: string, recordedBy: string | null) =>
+    recordedBy
+      ? `Я · ${id} · запись в сессии ${recordedBy}`
+      : `Я · ${id} · моя сессия`,
+  modelsSummary: (models: readonly string[]) =>
+    models.length
+      ? `Записанные модели: ${models.join(', ')}. Модель ChatGPT и часть моделей Codex в журнале не указаны — они не угадываются.`
+      : 'Модели в журнале не записаны.',
+  splitFold: 'Как делили работу — по фазам',
+  myChangesNote:
+    'По журналу код в этом проекте писали AI-инструменты. Мои записи — решения, одобрения, деплой и ручная проверка, а не правки кода. Так они здесь и названы.',
   hidden: (n: number) =>
     `${n} ${plural(n, 'поле журнала ещё не заполнено', 'поля журнала ещё не заполнены', 'полей журнала ещё не заполнено')} владельцем — они скрыты, а не дописаны.`,
   missing:
     'Журнал не был собран для этой версии сайта. Откройте AI_WORKLOG.md в репозитории.',
   openWorklog: 'Открыть AI_WORKLOG.md',
   contents: 'Десять пунктов задания',
-  summary: 'Сводка',
-  stats: {
-    sessions: 'Сессий',
-    decisions: 'Решений',
-    time: 'Записанное время',
-    actors: 'Участников',
-    models: 'Моделей',
-    extensions: 'Расширений',
-    aiErrors: 'Ошибок AI',
-    myChanges: 'Моих правок',
-    tokens: 'Токены',
-  },
   whoDid: 'Кто что делал',
   sessionsCount: (n: number) =>
     `${n} ${plural(n, 'сессия', 'сессии', 'сессий')}`,
@@ -89,8 +97,11 @@ export const WF = {
   },
   shown: (n: number, total: number) => `Показано ${n} из ${total}`,
   emptyFilter: 'Под эти фильтры записей нет.',
+  showAll: (n: number) =>
+    `Показать все ${n} ${plural(n, 'сессию', 'сессии', 'сессий')}`,
   field: {
     task: 'Задача',
+    taskOriginal: 'Оригинал',
     context: 'Контекст',
     prompt: 'Промпт',
     promptFile: 'Полный текст',
@@ -113,7 +124,7 @@ export const WF = {
   promptMissing: 'текст промпта не сохранён',
   verificationAll: (n: number) => `Все проверки по сессиям (${n})`,
   aiErrorsList: (n: number) => `Записанные ошибки AI (${n})`,
-  myChangesList: (n: number) => `Записанные правки (${n})`,
+  myChangesList: (n: number) => `Мои решения и проверки в журнале (${n})`,
   noneRecorded: 'В журнале пока нет записей.',
   recorded: 'Фактическое время',
   recordedNone: (n: number) =>

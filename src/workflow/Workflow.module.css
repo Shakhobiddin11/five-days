@@ -1,6 +1,230 @@
+/* Layout follows the page's own width (container queries), not the viewport. */
+/* `width`, not `max-width`: the full-width shell resets section max-width. */
 .page {
-  max-width: 880px;
-  overflow-wrap: anywhere;
+  width: min(100%, 1040px);
+  container-type: inline-size;
+  overflow-wrap: break-word;
+}
+.kicker {
+  font: 400 var(--text-mono)/1.5 var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--signal-ink);
+}
+.provenance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  max-width: 680px;
+  margin-top: var(--space-5);
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.original {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+.originalLabel {
+  font: 400 var(--text-mono)/1.5 var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+}
+
+/* «За минуту». */
+.overview {
+  margin-top: var(--space-12);
+  padding-top: var(--space-5);
+  border-top: 3px solid var(--ink);
+}
+.overviewTitle {
+  margin-top: var(--space-2);
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  line-height: 1.1;
+}
+.roles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.role {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--ink);
+  background: var(--paper);
+  font-size: var(--text-small);
+  line-height: 1.55;
+}
+.role[data-actor='me'] {
+  border-top-color: var(--signal);
+  background: var(--paper-2);
+}
+.roleName {
+  font: 400 var(--text-mono)/1.4 var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.roleTitle {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.roleNote {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--signal);
+  color: var(--ink);
+}
+.roleCount {
+  margin-top: auto;
+  font: 400 var(--text-mono)/1.5 var(--font-mono);
+  color: var(--signal-ink);
+}
+.loop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.loopStep {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+.loopStep > .num {
+  grid-row: span 3;
+  padding-top: 0.2em;
+}
+.loopWho {
+  font: 400 var(--text-mono)/1.5 var(--font-mono);
+  color: var(--ink-2);
+}
+.loopStep strong {
+  font-size: 1rem;
+}
+.loopText {
+  color: var(--ink-2);
+}
+.stories {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.story {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5);
+  background: var(--paper-2);
+  border-top: 3px solid var(--ink);
+  font-size: var(--text-small);
+  line-height: 1.55;
+}
+.storyKicker {
+  font: 400 var(--text-mono)/1.5 var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--signal-ink);
+}
+.storyTitle {
+  margin: var(--space-1) 0 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.storySteps {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.storySteps li {
+  display: grid;
+  gap: 2px;
+  position: relative;
+  padding: 0 0 var(--space-3) var(--space-5);
+  border-left: 1px solid var(--rule);
+  margin-left: 4px;
+}
+.storySteps li::before {
+  position: absolute;
+  top: 0.45em;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+  content: '';
+}
+.storySteps li[data-actor='me']::before {
+  background: var(--signal);
+}
+.storySteps li:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+.storyMeta {
+  font: 400 var(--text-mono)/1.5 var(--font-mono);
+  color: var(--ink-2);
+}
+.storyNote {
+  margin-top: var(--space-3);
+  font-weight: 500;
+}
+.story .receiptFooter {
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+.story .storySteps + .receiptFooter,
+.story .storyNote + .receiptFooter {
+  margin-top: var(--space-4);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-4);
+  margin: var(--space-4) 0 0;
+  border-top: 2px solid var(--ink);
+}
+.fact {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.fact dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.fact dt {
+  font-size: var(--text-small);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.factWide {
+  grid-column: 1 / -1;
+}
+.tocLead {
+  max-width: 640px;
+  margin-top: var(--space-2);
+  color: var(--ink-2);
 }
 .lead {
   max-width: 640px;
@@ -193,6 +417,11 @@
   margin: 0;
   font-size: 1.25rem;
 }
+/* Cards are narrow: labels sit above values, never in a squeezed column. */
+.actorCard .field {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
 .actorCount {
   margin: var(--space-1) 0 0;
   font: 400 var(--text-small)/1.5 var(--font-mono);
@@ -302,6 +531,9 @@
 .card {
   border-bottom: 1px solid var(--rule);
 }
+.more {
+  margin-top: var(--space-4);
+}
 .cardSummary {
   display: grid;
   gap: var(--space-1);
@@ -390,22 +622,9 @@
   padding-top: var(--space-3);
   border-top: 1px solid var(--rule);
 }
-.realBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px;
-  background: var(--ink);
-  color: var(--paper);
-  font: 400 var(--text-mono) / 1.5 var(--font-mono);
-  letter-spacing: var(--tracking-mono);
-}
-.realBadge::before {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ok);
-  content: '';
+/* РЕАЛЬНО / ИЗМЕРЕНО В DOM come from the shared Provenance component. */
+.factBadge {
+  margin-bottom: var(--space-1);
 }
 
 /* Time. */
@@ -460,7 +679,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 599px) {
+@container (max-width: 599px) {
   .field,
   .receiptLine {
     grid-template-columns: minmax(0, 1fr);
@@ -476,8 +695,38 @@
   .section {
     margin-top: var(--space-12);
   }
-  .receipt {
+  .receipt,
+  .story {
     padding: var(--space-4);
+  }
+}
+@container (min-width: 600px) {
+  .roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (min-width: 860px) {
+  .roles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .loop {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4);
+    border-top: 2px solid var(--ink);
+  }
+  .loopStep {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    border-bottom: 0;
+  }
+  .loopStep > .num {
+    grid-row: auto;
+  }
+  .stories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {
