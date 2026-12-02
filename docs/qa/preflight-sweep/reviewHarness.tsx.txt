@@ -1,0 +1,161 @@
+// Pre-flight reconciliation sweep harness (review tool, not app code).
+// Mounts unscaled preview instances as SPEC §6.4 runPreflight will, runs the
+// DOM checks and compares measured (check, source) pairs with the engine's
+// predicted DOM findings. Requires the P1/P2 engine and preview modules.
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import {
+  MANDATORY_FEATURE_IDS,
+  OPTIONAL_FEATURE_IDS,
+} from '../content/scenario.ru';
+import { FEATURED_CASE } from '../content/featuredCase.ru';
+import { createRun } from '../engine/presets';
+import { predictedFindings, previewState } from '../engine/selectors';
+import {
+  LAYER_IDS,
+  type FeatureId,
+  type LayerId,
+  type RunState,
+} from '../engine/types';
+import { Preview } from '../preview/Preview';
+import { DOM_CHECKS } from '../qa/checks';
+
+const WIDTH = { phone: 375, desktop: 1280 } as const;
+const CHECKS = {
+  phone: ['overflow', 'contrast', 'tapTarget', 'altText', 'accessibleName'],
+  desktop: ['contrast', 'altText', 'accessibleName'],
+} as const;
+
+const frames = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+  );
+
+async function measure(state: RunState, device: keyof typeof WIDTH) {
+  const host = document.createElement('div');
+  host.style.cssText = `position:fixed;left:-10000px;top:0;visibility:visible;width:${WIDTH[device]}px`;
+  document.body.append(host);
+  const root = createRoot(host);
+  flushSync(() =>
+    root.render(
+      <Preview
+        state={previewState(state, device)}
+        animate={false}
+        showSummary={false}
+      />,
+    ),
+  );
+  await frames();
+  const preview = host.querySelector('[data-preview]')!;
+  const width = preview.getBoundingClientRect().width;
+  const violations = CHECKS[device].flatMap((id) =>
+    DOM_CHECKS[id](preview).map((v) => ({
+      key: `${keyOf(v.source)}|${v.check}`,
+      detail: `${device}: ${v.detail}`,
+    })),
+  );
+  root.unmount();
+  host.remove();
+  return { width, violations };
+}
+
+/** data-source → finding key (SPEC §6.4); anything else is unexpected. */
+function keyOf(source: string | null) {
+  if (source?.startsWith('defect:')) return source;
+  if (source?.startsWith('layer:')) return `missingLayer:${source.slice(6)}`;
+  return `unexpected(${source})`;
+}
+
+function subsets<T>(items: readonly T[]): T[][] {
+  return Array.from({ length: 2 ** items.length }, (_, mask) =>
+    items.filter((_, i) => mask & (1 << i)),
+  );
+}
+
+const STRATEGIES = ['self', 'ai', 'aiReviewed'] as const;
+
+function stateFor(
+  optional: FeatureId[],
+  strategy: (typeof STRATEGIES)[number],
+  layers: LayerId[],
+): RunState {
+  const hunt = FEATURED_CASE.kind !== 'reviewLog';
+  const kept = [...MANDATORY_FEATURE_IDS, ...optional];
+  return {
+    ...createRun(),
+    step: 'day5',
+    furthest: 'day5',
+    kept,
+    executors:
+      strategy === 'self'
+        ? {}
+        : Object.fromEntries(kept.map((id) => [id, 'ai'])),
+    reviewed:
+      strategy === 'aiReviewed'
+        ? kept.filter((id) => !hunt || id !== 'journey')
+        : [],
+    featuredReview:
+      !hunt || strategy === 'self'
+        ? 'pending'
+        : strategy === 'aiReviewed'
+          ? 'found'
+          : 'skipped',
+    layers,
+  };
+}
+
+export async function sweep() {
+  const optionalSets: FeatureId[][] = [
+    [],
+    [...OPTIONAL_FEATURE_IDS],
+    ['darkTheme', 'sound'],
+  ];
+  const states = [];
+  for (const optional of optionalSets)
+    for (const strategy of STRATEGIES)
+      for (const layers of subsets(LAYER_IDS)) {
+        const state = stateFor(optional, strategy, layers);
+        const phone = await measure(state, 'phone');
+        const desktop = await measure(state, 'desktop');
+        const measured = [
+          ...new Set([...phone.violations, ...desktop.violations].map((v) => v.key)),
+        ].sort();
+        const predicted = predictedFindings(state)
+          .filter((finding) => finding.detection === 'dom')
+          .map((finding) => `${finding.key}|${finding.check}`)
+          .sort();
+        states.push({
+          optional,
+          strategy,
+          layers,
+          widths: [phone.width, desktop.width],
+          predicted,
+          measured,
+          predictedNotMeasured: predicted.filter((k) => !measured.includes(k)),
+          measuredNotPredicted: measured.filter((k) => !predicted.includes(k)),
+        });
+      }
+  const counts: Record<string, number> = {};
+  for (const s of states)
+    for (const k of s.predicted.filter((k) => s.measured.includes(k)))
+      counts[k] = (counts[k] ?? 0) + 1;
+  return {
+    summary: {
+      states: states.length,
+      predictedDomFindings: states.reduce((n, s) => n + s.predicted.length, 0),
+      predictedNotMeasured: states.reduce(
+        (n, s) => n + s.predictedNotMeasured.length,
+        0,
+      ),
+      measuredNotPredicted: states.reduce(
+        (n, s) => n + s.measuredNotPredicted.length,
+        0,
+      ),
+      wrongWidths: states.filter(
+        (s) => s.widths[0] !== WIDTH.phone || s.widths[1] !== WIDTH.desktop,
+      ).length,
+      matchedByKey: counts,
+    },
+    states,
+  };
+}
