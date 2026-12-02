@@ -4,6 +4,7 @@ import type {
   PreviewStage,
   PreviewState,
 } from '../engine/types';
+import { FEATURES } from '../content/scenario.ru';
 
 export const BLOCK_LABELS: Record<PreviewBlockId, string> = {
   header: 'Шапка',
@@ -41,7 +42,7 @@ export const PREVIEW_COPY = {
   model: 'Модель',
   device: { phone: 'Телефон', desktop: 'Компьютер' },
   deviceGroup: 'Устройство превью',
-  intro: 'Пять дней и 30 рабочих часов. Собери свою версию релиза.',
+  intro: 'Пять дней и 30 модельных часов. Соберите свою версию релиза.',
   tagline: 'Производственный журнал',
   days: 'Этапы работы',
   day: (day: number) => `День ${day}`,
@@ -61,16 +62,34 @@ export const PREVIEW_COPY = {
   languageMixed: 'Start week · Начать неделю',
   sound: 'Звук',
   soundAuto: 'Звук при запуске',
-  onboarding: 'Выбери объём работы и собери релиз.',
+  onboarding: 'Выберите объём работы и соберите релиз.',
   onboardingNext: 'Дальше',
   onboardingSkip: 'Пропустить',
   tests: 'Автотесты включены',
   secondary: 'Сборка · ревью · выпуск',
-  summary: (state: PreviewState) => {
+  debugSummary: (state: PreviewState) => {
     const assembled = state.stage === 'assembled';
     const blocks = state.stage === 'empty' ? 0 : new Set(state.blocks).size;
     const layers = assembled ? state.layers.map((layer) => LAYERS[layer]) : [];
     const defects = assembled ? new Set(state.defects).size : 0;
     return `Превью — ${STAGES[state.stage]}. Блоков: ${blocks}. Слои: ${layers.join(', ') || 'нет'}. Известные дефекты: ${defects}.`;
+  },
+  summary: (state: PreviewState) => {
+    switch (state.stage) {
+      case 'empty':
+        return 'Макет появится после выбора функций.';
+      case 'wireframe': {
+        const count = FEATURES.filter(({ previewBlock }) =>
+          state.blocks.includes(previewBlock),
+        ).length;
+        return `В каркасе ${count} из ${FEATURES.length} функций.`;
+      }
+      case 'content':
+        return 'Каркас заполнен. Дальше — ревью и улучшения.';
+      case 'assembled':
+        return state.layers.length
+          ? `Добавлено: ${state.layers.map((layer) => LAYERS[layer]).join(', ')}.`
+          : 'Макет собран. Улучшения пока не добавлены.';
+    }
   },
 } as const;

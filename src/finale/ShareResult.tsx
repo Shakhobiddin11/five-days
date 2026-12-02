@@ -6,6 +6,7 @@ import { finaleCopy as copy } from './finaleCopy.ru';
 import styles from './Finale.module.css';
 
 export function ShareResult({ state }: { state: RunState }) {
+  const personal = state.mode === 'play';
   const [notice, setNotice] = useState<{
     kind: 'copied' | 'fallback';
     url: string;
@@ -21,7 +22,7 @@ export function ShareResult({ state }: { state: RunState }) {
 
   async function share() {
     const url = new URL(window.location.pathname, window.location.origin);
-    url.hash = buildHash('finale', {}, withRunQuery('', state));
+    url.hash = buildHash('finale', {}, personal ? withRunQuery('', state) : '');
     try {
       await navigator.clipboard.writeText(url.href);
       setNotice({ kind: 'copied', url: url.href });
@@ -33,7 +34,7 @@ export function ShareResult({ state }: { state: RunState }) {
   return (
     <div className={styles.share}>
       <button type="button" className="button" onClick={() => void share()}>
-        {copy.share}
+        {personal ? copy.shareRun : copy.shareProject}
       </button>
       <p role="status">
         {notice?.kind === 'copied' && copy.copied}
@@ -41,7 +42,7 @@ export function ShareResult({ state }: { state: RunState }) {
       </p>
       {notice?.kind === 'fallback' && (
         <label className={styles.shareField}>
-          {copy.shareField}
+          {personal ? copy.shareRunField : copy.shareProjectField}
           <input
             ref={field}
             type="url"

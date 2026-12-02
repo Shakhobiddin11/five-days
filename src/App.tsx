@@ -13,7 +13,7 @@ import {
 } from './app/journeyRoute';
 import { buildHash } from './app/router';
 import { RunProvider, useRun } from './app/RunProvider';
-import { withoutRunQuery } from './app/runUrl';
+import { withoutRunQuery, withRunQuery } from './app/runUrl';
 import { useHashRoute } from './app/useHashRoute';
 import { TopBar } from './components/TopBar';
 import { Menu } from './components/Menu';
@@ -22,11 +22,15 @@ import { evidenceSourceUrl } from './content/evidence';
 import { LINKS } from './content/links';
 import { BUDGET_HOURS } from './content/scenario.ru';
 import { createRun, MY_WEEK } from './engine/presets';
-import { hoursLeft, hoursUsed, previewState } from './engine/selectors';
+import {
+  hoursLeft,
+  hoursUsed,
+  minBuildHours,
+  previewState,
+} from './engine/selectors';
 import type { PreviewState } from './engine/types';
 import { JourneyPreview } from './journey/JourneyPreview';
 import { getDefaultPreviewDevice } from './preview/DeviceFrame';
-import { PREVIEW_COPY } from './preview/previewCopy.ru';
 import { Intro } from './screens/Intro';
 import { Day } from './screens/Day';
 import { Release } from './screens/Release';
@@ -85,35 +89,18 @@ function Journey() {
   }, [route, params.day, query]);
 
   useEffect(() => {
-    main.current
-      ?.querySelector<HTMLHeadingElement>('h1')
-      ?.focus({ preventScroll: true });
+    if (route !== 'release') {
+      main.current
+        ?.querySelector<HTMLHeadingElement>('h1')
+        ?.focus({ preventScroll: true });
+    }
     window.scrollTo(0, 0);
   }, [route, params.day]);
 
   const day = route === 'day' ? params.day : undefined;
-  const fullWidth = route === 'release' || route === 'finale';
+  const showPreview = route === 'day';
   const progress = day ? Math.min(1, hoursUsed(state) / BUDGET_HOURS) : 0;
-  const preview = previewState(route === 'intro' ? createRun() : state, device);
-  const deviceControls = day === 4 && (
-    <div
-      className={styles.mobileDevices}
-      role="group"
-      aria-label={PREVIEW_COPY.deviceGroup}
-    >
-      {(['phone', 'desktop'] as const).map((option) => (
-        <button
-          key={option}
-          type="button"
-          className={`button ${device !== option ? 'button-secondary' : ''}`}
-          aria-pressed={device === option}
-          onClick={() => setDevice(option)}
-        >
-          {PREVIEW_COPY.device[option]}
-        </button>
-      ))}
-    </div>
-  );
+  const preview = previewState(state, device);
 
   let screen;
   switch (route) {
@@ -124,7 +111,6 @@ function Journey() {
           day={day ?? 1}
           state={state}
           dispatch={dispatch}
-          deviceControls={deviceControls}
           onRelease={() => {
             captureReleaseOrigin();
             dispatch({ type: 'RELEASE' });
@@ -166,10 +152,11 @@ function Journey() {
               state: { ...createRun(), step: 'day1', furthest: 'day1' },
             })
           }
-          onWatch={() => {
-            captureReleaseOrigin();
-            dispatch({ type: 'LOAD_RUN', state: MY_WEEK });
-          }}
+          onWatch={() =>
+            navigate('finale', undefined, {
+              query: withRunQuery(query, MY_WEEK),
+            })
+          }
         />
       );
   }
@@ -194,7 +181,11 @@ function Journey() {
           <TopBar
             day={day}
             hours={
-              day ? { left: hoursLeft(state), budget: BUDGET_HOURS } : undefined
+              day === 1
+                ? { minimum: minBuildHours(state), budget: BUDGET_HOURS }
+                : day
+                  ? { left: hoursLeft(state) }
+                  : undefined
             }
             menuOpen={menuOpen}
             onMenu={() => {
@@ -208,17 +199,17 @@ function Journey() {
             menuButtonRef={menuButton}
           />
           <div
-            className={`${styles.layout} ${fullWidth ? styles.layoutFull : ''}`}
+            className={`${styles.layout} ${showPreview ? '' : styles.layoutFull}`}
           >
             <main id="main" tabIndex={-1} ref={main} className={styles.main}>
               {invalid && (
                 <p className={styles.restoreNotice} role="status">
-                  Ссылка устарела — начнём заново
+                  Ссылка устарела. Можно начать новую симуляцию.
                 </p>
               )}
               {screen}
             </main>
-            {!fullWidth && (
+            {showPreview && (
               <JourneyPreview state={preview} onDeviceChange={setDevice} />
             )}
           </div>

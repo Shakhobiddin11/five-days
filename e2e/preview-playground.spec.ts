@@ -218,7 +218,7 @@ test('production does not expose the development playground route', async ({
 }) => {
   await page.goto('/#/dev/preview');
   await expect(
-    page.getByRole('heading', { name: COPY.headline }),
+    page.getByRole('heading', { name: COPY.introHeadline }),
   ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Сборка превью' }),

@@ -1,8 +1,5 @@
 .section {
   min-inline-size: 0;
-  margin-block-end: clamp(56px, 7vw, 112px);
-  padding-block-start: var(--space-5);
-  border-block-start: 1px solid var(--ink);
 }
 
 .intro {
@@ -22,14 +19,14 @@
   border-block-end: 1px solid var(--rule);
 }
 
-.timeRow h3,
-.subsection h3,
-.receipt h4 {
+.timeRow h4,
+.subsection h4,
+.receipt h5 {
   margin: 0;
   line-height: 1.2;
 }
 
-.timeRow h3 {
+.timeRow h4 {
   font-size: 1.15rem;
 }
 
@@ -47,35 +44,6 @@
 
 .amount strong {
   font: 400 clamp(1.25rem, 3vw, 2rem) / 1.1 var(--font-mono);
-}
-
-.model,
-.real {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  width: max-content;
-  padding: 2px 6px;
-  font: 400 var(--text-mono) / 1.4 var(--font-mono);
-  letter-spacing: var(--tracking-mono);
-  text-transform: uppercase;
-}
-
-.model {
-  border: 1px dashed var(--ink);
-}
-
-.real {
-  color: var(--paper);
-  background: var(--ink);
-}
-
-.real::before {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #75c696;
-  content: '';
 }
 
 .bar {
@@ -141,7 +109,7 @@
   margin-block-start: var(--space-8);
 }
 
-.subsection h3 {
+.subsection h4 {
   margin-block-end: var(--space-4);
 }
 
@@ -178,6 +146,7 @@
 }
 
 .decision p {
+  margin-block-start: var(--space-1);
   font-size: var(--text-small);
 }
 
@@ -206,7 +175,7 @@
   border: 1px solid var(--rule);
 }
 
-.receipt h4 {
+.receipt h5 {
   font-size: 1.1rem;
 }
 

@@ -1,4 +1,4 @@
-import type { Dispatch, ReactNode } from 'react';
+import type { Dispatch } from 'react';
 import { COPY } from '../content/copy.ru';
 import type { Action } from '../engine/actions';
 import { canAdvance } from '../engine/selectors';
@@ -15,56 +15,60 @@ export function Day({
   day,
   state,
   dispatch,
-  deviceControls,
   onRelease,
 }: {
   day: number;
   state: RunState;
   dispatch: Dispatch<Action>;
-  deviceControls: ReactNode;
   onRelease: () => void;
 }) {
   const gate = canAdvance(state, STEP_IDS[day]);
+  const guidance = gate.allowed ? undefined : COPY.gateGuidance[day - 1];
   const choices = { state, dispatch };
   const previous = STEP_IDS[day - 1];
   return (
     <section className={styles.page}>
-      <h1 tabIndex={-1}>{COPY.dayTitles[day - 1]}</h1>
+      <header className={styles.dayHeader}>
+        <h1 tabIndex={-1}>{COPY.dayTitles[day - 1]}</h1>
+        <p>{COPY.dayLeads[day - 1]}</p>
+      </header>
       <div className={styles.decisions}>
-        {deviceControls}
         {day === 1 && <DayOneChoices {...choices} />}
         {day === 2 && <DayTwoChoices {...choices} />}
         {day === 3 && <Day3Decisions {...choices} />}
         {day === 4 && <Day4Decisions {...choices} />}
         {day === 5 && <Day5Decisions {...choices} onRelease={onRelease} />}
       </div>
-      {day < 5 && (
-        <div className={styles.actions}>
+      <footer className={styles.dayActions}>
+        {guidance && (
+          <p className={styles.gate} id="day-gate-reason">
+            {guidance}
+          </p>
+        )}
+        {day < 5 && (
+          <div className={styles.nextDay}>
+            <p className={styles.nextNote}>{COPY.nextSteps[day - 1]}</p>
+            <button
+              type="button"
+              className="button"
+              disabled={!gate.allowed}
+              aria-describedby={guidance ? 'day-gate-reason' : undefined}
+              onClick={() => dispatch({ type: 'ADVANCE' })}
+            >
+              {COPY.next}
+            </button>
+          </div>
+        )}
+        {previous && previous !== 'intro' && (
           <button
             type="button"
-            className="button"
-            disabled={!gate.allowed}
-            aria-describedby={gate.reason ? 'day-gate-reason' : undefined}
-            onClick={() => dispatch({ type: 'ADVANCE' })}
+            className={`button button-secondary ${styles.previousDay}`}
+            onClick={() => dispatch({ type: 'GO_TO_STEP', step: previous })}
           >
-            {COPY.next}
+            К предыдущему дню
           </button>
-        </div>
-      )}
-      {gate.reason && (
-        <p className={styles.gate} id="day-gate-reason">
-          {gate.reason}
-        </p>
-      )}
-      {previous && previous !== 'intro' && (
-        <button
-          type="button"
-          className={`button button-secondary ${styles.previousDay}`}
-          onClick={() => dispatch({ type: 'GO_TO_STEP', step: previous })}
-        >
-          К предыдущему дню
-        </button>
-      )}
+        )}
+      </footer>
     </section>
   );
 }

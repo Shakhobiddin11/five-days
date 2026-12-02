@@ -53,6 +53,7 @@
 - [Решения по исправлениям и постановка Phase 3–4](docs/prompts/s-2026-12-02-19.md) — задание для Codex.
 - [Задание на выпуск и финал](docs/prompts/s-2026-12-02-50.md) — оригинал запроса `s-2026-12-02-50`.
 - [Одобрение PR #5 и постановка задачи по источникам](docs/prompts/s-2026-12-02-52.md) — запрос для `s-2026-12-02-52` и `s-2026-12-02-53`.
+- [Одобрение направления P7.1](docs/prompts/s-2026-12-02-60.md) — выдержка из постановки, `s-2026-12-02-60`.
 
 Оригиналы промптов для `s-2026-12-02-01`–`s-2026-12-02-05` недоступны. Карточки этих сессий сохраняют записанные задачи, контекст и результаты.
 
@@ -840,5 +841,74 @@ myChanges: []
 verification: ["approved 25.5-hour model projection in D-045", "245 local unit tests passed with one Windows symlink fixture skipped", "52 local Chromium tests passed", "strict submission exit 0", "runtime dependency audit found no vulnerabilities", "32 sessions and 47 decisions generated with zero errors and warnings", "manual checklist at docs/codex/P7-acceptance.md"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: ["1be90bd"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-59
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: polish
+actor: codex
+model: null
+extensions: ["Codex collaboration agents", "Codex app MCP (running summary)"]
+task: "Провести независимый обзор опыта первого посетителя на PR #7."
+context: "Изучили SPEC, замечания Claude Code к 2e0f954 и локальную сборку."
+prompt: null
+promptFile: null
+key: false
+outcome: "На ширине 1366 px первый текст в «Стеке» сжался до нуля, хотя горизонтальной прокрутки не было. На 375 px причины для найма начинались примерно на 4 755 px ниже верха страницы. В успешной проверке на Дне 5 измерения и правила выглядели одинаково. Предложили разделить путь и разбор проекта, сохранить движок и приблизить выводы к началу."
+aiErrors: ["Ранние реализации Codex показали успешные измерения макета и правила модели одной подписью. После верного ответа в главном кейсе фокус уходил на body."]
+myChanges: null
+verification: ["Chromium: чистое прохождение на мобильном размере и прохождение с рисками на настольном", "Восстановление проверенного прохождения и открытие результата в свежем сеансе", "https://github.com/Shakhobiddin11/five-days/pull/7#issuecomment-7357440710"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-60
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: polish
+actor: me
+model: null
+extensions: []
+task: "Утвердить направление P7.1 и границы работы."
+context: "Проверка PR #7 и независимый обзор опыта посетителя."
+prompt: "Выдержка из одобренной владельцем постановки."
+promptFile: "docs/prompts/s-2026-12-02-60.md"
+key: true
+outcome: "Владелец утвердил прямой путь к разбору, переработку интерактивных экранов и предоставил данные для публичных контактов. Claude Code поручены Workflow, «Стек» и представление доказательств, Codex поручены прохождение, общий интерфейс, финал и интеграция."
+aiErrors: []
+myChanges: null
+verification: ["docs/prompts/s-2026-12-02-60.md", "docs/codex/P7.1-contract.md"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-61
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: polish
+actor: codex
+model: null
+extensions: ["Codex collaboration agents", "Codex app MCP (running summary)"]
+task: "Переработать вход, прохождение и финал по утверждённому направлению P7.1."
+context: "Отдельная ветка от 2e0f954. Общий интерфейс и прохождение в зоне Codex. Workflow, «Стек» и представление доказательств в отдельной зоне Claude Code."
+prompt: "Выдержка из одобренной владельцем постановки."
+promptFile: "docs/prompts/s-2026-12-02-60.md"
+key: false
+outcome: "Добавили два явно обозначенных пути, подсказки и обратимые действия на этапах, увеличенный макет и ранний вывод с доказательствами. Сохранены движок, формат ссылки и измерительная разметка."
+aiErrors: ["Первая версия липкой шапки и нижней панели закрывала фокус клавиатуры на коротком экране. После смены ширины открытый диалог также пытался вернуть фокус удалённой кнопке.", "Ранее локальное состояние запуска проверки могло незаметно запустить измерение для другого, непроверенного плана, открытого в той же вкладке. Запрос проверки привязан к плану."]
+myChanges: null
+verification: ["docs/codex/P7.1-contract.md", "Chromium: отдельные сценарии обратимых решений, клавиатуры, происхождения результатов и смены плана на Дне 5", "https://github.com/Shakhobiddin11/five-days/pull/8"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
 provenance: real
 ```

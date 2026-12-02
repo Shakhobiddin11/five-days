@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch } from 'react';
+import { Provenance } from '../components/Provenance';
 import { COPY } from '../content/copy.ru';
 import { decisionCopy as copy } from '../content/decisionsCopy.ru';
 import {
@@ -8,13 +9,21 @@ import {
   LAYER_BY_ID,
 } from '../content/scenario.ru';
 import type { Action } from '../engine/actions';
+import { reducer } from '../engine/reducer';
 import {
+  activeDefects,
   executorFor,
+  hoursBreakdown,
   hoursLeft,
   needsFeaturedReview,
   predictedFindings,
 } from '../engine/selectors';
-import { CHECK_IDS, type RunState } from '../engine/types';
+import {
+  CHECK_IDS,
+  DOM_CHECK_IDS,
+  type CheckId,
+  type RunState,
+} from '../engine/types';
 import { runPreflight, type PreflightFinding } from '../qa/runPreflight';
 import { budgetReason, FlawHunt } from './FlawHunt';
 import styles from './Days345.module.css';
@@ -30,12 +39,24 @@ export function Day3Decisions({ state, dispatch }: DecisionsProps) {
       executorFor(state, id) === 'ai' &&
       (id !== 'journey' || !hasFeaturedReview),
   );
+  const blocked =
+    (hasFeaturedReview &&
+      state.featuredReview !== 'found' &&
+      Boolean(
+        budgetReason(FEATURE_BY_ID.journey.aiFailure.reviewHours, left),
+      )) ||
+    reviewable.some(
+      ({ id, aiFailure }) =>
+        !state.reviewed.includes(id) &&
+        Boolean(budgetReason(aiFailure.reviewHours, left)),
+    );
 
   return (
     <div className={styles.group}>
       <FlawHunt state={state} dispatch={dispatch} />
       <section className={styles.group} aria-labelledby="review-list-title">
         <h2 id="review-list-title">{copy.reviewSection}</h2>
+        {reviewable.length > 0 && <p>{copy.reviewGuide}</p>}
         {reviewable.length === 0 && <p>{copy.noReview}</p>}
         {reviewable.map(({ id, title, aiTool, aiFailure }) => {
           const reviewed = state.reviewed.includes(id);
@@ -47,7 +68,7 @@ export function Day3Decisions({ state, dispatch }: DecisionsProps) {
             <article key={id} className={styles.card}>
               <div className={styles.row}>
                 <h3>{title}</h3>
-                <span className={styles.badge}>{copy.model}</span>
+                <Provenance kind="model" />
               </div>
               <p className={styles.muted}>{copy.tool[aiTool]}</p>
               <p>{aiFailure.reviewHint}</p>
@@ -61,8 +82,14 @@ export function Day3Decisions({ state, dispatch }: DecisionsProps) {
                     dispatch({ type: 'TOGGLE_REVIEW', feature: id })
                   }
                 />
+                <span className={styles.toggleIndicator} aria-hidden="true" />
                 {copy.review}: +{copy.hours(aiFailure.reviewHours)}
               </label>
+              {reviewed && (
+                <p className={styles.checked}>
+                  Ревью учтено. Дефект этой задачи предотвращён в модели.
+                </p>
+              )}
               {reason && (
                 <p id={reasonId} className={styles.reason}>
                   {reason}
@@ -72,33 +99,75 @@ export function Day3Decisions({ state, dispatch }: DecisionsProps) {
           );
         })}
       </section>
+      {blocked && (
+        <div className={styles.card}>
+          <p>
+            Чтобы найти часы на ревью, пересмотрите назначения или объём релиза.
+          </p>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => dispatch({ type: 'GO_TO_STEP', step: 'day2' })}
+            >
+              Пересмотреть назначения
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 export function Day4Decisions({ state, dispatch }: DecisionsProps) {
+  const [feedback, setFeedback] = useState('');
   const left = hoursLeft(state);
+  const blocked = LAYERS.some(
+    ({ id, hours }) =>
+      !state.layers.includes(id) && Boolean(budgetReason(hours, left)),
+  );
   return (
     <div className={styles.group}>
+      <div className={styles.card}>
+        <p>
+          Выберите, во что вложить оставшиеся часы. Посмотрите, как меняется
+          превью. Риски от пропущенных слоёв видны в проверке перед релизом.
+        </p>
+        <div className={styles.row}>
+          <p>
+            <strong>Доступно {copy.hours(Math.max(0, left))}</strong> · на
+            качество {copy.hours(hoursBreakdown(state).layers)}
+          </p>
+          <Provenance kind="model" />
+        </div>
+        <p className={styles.feedback} role="status">
+          {feedback}
+        </p>
+      </div>
       {LAYERS.map(({ id, title, summary, hours }) => {
         const enabled = state.layers.includes(id);
         const reason = enabled ? '' : budgetReason(hours, left);
         const reasonId = 'layer-budget-' + id;
         return (
           <article key={id} className={styles.card}>
-            <div className={styles.row}>
-              <label className={styles.toggle}>
-                <input
-                  type="checkbox"
-                  checked={enabled}
-                  disabled={!!reason}
-                  aria-describedby={reason ? reasonId : undefined}
-                  onChange={() => dispatch({ type: 'TOGGLE_LAYER', layer: id })}
-                />
-                {title} · +{copy.hours(hours)}
-              </label>
-              <span className={styles.badge}>{copy.model}</span>
-            </div>
+            <label className={styles.toggle}>
+              <input
+                type="checkbox"
+                checked={enabled}
+                disabled={!!reason}
+                aria-describedby={reason ? reasonId : undefined}
+                onChange={() => {
+                  dispatch({ type: 'TOGGLE_LAYER', layer: id });
+                  setFeedback(
+                    enabled
+                      ? `Слой «${title}» выключен. Освободилось ${copy.hours(hours)}.`
+                      : `Слой «${title}» добавлен. ${summary}`,
+                  );
+                }}
+              />
+              <span className={styles.toggleIndicator} aria-hidden="true" />
+              {title} · +{copy.hours(hours)}
+            </label>
             <p>{summary}</p>
             {reason && (
               <p id={reasonId} className={styles.reason}>
@@ -108,20 +177,38 @@ export function Day4Decisions({ state, dispatch }: DecisionsProps) {
           </article>
         );
       })}
+      {blocked && (
+        <div className={styles.card}>
+          <p>
+            Освободите часы, сняв выбранный слой, или пересмотрите назначения и
+            объём релиза.
+          </p>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => dispatch({ type: 'GO_TO_STEP', step: 'day2' })}
+            >
+              Пересмотреть назначения
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-type Measurement = {
+type MeasurementRequest = {
   planKey: string;
   attempt: number;
+};
+
+type Measurement = MeasurementRequest & {
   findings: PreflightFinding[] | null;
 };
 
-function usePreflightResult({ state, dispatch }: DecisionsProps) {
-  const [attempt, setAttempt] = useState(0);
-  const [measurement, setMeasurement] = useState<Measurement>();
-  const planKey = JSON.stringify([
+function measurementKey(state: RunState) {
+  return JSON.stringify([
     state.kept,
     state.executors,
     state.reviewed,
@@ -129,13 +216,19 @@ function usePreflightResult({ state, dispatch }: DecisionsProps) {
     state.layers,
     state.fixedDefects,
   ]);
+}
+
+function usePreflightResult({ state, dispatch }: DecisionsProps) {
+  const [request, setRequest] = useState<MeasurementRequest>();
+  const [measurement, setMeasurement] = useState<Measurement>();
+  const planKey = measurementKey(state);
+  const currentRequest = request?.planKey === planKey ? request : undefined;
+  const attempt = currentRequest?.attempt ?? 0;
   const result =
     measurement?.planKey === planKey && measurement.attempt === attempt
       ? measurement
       : undefined;
-  const pending =
-    (attempt > 0 || state.preflightRun || Boolean(measurement?.findings)) &&
-    !result;
+  const pending = (Boolean(currentRequest) || state.preflightRun) && !result;
 
   useEffect(() => {
     if (!pending) return;
@@ -158,7 +251,11 @@ function usePreflightResult({ state, dispatch }: DecisionsProps) {
     result,
     planKey,
     pending,
-    run: () => setAttempt((value) => value + 1),
+    run: (target: RunState = state) =>
+      setRequest((previous) => ({
+        planKey: measurementKey(target),
+        attempt: (previous?.attempt ?? 0) + 1,
+      })),
   };
 }
 
@@ -166,14 +263,14 @@ function FindingRow({
   finding,
   left,
   accepted,
-  dispatch,
   accept,
+  onFix,
 }: {
   finding: PreflightFinding;
   left: number;
   accepted: boolean;
-  dispatch: Dispatch<Action>;
   accept: () => void;
+  onFix: (action: Action) => void;
 }) {
   const measured = finding.detection !== 'rule';
   const unexpected = finding.detection === 'unexpected';
@@ -187,10 +284,18 @@ function FindingRow({
   const fixHours = unexpected ? 0 : finding.fixHours;
   const reason = source ? budgetReason(fixHours, left) : '';
   const reasonId = 'fix-budget-' + finding.key;
+  const acceptedLabel = useRef<HTMLSpanElement>(null);
+  const focusAccepted = useRef(false);
+
+  useEffect(() => {
+    if (!accepted || !focusAccepted.current) return;
+    acceptedLabel.current?.focus();
+    focusAccepted.current = false;
+  }, [accepted]);
 
   function fix() {
     if (!source) return;
-    dispatch(
+    onFix(
       source.kind === 'defect'
         ? { type: 'FIX_DEFECT', feature: source.feature }
         : { type: 'TOGGLE_LAYER', layer: source.layer },
@@ -205,9 +310,10 @@ function FindingRow({
     >
       <div className={styles.row}>
         <strong>{finding.title}</strong>
-        <span className={measured ? styles.realBadge : styles.badge}>
-          {measured ? copy.measured : copy.modelRule}
-        </span>
+        <Provenance
+          kind={measured ? 'measured' : 'model'}
+          label={measured ? copy.measured : copy.modelRule}
+        />
       </div>
       <p>{finding.impact}</p>
       <p className={styles.muted}>
@@ -230,12 +336,17 @@ function FindingRow({
           </button>
         )}
         {accepted ? (
-          <span className={styles.muted}>{copy.accepted}</span>
+          <span className={styles.muted} ref={acceptedLabel} tabIndex={-1}>
+            {copy.accepted}
+          </span>
         ) : (
           <button
             type="button"
             className="button button-secondary"
-            onClick={accept}
+            onClick={() => {
+              focusAccepted.current = true;
+              accept();
+            }}
           >
             {copy.accept}
           </button>
@@ -250,6 +361,31 @@ function FindingRow({
   );
 }
 
+const CHECK_GROUPS: readonly {
+  id: 'measured' | 'model';
+  title: string;
+  guide: string;
+  label: string;
+  checks: readonly CheckId[];
+}[] = [
+  {
+    id: 'measured',
+    title: copy.measuredTitle,
+    guide: copy.measuredGuide,
+    label: copy.measured,
+    checks: DOM_CHECK_IDS,
+  },
+  {
+    id: 'model',
+    title: copy.modelTitle,
+    guide: copy.modelGuide,
+    label: copy.modelRule,
+    checks: CHECK_IDS.filter(
+      (check) => !DOM_CHECK_IDS.some((id) => id === check),
+    ),
+  },
+];
+
 export function Day5Decisions({
   state,
   dispatch,
@@ -260,6 +396,10 @@ export function Day5Decisions({
   const [confirmation, setConfirmation] = useState(false);
   const releaseButton = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
+  const progressLabel = useRef<HTMLParagraphElement>(null);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const errorLabel = useRef<HTMLParagraphElement>(null);
+  const focusResults = useRef(false);
   const wasConfirming = useRef(false);
   const [unexpectedAccepted, setUnexpectedAccepted] = useState<{
     planKey: string;
@@ -274,9 +414,17 @@ export function Day5Decisions({
     finding.detection === 'unexpected'
       ? localAccepted.includes(finding.key)
       : state.accepted.includes(finding.key);
+  const forecast = predictedFindings(state);
   const unresolved = findings
     ? findings.filter((finding) => !isAccepted(finding)).length
-    : predictedFindings(state).filter(({ status }) => status === 'open').length;
+    : forecast.filter(({ status }) => status === 'open').length;
+  const findingTotal = findings?.length ?? forecast.length;
+  const fixesOutOfBudget = findings?.some(
+    (finding) =>
+      finding.detection !== 'unexpected' &&
+      !isAccepted(finding) &&
+      Boolean(budgetReason(finding.fixHours, left)),
+  );
 
   const isConfirming = confirmation && unresolved > 0;
   useEffect(() => {
@@ -284,6 +432,16 @@ export function Day5Decisions({
     else if (wasConfirming.current) releaseButton.current?.focus();
     wasConfirming.current = isConfirming;
   }, [isConfirming]);
+
+  useEffect(() => {
+    if (!focusResults.current) return;
+    if (preflight.pending) {
+      progressLabel.current?.focus();
+    } else if (preflight.result) {
+      (resultHeading.current ?? errorLabel.current)?.focus();
+      focusResults.current = false;
+    }
+  }, [preflight.pending, preflight.result]);
 
   function release() {
     if (unresolved > 0) setConfirmation(true);
@@ -301,63 +459,152 @@ export function Day5Decisions({
     }
   }
 
+  function fix(action: Action) {
+    const updated = reducer(state, action);
+    if (updated === state) return;
+    focusResults.current = true;
+    preflight.run(updated);
+    dispatch(action);
+  }
+
   return (
     <div className={styles.group}>
-      <div className={styles.actions}>
-        <button
-          type="button"
-          className="button button-secondary"
-          disabled={preflight.pending}
-          onClick={preflight.run}
-        >
-          {findings ? copy.rerun : copy.run}
-        </button>
-        {preflight.pending && <p role="status">{copy.running}</p>}
+      <div className={styles.card}>
+        <p>{copy.releaseGuide}</p>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className="button button-secondary"
+            disabled={preflight.pending}
+            onClick={() => {
+              focusResults.current = true;
+              preflight.run();
+            }}
+          >
+            {findings ? copy.rerun : copy.run}
+          </button>
+          {preflight.pending && (
+            <p ref={progressLabel} tabIndex={-1} role="status">
+              {copy.running}
+            </p>
+          )}
+        </div>
       </div>
       {preflight.result?.findings === null && (
-        <p className={styles.reason} role="status">
+        <p
+          className={styles.reason}
+          ref={errorLabel}
+          tabIndex={-1}
+          role="status"
+        >
           {copy.failed}
         </p>
       )}
       {findings && (
         <section className={styles.group} aria-labelledby="preflight-results">
-          <h2 id="preflight-results">{copy.resultHeading}</h2>
-          <ul className={styles.checks}>
-            {CHECK_IDS.map((check, index) => {
-              const rows = findings.filter(
-                (finding) => finding.check === check,
-              );
-              return (
-                <li
-                  className={styles.check}
-                  key={check}
-                  style={{ animationDelay: index * 75 + 'ms' }}
-                >
-                  <h3>{copy.check[check]}</h3>
-                  {rows.length === 0 ? (
-                    <p className={styles.checked}>{copy.checked}</p>
-                  ) : (
-                    rows.map((finding) => (
-                      <FindingRow
-                        key={finding.key}
-                        finding={finding}
-                        left={left}
-                        accepted={isAccepted(finding)}
-                        dispatch={dispatch}
-                        accept={() => accept(finding)}
-                      />
-                    ))
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <h2 id="preflight-results" ref={resultHeading} tabIndex={-1}>
+            {copy.resultHeading}
+          </h2>
+          {CHECK_GROUPS.map(({ id, title, guide, label, checks }) => (
+            <section
+              className={styles.checkGroup}
+              key={id}
+              aria-labelledby={`preflight-${id}`}
+            >
+              <h3 id={`preflight-${id}`}>{title}</h3>
+              <p>{guide}</p>
+              <ul className={styles.checks}>
+                {checks.map((check, index) => {
+                  const rows = findings.filter(
+                    (finding) => finding.check === check,
+                  );
+                  return (
+                    <li
+                      className={styles.check}
+                      key={check}
+                      style={{ animationDelay: index * 60 + 'ms' }}
+                    >
+                      {rows.length === 0 ? (
+                        <div className={styles.row}>
+                          <h4>{copy.check[check]}</h4>
+                          <div className={styles.row}>
+                            <span className={styles.checked}>
+                              {copy.checked}
+                            </span>
+                            <Provenance kind={id} label={label} />
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <h4>{copy.check[check]}</h4>
+                          {rows.map((finding) => (
+                            <FindingRow
+                              key={finding.key}
+                              finding={finding}
+                              left={left}
+                              accepted={isAccepted(finding)}
+                              accept={() => accept(finding)}
+                              onFix={fix}
+                            />
+                          ))}
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
         </section>
       )}
-      <p className={styles.muted}>{copy.laterCostsMore}</p>
+      {fixesOutOfBudget && (
+        <div className={styles.card}>
+          <p>
+            На некоторые исправления не хватает часов. Вы можете пересмотреть
+            слои качества или принять риск.
+          </p>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => dispatch({ type: 'GO_TO_STEP', step: 'day4' })}
+            >
+              Вернуться к слоям качества
+            </button>
+          </div>
+        </div>
+      )}
+      <div className={styles.card} id="release-summary">
+        <div className={styles.row}>
+          <p>
+            <strong>
+              Дефектов функций в превью: {activeDefects(state).length}
+            </strong>
+          </p>
+          <p>
+            <strong>
+              {findings ? 'Находок всего' : 'Находок по прогнозу'}:{' '}
+              {findingTotal}
+            </strong>
+          </p>
+        </div>
+        <p className={styles.muted}>{copy.countsGuide}</p>
+        {findings ? (
+          <p>
+            Открыто: {unresolved} · принято: {findingTotal - unresolved}.{' '}
+            {copy.recheck}
+          </p>
+        ) : (
+          <p>{state.preflightRun ? copy.restoredCheck : copy.unchecked}</p>
+        )}
+      </div>
       {isConfirming ? (
         <div className={styles.card}>
-          <p role="status">{copy.confirm(unresolved)}</p>
+          <p role="status">
+            {findings
+              ? copy.confirm(unresolved)
+              : copy.confirmUnchecked(unresolved)}
+          </p>
           <div className={styles.actions}>
             <button
               type="button"
@@ -382,6 +629,7 @@ export function Day5Decisions({
             type="button"
             className="button"
             ref={releaseButton}
+            aria-describedby="release-summary"
             onClick={release}
           >
             {COPY.ship}
