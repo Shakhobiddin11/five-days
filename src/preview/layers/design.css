@@ -1,0 +1,81 @@
+[data-preview][data-layer-design='on'] {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+[data-preview][data-layer-design='on'] .preview-brand {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+[data-preview][data-layer-design='on']
+  :is(.preview-model-label, .preview-kicker, .preview-footer) {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+
+[data-preview][data-layer-design='on'] .preview-kicker {
+  color: var(--signal-ink);
+  text-transform: uppercase;
+}
+
+[data-preview][data-layer-design='on'] :is(.preview-masthead, .preview-footer) {
+  border-block-end: 1px solid var(--ink);
+  padding-block-end: 8px;
+}
+
+[data-preview][data-layer-design='on'] .preview-hero {
+  display: grid;
+  gap: 8px;
+  padding-block: 16px;
+  border-block-end: 1px solid var(--rule);
+}
+
+[data-preview][data-layer-design='on'] .preview-hero > * {
+  margin: 0;
+}
+
+[data-preview][data-layer-design='on'] .preview-hero h2 {
+  font-size: clamp(34px, 7cqi, 88px);
+  max-inline-size: 13ch;
+  font-weight: 800;
+  letter-spacing: var(--tracking-display);
+  line-height: 1;
+}
+
+[data-preview][data-layer-design='on'] .preview-panel {
+  border-block-start: 1px solid var(--ink);
+  background-color: var(--paper-2);
+  padding: 16px;
+}
+
+[data-preview][data-layer-design='on'] .preview-panel h3 {
+  font-weight: 750;
+  letter-spacing: var(--tracking-display);
+}
+
+[data-preview][data-layer-design='on'] button {
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background-color: var(--paper);
+  color: var(--ink);
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+[data-preview][data-layer-design='on'] .preview-days button:first-child {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+@container preview (min-width: 601px) {
+  [data-preview][data-layer-design='on'] .preview-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-preview][data-layer-design='on'] .preview-hero-lead {
+    max-inline-size: 42ch;
+  }
+}

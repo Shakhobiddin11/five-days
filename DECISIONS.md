@@ -284,3 +284,33 @@ reason: "D-024 stated that no remote existed and D-027 that a repository URL was
 alternatives: []
 evidence: ["s-2026-12-02-06", "s-2026-12-02-07", "s-2026-12-02-08"]
 ```
+
+```decision
+id: D-029
+date: 2026-12-02
+title: "Use the confirmed Phase 0 deployment and repository links"
+decision: "Record the owner's Phase 0 production deployment at five-days-rho.vercel.app and the exact Samsung Android visual check. Publish the confirmed site, repository, and worklog URLs in the project's link catalogue. GitHub access still follows repository permissions."
+reason: "SPEC section 15 calls for replacing the placeholders when the URLs exist. The owner's check covers only the screens and visual observations reported."
+alternatives: []
+evidence: ["s-2026-12-02-11"]
+```
+
+```decision
+id: D-030
+date: 2026-12-02
+title: "Keep the engine-driven playground development only through Phase 2"
+decision: "Run the React reducer, Zod 4 validation and v1 hash persistence in the development playground. Keep compact, sorted ID indexes stable within the v1 envelope. Edits replace the current URL entry, while stage changes push entries. The production shell retains its Phase 0 routes and opaque hash-query behavior."
+reason: "This exercises state changes, restoration, and both logical device frames under the Phase 1 and Phase 2 milestones. Phase 3 owns wiring the production journey, guards, preview dock and sheet. Vite excludes the playground and its chunks from production."
+alternatives: ["Wire the new engine into Phase 0 placeholder routes before Phase 3"]
+evidence: []
+```
+
+```decision
+id: D-031
+date: 2026-12-02
+title: "Separate model fixtures from real featured-case evidence"
+decision: "Use a neutral code-kind FEATURED_CASE placeholder to exercise the journey review gate and tap-target simulation. Keep MY_WEEK_FINAL false and use a feasible clean-model preset for development. Treat all catalogue failure modes and preview defects as modeled."
+reason: "Phase 1 needs a testable review path and a feasible preset. Selecting a real featured case and recording actual owner choices require the later evidence phases."
+alternatives: ["Present a simulated failure as a real AI incident"]
+evidence: []
+```

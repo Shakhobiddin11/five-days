@@ -1,0 +1,20 @@
+[data-preview][data-stage='assembled'][data-layer-mobile='off']
+  .preview-panels {
+  min-inline-size: 540px;
+}
+
+@container preview (max-width: 600px) {
+  [data-preview][data-layer-mobile='on'] .preview-document {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  [data-preview][data-layer-mobile='on']
+    :is(.preview-masthead, .preview-panels, .preview-panel) {
+    min-inline-size: 0;
+  }
+
+  [data-preview][data-layer-mobile='on'] .preview-panel {
+    overflow-wrap: anywhere;
+  }
+}
