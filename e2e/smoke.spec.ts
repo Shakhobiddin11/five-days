@@ -1,51 +1,98 @@
 import { expect, test, type Page } from '@playwright/test';
+import { withRunQuery } from '../src/app/runUrl';
 import { COPY } from '../src/content/copy.ru';
+import { decisionCopy } from '../src/content/decisionsCopy.ru';
+import {
+  ALL_AI_NO_REVIEW,
+  ALL_SELF_MIN,
+  BALANCED_CLEAN,
+} from '../src/engine/presets';
+import { reducer } from '../src/engine/reducer';
+import { STEP_IDS, type RunState } from '../src/engine/types';
 
-test('Intro → five days → Finale; browser back works', async ({ page }) => {
+const saved = (path: string, state: RunState, query = '') =>
+  '#' + path + '?' + withRunQuery(query, state);
+const opaqueQuery = 'x=%2f&x=a%20b&debug=%25%zz';
+const cleanRelease = reducer(BALANCED_CLEAN, { type: 'RELEASE' });
+
+const nextButton = (page: Page) =>
+  page.getByRole('button', { name: COPY.next, exact: true });
+
+test('Intro → five days → Finale with choice gates and browser history', async ({
+  page,
+}) => {
   await page.goto('/#/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.headline,
-  );
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toHaveText(COPY.headline);
   await page.getByRole('button', { name: COPY.start, exact: true }).click();
-  for (let day = 1; day <= 5; day++) {
-    await expect(page).toHaveURL(new RegExp(`#/day/${day}$`));
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      COPY.dayTitles[day - 1]!,
-    );
-    if (day === 2) {
-      await page.goBack();
-      await expect(page).toHaveURL(/#\/day\/1$/);
-      await page.goForward();
-      await expect(page).toHaveURL(/#\/day\/2$/);
-    }
-    await page
-      .getByRole('button', {
-        name: day === 5 ? COPY.ship : COPY.next,
-        exact: true,
-      })
-      .click();
-  }
-  await expect(page).toHaveURL(/#\/finale$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.release,
-  );
+
+  await expect(page).toHaveURL(/#\/day\/1\?run=v1\./);
+  await expect(heading).toHaveText(COPY.dayTitles[0]);
+  const chat = page.getByRole('button', {
+    name: 'AI-чат с посетителем',
+    exact: true,
+  });
+  await expect(chat).toHaveAttribute('aria-pressed', 'true');
+  await chat.click();
+  await expect(chat).toHaveAttribute('aria-pressed', 'false');
+  await nextButton(page).click();
+
+  await expect(page).toHaveURL(/#\/day\/2\?run=v1\./);
+  await expect(heading).toHaveText(COPY.dayTitles[1]);
+  await expect(nextButton(page)).toBeDisabled();
+  await expect(page.getByText(/^Перебор на /)).toBeVisible();
+
+  const ai = page.getByRole('radio', { name: /^AI/ });
+  await expect(ai).toHaveCount(11);
+  await ai.first().check();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/day\/1\?run=v1\./);
+  await expect(chat).toHaveAttribute('aria-pressed', 'false');
+  await page.goForward();
+  await expect(page).toHaveURL(/#\/day\/2\?run=v1\./);
+  await expect(ai.first()).toBeChecked();
+  for (const option of await ai.all()) await option.check();
+  await nextButton(page).click();
+
+  await expect(heading).toHaveText(COPY.dayTitles[2]);
+  await expect(nextButton(page)).toBeDisabled();
+  await page.getByRole('button', { name: decisionCopy.skipReview }).click();
+  await expect(nextButton(page)).toBeEnabled();
+  await nextButton(page).click();
+
+  await expect(heading).toHaveText(COPY.dayTitles[3]);
+  await nextButton(page).click();
+  await expect(heading).toHaveText(COPY.dayTitles[4]);
+  await page
+    .getByRole('button', { name: decisionCopy.run, exact: true })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: decisionCopy.resultHeading }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: COPY.ship, exact: true }).click();
+  await page.getByRole('button', { name: decisionCopy.confirmShip }).click();
+  await expect(page).toHaveURL(/#\/finale\?run=v1\./);
+  await expect(heading).toHaveText(COPY.release);
 });
 
 test('skip path lands on Finale', async ({ page }) => {
   await page.goto('/#/');
   await page.getByRole('button', { name: COPY.watch, exact: true }).click();
-  await expect(page).toHaveURL(/#\/finale$/);
+  await expect(page).toHaveURL(/#\/finale(?:\?|$)/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    COPY.release,
+  );
 });
 
 for (const [label, query] of [
-  ['without a run query', ''],
-  ['with a run query', '?run=v1.A%2Fb+%25%zz&x=%2f&x=a%20b'],
-]) {
-  test(`Back after release ${label}`, async ({ page }) => {
-    const day = `#/day/5${query}`;
-    const finale = `#/finale${query}`;
+  ['without opaque query fields', ''],
+  ['with opaque query fields', opaqueQuery],
+] as const) {
+  test('Back after release ' + label, async ({ page }) => {
+    const day = saved('/day/5', BALANCED_CLEAN, query);
+    const finale = saved('/finale', cleanRelease, query);
     const heading = page.getByRole('heading', { level: 1 });
-    await page.goto(`/${day}`);
+    await page.goto('/' + day);
     await page.getByRole('button', { name: COPY.ship, exact: true }).click();
     await expect(page).toHaveURL((url) => url.hash === finale);
     await expect(heading).toHaveText(COPY.release);
@@ -63,7 +110,7 @@ for (const [label, query] of [
 test('menu opens by keyboard, traps focus, closes with Escape and returns focus', async ({
   page,
 }) => {
-  await page.goto('/#/day/1');
+  await page.goto('/' + saved('/day/1', { ...ALL_SELF_MIN, step: 'day1' }));
   const trigger = page.getByRole('button', { name: COPY.menu, exact: true });
   await trigger.focus();
   await page.keyboard.press('Enter');
@@ -90,83 +137,157 @@ test('menu opens by keyboard, traps focus, closes with Escape and returns focus'
 });
 
 const routes = [
-  '#/',
-  '#/day/1',
-  '#/day/2',
-  '#/day/3',
-  '#/day/4',
-  '#/day/5',
-  '#/release',
-  '#/finale',
-  '#/workflow',
-  '#/stack',
-];
+  ['#/', COPY.headline],
+  ...COPY.dayTitles.map((heading, index) => {
+    const day = index + 1;
+    return [
+      saved('/day/' + day, { ...ALL_AI_NO_REVIEW, step: STEP_IDS[day]! }),
+      heading,
+    ] as const;
+  }),
+  [saved('/release', cleanRelease), COPY.release],
+  ['#/finale', COPY.release],
+  ['#/workflow', COPY.workflowTitle],
+  ['#/stack', COPY.stack],
+] as const;
+
 async function checkTargets(page: Page) {
-  const controls = page.locator('button:visible, a:visible');
-  for (const control of await controls.all()) {
-    const box = await control.boundingBox();
-    expect(box, (await control.textContent()) ?? 'control').not.toBeNull();
-    expect(box!.width).toBeGreaterThanOrEqual(44);
-    expect(box!.height).toBeGreaterThanOrEqual(44);
+  const controls = page.locator(
+    ':is(button, a, summary, label:has(input)):visible:not([data-preview] *)',
+  );
+  const boxes = await controls.evaluateAll((elements) =>
+    elements.map((control) => {
+      const { width, height } = control.getBoundingClientRect();
+      const label = control.getAttribute('aria-label') ?? control.textContent;
+      return { width, height, label };
+    }),
+  );
+  for (const { width, height, label } of boxes) {
+    expect(width, label ?? 'control width').toBeGreaterThanOrEqual(44);
+    expect(height, label ?? 'control height').toBeGreaterThanOrEqual(44);
   }
 }
+
 for (const width of [320, 375]) {
-  test(`all routes at ${width}px have no horizontal scroll and 44px controls`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 812 });
-    for (const hash of routes) {
-      await page.goto(`/${hash}`);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await page.evaluate(() => document.fonts.ready);
-      expect(
-        await page.evaluate(
-          () =>
-            document.documentElement.scrollWidth <=
-            document.documentElement.clientWidth,
-        ),
-        hash,
-      ).toBe(true);
-      await checkTargets(page);
-      await page.getByRole('button', { name: COPY.menu, exact: true }).click();
-      await checkTargets(page);
-      expect(
-        await page.evaluate(
-          () =>
-            document.documentElement.scrollWidth <=
-            document.documentElement.clientWidth,
-        ),
-        `${hash} menu`,
-      ).toBe(true);
-      await page.keyboard.press('Escape');
-    }
-  });
+  test(
+    'all routes at ' + width + 'px have no horizontal scroll and 44px controls',
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      for (const [hash, heading] of routes) {
+        await page.goto('/' + hash);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+          heading,
+        );
+        await page.evaluate(() => document.fonts.ready);
+        expect(
+          await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth <=
+              document.documentElement.clientWidth,
+          ),
+          hash,
+        ).toBe(true);
+        await checkTargets(page);
+        await page
+          .getByRole('button', { name: COPY.menu, exact: true })
+          .click();
+        await checkTargets(page);
+        expect(
+          await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth <=
+              document.documentElement.clientWidth,
+          ),
+          hash + ' menu',
+        ).toBe(true);
+        await page.keyboard.press('Escape');
+      }
+    },
+  );
 }
 
-test('raw run query survives navigation, menu, reload and release; unknown routes fall back', async ({
+test('mobile preview sheet traps focus and closes with Escape and browser Back', async ({
   page,
 }) => {
-  const query = 'run=v1.A%2Fb+%25%zz&x=%2f&x=a%20b';
-  await page.goto(`/#/day/2?${query}`);
-  await page.getByRole('button', { name: COPY.next, exact: true }).click();
-  expect(await page.evaluate(() => location.hash)).toBe(`#/day/3?${query}`);
-  await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.dayTitles[2]!,
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/#/');
+  const trigger = page.getByRole('button', { name: 'Развернуть превью' });
+  const dialog = page.getByRole('dialog', { name: COPY.preview });
+  const close = dialog.getByRole('button', { name: 'Свернуть превью' });
+  const desktopOption = dialog.getByRole('button', { name: 'Компьютер' });
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  await expect(close).toBeFocused();
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe(
+    'hidden',
   );
+  await page.keyboard.press('Shift+Tab');
+  await expect(desktopOption).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  await page.goBack();
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  await expect(page).toHaveURL(/#\/$/);
+});
+
+test('opaque query survives navigation, menu, reload and release; unknown routes fall back', async ({
+  page,
+}) => {
+  const day2: RunState = { ...ALL_SELF_MIN, step: 'day2', furthest: 'day2' };
+  const day3 = reducer(day2, { type: 'ADVANCE' });
+  const heading = page.getByRole('heading', { level: 1 });
+  await page.goto('/' + saved('/day/2', day2, opaqueQuery));
+  await nextButton(page).click();
+  await expect(page).toHaveURL(
+    (url) => url.hash === saved('/day/3', day3, opaqueQuery),
+  );
+  await page.reload();
+  await expect(heading).toHaveText(COPY.dayTitles[2]);
   await page.getByRole('button', { name: COPY.menu, exact: true }).click();
   await page.getByRole('link', { name: COPY.workflow, exact: true }).click();
-  expect(await page.evaluate(() => location.hash)).toBe(`#/workflow?${query}`);
+  await expect(page).toHaveURL(
+    (url) => url.hash === saved('/workflow', day3, opaqueQuery),
+  );
   await page.getByRole('button', { name: COPY.menu, exact: true }).click();
   await page.getByRole('link', { name: COPY.journey, exact: true }).click();
-  await expect(page).toHaveURL(/#\/day\/3\?/);
-  await page.goto(`/#/release?${query}`);
-  await expect(page).toHaveURL(/#\/finale\?/);
-  expect(await page.evaluate(() => location.hash)).toBe(`#/finale?${query}`);
+  await expect(page).toHaveURL(
+    (url) => url.hash === saved('/day/3', day3, opaqueQuery),
+  );
+  await page.goto('/' + saved('/release', cleanRelease, opaqueQuery));
+  await expect(page).toHaveURL(
+    (url) => url.hash === saved('/finale', cleanRelease, opaqueQuery),
+  );
   await page.goto('/#/day/99');
+  await expect(heading).toHaveText(COPY.headline);
+});
+
+test('route guards redirect a day beyond the unlocked step and release without a run', async ({
+  page,
+}) => {
+  const day2: RunState = { ...ALL_SELF_MIN, step: 'day2', furthest: 'day2' };
+  await page.goto('/' + saved('/day/5', day2));
+  await expect(page).toHaveURL((url) => url.hash === saved('/day/2', day2));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    COPY.dayTitles[1],
+  );
+  await page.goto('/#/release');
+  await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     COPY.headline,
   );
+  await page.goto('/#/day/5?run=v1.invalid');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    COPY.headline,
+  );
+  await expect(page.getByText('Ссылка устарела — начнём заново')).toBeVisible();
 });
 
 test('built app honors deployment CSP and uses only same-origin requests', async ({
@@ -182,10 +303,10 @@ test('built app honors deployment CSP and uses only same-origin requests', async
   page.on('request', (request) => requests.push(request.url()));
   await page.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', (event) => {
-      console.error(`CSP violation: ${event.violatedDirective}`);
+      console.error('CSP violation: ' + event.violatedDirective);
     });
   });
-  const response = await page.goto('/#/');
+  const response = await page.goto('/' + saved('/day/5', ALL_AI_NO_REVIEW));
   expect(response?.headers()['content-security-policy']).toContain(
     "script-src 'self'",
   );
@@ -200,6 +321,12 @@ test('built app honors deployment CSP and uses only same-origin requests', async
     'camera=(), microphone=(), geolocation=()',
   );
   await page.evaluate(() => document.fonts.ready);
+  await page
+    .getByRole('button', { name: decisionCopy.run, exact: true })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: decisionCopy.resultHeading }),
+  ).toBeVisible();
   await page.getByRole('button', { name: COPY.menu, exact: true }).click();
   await page.getByRole('link', { name: COPY.stack, exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(COPY.stack);

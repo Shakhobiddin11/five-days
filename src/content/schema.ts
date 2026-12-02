@@ -12,6 +12,9 @@ import {
 } from '../engine/types';
 import type { Feature, FeaturedCase, Layer, RunState } from '../engine/types';
 
+// Zod probes eval when constructing object schemas. The app's CSP forbids it.
+z.config({ jitless: true });
+
 const featureIdSchema = z.enum(FEATURE_IDS);
 const layerIdSchema = z.enum(LAYER_IDS);
 const stepIdSchema = z.enum(STEP_IDS);

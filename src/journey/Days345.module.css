@@ -1,0 +1,290 @@
+.group,
+.featured,
+.card,
+.finding,
+.check {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-3);
+}
+
+.group {
+  gap: var(--space-5);
+}
+
+.featured,
+.card,
+.check {
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid var(--rule);
+}
+
+.featured {
+  background: var(--paper-2);
+}
+
+.row,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.row {
+  justify-content: space-between;
+}
+
+.card h3,
+.check h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.muted,
+.reason,
+.badge,
+.realBadge,
+.checked {
+  font: 400 var(--text-small) / 1.5 var(--font-mono);
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.reason {
+  color: var(--signal-ink);
+}
+
+.badge,
+.realBadge {
+  width: fit-content;
+  padding: 2px 6px;
+  border: 1px dashed var(--ink-2);
+  color: var(--ink-2);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+}
+
+.realBadge {
+  border-style: solid;
+  color: var(--ink);
+}
+
+.realBadge::before {
+  display: inline-block;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  content: '';
+  vertical-align: 0.1em;
+}
+
+.toggle {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 650;
+}
+
+.toggle:not(:has(:disabled)),
+.featured summary {
+  cursor: pointer;
+}
+
+.toggle input {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.toggle:has(:disabled),
+.group button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.feedback:empty,
+.actions:empty {
+  display: none;
+}
+
+.code {
+  overflow: hidden;
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  list-style: none;
+}
+
+.codeLine {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  align-items: center;
+  inline-size: 100%;
+  gap: var(--space-2);
+  min-block-size: 24px;
+  padding: 0 var(--space-3);
+  font: 400 var(--text-mono) / 1.5 var(--font-mono);
+  text-align: start;
+}
+
+.codeLine code {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.codeLine span {
+  color: var(--ink-2);
+  text-align: end;
+}
+
+button.codeLine {
+  min-block-size: 44px;
+  border: 0;
+  border-block-end: 1px solid var(--rule);
+  background: transparent;
+  color: inherit;
+}
+
+.codeLine:is(button):hover {
+  background: var(--paper-2);
+}
+
+.codeLine:is(button):focus-visible {
+  outline-offset: -2px;
+}
+
+.visualCase {
+  position: relative;
+}
+
+.visualCase img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.imageTrigger {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.imageTrigger::after {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.25rem;
+  content: '+';
+}
+
+.imageDialog {
+  inline-size: min(960px, calc(100% - var(--space-2)));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - var(--space-6));
+  padding: var(--space-2);
+  overflow: auto;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.imageDialog::backdrop {
+  background: rgb(20 20 20 / 0.6);
+}
+
+.hotspot {
+  position: absolute;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 0;
+  background: transparent;
+}
+
+.hotspot:hover,
+.codeLine[data-hint] {
+  outline: 2px solid var(--signal-ink);
+  outline-offset: -2px;
+}
+
+.quadrant {
+  position: absolute;
+  inline-size: 50%;
+  block-size: 50%;
+  border: 2px solid var(--signal-ink);
+  pointer-events: none;
+}
+
+.featured summary {
+  align-content: center;
+  min-block-size: 44px;
+  width: fit-content;
+  font-weight: 650;
+}
+
+.receipt dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.receipt dt {
+  color: var(--ink-2);
+  font: 400 var(--text-mono) / 1.6 var(--font-mono);
+}
+
+.receipt dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.receipt a {
+  margin-top: var(--space-3);
+}
+
+.checks {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  animation: reveal-check var(--motion-micro) var(--ease) both;
+}
+
+@keyframes reveal-check {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.checked {
+  color: var(--ok);
+}
+
+.finding {
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--rule);
+}

@@ -1,9 +1,21 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import { buildHash, parseHash, type Route, type RouteParams } from './router';
+import {
+  buildHash,
+  parseHash,
+  runHashChange,
+  type Route,
+  type RouteParams,
+} from './router';
 
 const subscribe = (notify: () => void) => {
   window.addEventListener('hashchange', notify);
-  return () => window.removeEventListener('hashchange', notify);
+  window.addEventListener('popstate', notify);
+  window.addEventListener(runHashChange, notify);
+  return () => {
+    window.removeEventListener('hashchange', notify);
+    window.removeEventListener('popstate', notify);
+    window.removeEventListener(runHashChange, notify);
+  };
 };
 const getHash = () => window.location.hash;
 
@@ -24,5 +36,5 @@ export function useHashRoute() {
     },
     [],
   );
-  return { ...parseHash(hash), navigate };
+  return { ...parseHash(hash), hash, navigate };
 }

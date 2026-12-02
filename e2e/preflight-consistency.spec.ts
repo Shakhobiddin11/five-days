@@ -1,0 +1,75 @@
+import { expect, test, type Locator } from '@playwright/test';
+import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
+import { decisionCopy as copy } from '../src/content/decisionsCopy.ru';
+import { LAYER_BY_ID } from '../src/content/scenario.ru';
+import { ALL_AI_NO_REVIEW } from '../src/engine/presets';
+import { hoursUsed, predictedFindings } from '../src/engine/selectors';
+
+function rowKeys(rows: Locator) {
+  return rows.evaluateAll((elements) =>
+    elements.map((row) => row.getAttribute('data-finding-key')).sort(),
+  );
+}
+
+test('Day 5 reconciles actual DOM measurements by source and identifies model rules', async ({
+  page,
+}) => {
+  const state = ALL_AI_NO_REVIEW;
+  const expected = predictedFindings(state);
+  const domKeys = expected
+    .filter(({ detection }) => detection === 'dom')
+    .map(({ key }) => key)
+    .sort();
+  const ruleKeys = expected
+    .filter(({ detection }) => detection === 'rule')
+    .map(({ key }) => key)
+    .sort();
+  expect(domKeys).toEqual(
+    expect.arrayContaining(['defect:core', 'missingLayer:mobile']),
+  );
+  expect(ruleKeys.length).toBeGreaterThan(0);
+
+  await page.goto('/#/day/5?' + withRunQuery('', state));
+  await page.evaluate(() => document.fonts.ready);
+  await page.getByRole('button', { name: copy.run, exact: true }).click();
+  const results = page.getByRole('region', { name: copy.resultHeading });
+  const domRows = results.locator('[data-finding-detection="dom"]');
+  const ruleRows = results.locator('[data-finding-detection="rule"]');
+  const unexpected = results.locator('[data-finding-detection="unexpected"]');
+  await expect(results).toBeVisible();
+  await expect.poll(() => rowKeys(domRows)).toEqual(domKeys);
+  await expect.poll(() => rowKeys(ruleRows)).toEqual(ruleKeys);
+  await expect(unexpected).toHaveCount(0);
+  await expect(domRows.getByText(copy.measured, { exact: true })).toHaveCount(
+    domKeys.length,
+  );
+  await expect(ruleRows.getByText(copy.modelRule, { exact: true })).toHaveCount(
+    ruleKeys.length,
+  );
+  await expect(ruleRows.getByText(copy.measured, { exact: true })).toHaveCount(
+    0,
+  );
+
+  await page.reload();
+  await expect(results).toBeVisible();
+  await expect.poll(() => rowKeys(domRows)).toEqual(domKeys);
+
+  const mobile = results.locator('[data-finding-key="missingLayer:mobile"]');
+  await mobile
+    .getByRole('button', { name: new RegExp(copy.layerAction) })
+    .click();
+  await expect(results).toBeVisible();
+  await expect
+    .poll(() => rowKeys(domRows))
+    .toEqual(domKeys.filter((key) => key !== 'missingLayer:mobile'));
+  await expect(unexpected).toHaveCount(0);
+  await expect
+    .poll(() => {
+      const { state: persisted } = decodeRunQuery(
+        page.url().split('?')[1] ?? '',
+      );
+      return hoursUsed(persisted);
+    })
+    .toBe(hoursUsed(state) + LAYER_BY_ID.mobile.hours);
+  await expect(page.locator('[data-preflight-measurement]')).toHaveCount(0);
+});
