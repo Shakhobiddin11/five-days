@@ -72,12 +72,16 @@ export function normalize(state: RunState, previous?: RunState): RunState {
     .map(({ key }) => key)
     .filter((key) => state.accepted.includes(key));
 
-  // Revisiting an earlier screen preserves unlocked steps until a gate fails.
+  const editedPlan = previous !== undefined && !samePlan(previous, normalized);
   const furthestIndex = STEP_IDS.indexOf(state.furthest);
   const blocked = STEP_IDS.slice(0, furthestIndex).find(
     (step) => !canAdvance(normalized, step).allowed,
   );
-  if (blocked) normalized.furthest = blocked;
+  if (blocked) {
+    normalized.furthest = blocked;
+  } else if (normalized.furthest === 'finale' && editedPlan) {
+    normalized.furthest = 'day5';
+  }
   if (STEP_IDS.indexOf(state.step) > STEP_IDS.indexOf(normalized.furthest)) {
     normalized.step = normalized.furthest;
   }
@@ -87,7 +91,7 @@ export function normalize(state: RunState, previous?: RunState): RunState {
   if (
     STEP_IDS.indexOf(normalized.furthest) < STEP_IDS.indexOf('day5') ||
     !samePlan(state, normalized) ||
-    (previous && !samePlan(previous, normalized))
+    editedPlan
   ) {
     normalized.preflightRun = false;
   }

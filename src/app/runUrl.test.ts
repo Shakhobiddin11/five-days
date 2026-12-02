@@ -8,6 +8,7 @@ import {
   MAX_FEATURES,
   MY_WEEK,
 } from '../engine/presets';
+import { reducer } from '../engine/reducer';
 import { FEATURE_IDS, LAYER_IDS } from '../engine/types';
 import {
   decodeRun,
@@ -37,6 +38,31 @@ describe('versioned URL state', () => {
       invalid: false,
     });
     expect(`#/day/5?run=${token}`.length).toBeLessThan(1000);
+  });
+
+  it.each(Object.entries({ ALL_AI_NO_REVIEW, BALANCED_CLEAN }))(
+    'round-trips the checked %s run without invalidating preflight',
+    (_, preset) => {
+      const checked = reducer(preset, { type: 'RUN_PREFLIGHT' });
+      expect(checked.preflightRun).toBe(true);
+      expect(decodeRunQuery(withRunQuery('', checked))).toEqual({
+        state: checked,
+        invalid: false,
+      });
+    },
+  );
+
+  it('invalidates a checked run when restoring it repairs the plan', () => {
+    const checked = reducer(ALL_AI_NO_REVIEW, { type: 'RUN_PREFLIGHT' });
+    const stale = {
+      ...checked,
+      kept: checked.kept.filter((id) => id !== 'core'),
+    };
+
+    expect(decodeRun(encodeRun(stale))).toEqual({
+      state: { ...checked, preflightRun: false },
+      invalid: false,
+    });
   });
 
   it('encodes identical choices identically regardless of array and record order', () => {

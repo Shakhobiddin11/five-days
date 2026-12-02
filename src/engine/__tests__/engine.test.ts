@@ -5,6 +5,7 @@ import {
   LAYER_BY_ID,
   MANDATORY_FEATURE_IDS,
 } from '../../content/scenario.ru';
+import type { Action } from '../actions';
 import { normalize } from '../normalize';
 import {
   ALL_AI_NO_REVIEW,
@@ -230,6 +231,88 @@ describe('engine choices and transitions', () => {
         ({ key }) => key === 'missingLayer:mobile',
       ),
     ).toBe(false);
+  });
+});
+
+describe('release after revisiting the plan', () => {
+  it('keeps an unchanged release unlocked while revisiting the plan', () => {
+    const checked = reducer(ALL_AI_NO_REVIEW, { type: 'RUN_PREFLIGHT' });
+    const released = reducer(checked, { type: 'RELEASE' });
+    const day2 = reducer(released, { type: 'GO_TO_STEP', step: 'day2' });
+
+    const unchanged = reducer(day2, {
+      type: 'SET_EXECUTOR',
+      feature: 'workflow',
+      executor: 'ai',
+    });
+    expect(unchanged).toBe(day2);
+    expect(reducer(unchanged, { type: 'GO_TO_STEP', step: 'finale' })).toEqual(
+      released,
+    );
+  });
+
+  it.each([
+    ['day1', { type: 'TOGGLE_FEATURE', feature: 'chat' }],
+    ['day2', { type: 'SET_EXECUTOR', feature: 'workflow', executor: 'self' }],
+    ['day3', { type: 'TOGGLE_REVIEW', feature: 'workflow' }],
+    ['day3', { type: 'SET_FEATURED_REVIEW', result: 'found' }],
+    ['day4', { type: 'TOGGLE_LAYER', layer: 'mobile' }],
+    ['day5', { type: 'FIX_DEFECT', feature: 'workflow' }],
+  ] satisfies [StepId, Action][])(
+    'requires a fresh release from Day 5 after a %s edit (%j)',
+    (step, edit) => {
+      const checked = reducer(ALL_AI_NO_REVIEW, { type: 'RUN_PREFLIGHT' });
+      const released = reducer(checked, { type: 'RELEASE' });
+      const revisited = reducer(released, { type: 'GO_TO_STEP', step });
+      const edited = reducer(revisited, edit);
+
+      expect(edited).toMatchObject({
+        step,
+        furthest: 'day5',
+        preflightRun: false,
+      });
+      expect(reducer(edited, { type: 'GO_TO_STEP', step: 'finale' })).toBe(
+        edited,
+      );
+      if (step !== 'day5')
+        expect(reducer(edited, { type: 'RELEASE' })).toBe(edited);
+      expect(edited.accepted).toContain('defect:core');
+
+      const day5 = reducer(edited, { type: 'GO_TO_STEP', step: 'day5' });
+      const releasedAgain = reducer(day5, { type: 'RELEASE' });
+      expect(releasedAgain).toMatchObject({
+        step: 'finale',
+        furthest: 'finale',
+      });
+      expect(releasedAgain.accepted).toEqual(
+        predictedFindings(day5).map(({ key }) => key),
+      );
+    },
+  );
+
+  it('keeps the earliest blocked gate after an edit invalidates a release', () => {
+    const checked = reducer(
+      { ...MAX_FEATURES, layers: ['design', 'motion', 'mobile', 'a11y'] },
+      { type: 'RUN_PREFLIGHT' },
+    );
+    expect(hoursUsed(checked)).toBeLessThanOrEqual(BUDGET_HOURS);
+    const released = reducer(checked, { type: 'RELEASE' });
+    const day2 = reducer(released, { type: 'GO_TO_STEP', step: 'day2' });
+    const overBudget = reducer(day2, {
+      type: 'SET_EXECUTOR',
+      feature: 'chat',
+      executor: 'self',
+    });
+
+    expect(hoursUsed(overBudget)).toBeGreaterThan(BUDGET_HOURS);
+    expect(overBudget).toMatchObject({
+      step: 'day2',
+      furthest: 'day2',
+      preflightRun: false,
+    });
+    expect(reducer(overBudget, { type: 'GO_TO_STEP', step: 'day5' })).toBe(
+      overBudget,
+    );
   });
 });
 

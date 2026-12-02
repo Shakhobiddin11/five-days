@@ -1,10 +1,10 @@
-[data-preview][data-stage='assembled'] .preview-document {
+[data-preview][data-stage='assembled'][data-layer-mobile='off']
+  .preview-panels {
   min-inline-size: 540px;
 }
 
 @container preview (max-width: 600px) {
   [data-preview][data-layer-mobile='on'] .preview-document {
-    min-inline-size: 0;
     padding: 16px;
     gap: 16px;
   }

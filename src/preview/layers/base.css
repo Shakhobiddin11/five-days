@@ -11,6 +11,7 @@
 
 [data-preview] .preview-document {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   padding: clamp(20px, 4cqi, 52px);
 }
@@ -43,6 +44,7 @@
 
 [data-preview] .preview-masthead {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 

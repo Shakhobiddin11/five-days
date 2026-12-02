@@ -2,12 +2,14 @@ import { z } from 'zod';
 import { RunStateSchema } from '../content/schema';
 import { normalize } from '../engine/normalize';
 import { createRun } from '../engine/presets';
-import type {
-  FeatureId,
-  FindingKey,
-  LayerId,
-  RunState,
-  StepId,
+import {
+  FEATURE_IDS,
+  LAYER_IDS,
+  type FeatureId,
+  type FindingKey,
+  type LayerId,
+  type RunState,
+  type StepId,
 } from '../engine/types';
 
 // V1 indexes are part of the wire format. Keep them stable if the catalogue changes.
@@ -76,6 +78,17 @@ const indexes = <Id extends string>(
   values: readonly Id[],
 ) => ids.flatMap((id, i) => (values.includes(id) ? [i] : []));
 
+// Restore engine order before normalize compares the plan to its canonical form.
+function decodeInEngineOrder<Id extends string>(
+  values: number[],
+  wireIds: readonly Id[],
+  engineIds: readonly Id[],
+): Id[] {
+  return values
+    .map((index) => wireIds[index]!)
+    .sort((a, b) => engineIds.indexOf(a) - engineIds.indexOf(b));
+}
+
 /** v1 fields: mode, step, furthest, kept, executors, reviewed, hunt, layers, fixes, accepted, preflight. */
 export function encodeRun(state: RunState): string {
   const packed: z.infer<typeof packedSchema> = {
@@ -121,14 +134,14 @@ export function decodeRun(value: string | null): DecodedRun {
       mode: m,
       step: s,
       furthest: f,
-      kept: k.map((id) => featureIds[id]!),
+      kept: decodeInEngineOrder(k, featureIds, FEATURE_IDS),
       executors: Object.fromEntries(
         e.map(([id, executor]) => [featureIds[id]!, executor]),
       ),
-      reviewed: r.map((id) => featureIds[id]!),
+      reviewed: decodeInEngineOrder(r, featureIds, FEATURE_IDS),
       featuredReview: h,
-      layers: l.map((id) => layerIds[id]!),
-      fixedDefects: d.map((id) => featureIds[id]!),
+      layers: decodeInEngineOrder(l, layerIds, LAYER_IDS),
+      fixedDefects: decodeInEngineOrder(d, featureIds, FEATURE_IDS),
       accepted: a.map((id) => findingIds[id]!),
       preflightRun: p,
     });

@@ -30,10 +30,12 @@ function Panels({
   ids,
   active,
   animate,
+  mobileOverflow,
 }: {
   ids: PanelId[];
   active: Parameters<typeof Panel>[0]['active'];
   animate: boolean;
+  mobileOverflow: boolean;
 }) {
   const key = ids.join(',');
   const [present, setPresent] = useState({
@@ -60,7 +62,10 @@ function Panels({
   }, [animate, present.leaving]);
 
   return (
-    <div className="preview-panels">
+    <div
+      className="preview-panels"
+      data-source={mobileOverflow ? 'layer:mobile' : undefined}
+    >
       {PREVIEW_BLOCK_IDS.filter(isPanel)
         .filter((id) => ids.includes(id) || leaving.includes(id))
         .map((id) => (
@@ -136,12 +141,7 @@ export function Preview({
         ) : stage === 'wireframe' ? (
           <Wireframe blocks={blocks} />
         ) : (
-          <div
-            className="preview-document"
-            data-source={
-              assembled && !layerOn('mobile') ? 'layer:mobile' : undefined
-            }
-          >
+          <div className="preview-document">
             {blocks.includes('header') && (
               <Header
                 active={active}
@@ -155,6 +155,7 @@ export function Preview({
               ids={blocks.filter(isPanel)}
               active={active}
               animate={effects}
+              mobileOverflow={assembled && !layerOn('mobile')}
             />
             {blocks.includes('footer') && <Footer tests={layerOn('tests')} />}
           </div>

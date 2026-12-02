@@ -157,6 +157,62 @@ test('assembled preview scopes all defects and keeps the containing app responsi
   ).toBe(true);
 });
 
+test('phone overflow is independently measurable for core and mobile adaptation', async ({
+  page,
+}) => {
+  await page.goto(playground);
+  const preview = page.locator('[data-preview]');
+  const scenario = page.getByRole('combobox', { name: 'Загрузить сценарий' });
+  const mobile = page.getByRole('checkbox', { name: /Мобильная адаптация/ });
+
+  const expectOverflow = async (width: number, sources: string[]) => {
+    await expect
+      .poll(() =>
+        preview.evaluate((root) => {
+          const rightEdge = root.getBoundingClientRect().right;
+          const overflows = (node: Element) =>
+            node.getBoundingClientRect().right > rightEdge + 1;
+          const sources = ['defect:core', 'layer:mobile'].filter((source) => {
+            const witness = root.querySelector(`[data-source="${source}"]`);
+            if (!witness || !overflows(witness)) return false;
+            for (
+              let parent = witness.parentElement;
+              parent && parent !== root;
+              parent = parent.parentElement
+            ) {
+              if (overflows(parent)) return false;
+            }
+            return true;
+          });
+          return {
+            width: root.clientWidth,
+            overflows: root.scrollWidth > root.clientWidth + 1,
+            sources,
+          };
+        }),
+      )
+      .toEqual({ width, overflows: sources.length > 0, sources });
+  };
+
+  await page.getByRole('button', { name: 'Телефон', exact: true }).click();
+  await scenario.selectOption({ label: 'С ревью и слоями' });
+  await expect(preview).toHaveAttribute('data-stage', 'assembled');
+  await expectOverflow(375, []);
+
+  await scenario.selectOption({ label: 'Минимум вручную' });
+  await expectOverflow(375, ['layer:mobile']);
+
+  await scenario.selectOption({ label: 'Без ревью' });
+  await expectOverflow(375, ['defect:core', 'layer:mobile']);
+
+  await mobile.check();
+  await expectOverflow(375, ['defect:core']);
+
+  await mobile.uncheck();
+  await page.getByRole('button', { name: 'Компьютер', exact: true }).click();
+  await expectOverflow(1280, []);
+});
+
 test('production does not expose the development playground route', async ({
   page,
 }) => {
