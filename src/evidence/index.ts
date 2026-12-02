@@ -1,10 +1,12 @@
 /**
  * Independent evidence-parser core (SPEC §10, P6).
  *
- * Pure and dependency-free. Integration (pending, see PR notes):
- *   extractFencedBlocks → YAML parse (`yaml`) → checkRequiredFields
- *   → zod schema (`zod`) → checkEvidenceRules → aggregateSessions
- *   → scripts/build-evidence.ts (lenient) / scripts/validate-submission.ts (strict)
+ * Pipeline (`parseEvidence`): extractFencedBlocks → YAML (`yaml`) →
+ * checkRequiredFields → zod (`schema.ts`) → checkEvidenceRules →
+ * aggregateSessions. Run by scripts/build-evidence.ts (lenient) and
+ * scripts/validate-submission.ts (strict). The app reads only the generated
+ * JSON (`src/content/evidence.ts`), never this module, so `yaml` stays out of
+ * the bundle.
  */
 export * from './types';
 export {
@@ -24,3 +26,17 @@ export {
   checkRequiredFields,
 } from './rules';
 export { aggregateSessions, type EvidenceAggregates } from './aggregate';
+export {
+  DecisionRecordSchema,
+  TokenReportSchema,
+  WORKLOG_ACTORS,
+  WORKLOG_PHASES,
+  WorklogSessionSchema,
+} from './schema';
+export { extractNarrative, type NarrativeBlock } from './narrative';
+export {
+  formatIssue,
+  parseEvidence,
+  type EvidenceSource,
+  type ParsedEvidence,
+} from './parse';
