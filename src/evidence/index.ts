@@ -11,6 +11,11 @@ export {
   extractFencedBlocks,
   extractNarrativeSections,
   lineOfKey,
+  scanMarkdown,
+  type LineRole,
+  type MarkdownScan,
+  type NarrativeSection,
+  type ScannedFence,
 } from './extract';
 export {
   REQUIRED_DECISION_FIELDS,

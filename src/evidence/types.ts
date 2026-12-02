@@ -84,6 +84,8 @@ export interface EvidenceIssue {
   severity: 'error' | 'warning';
   code:
     | 'unterminated-fence'
+    | 'unterminated-comment'
+    | 'malformed-fence'
     | 'missing-field'
     | 'duplicate-id'
     | 'todo'

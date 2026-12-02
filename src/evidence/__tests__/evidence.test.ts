@@ -94,9 +94,11 @@ describe('extractFencedBlocks', () => {
       'id: s-fixture-02',
       '```',
     ].join('\n');
-    const { blocks } = extractFencedBlocks(md, 'F.md');
+    const { blocks, issues } = extractFencedBlocks(md, 'F.md');
     expect(blocks.map((b) => b.text)).toEqual(['id: s-fixture-02']);
     expect(blocks[0]?.fenceLine).toBe(9);
+    // The nested ```worklog example is fence content, not a malformed fence.
+    expect(issues).toEqual([]);
   });
 
   it('does not close a backtick fence with tildes or a shorter fence', () => {
@@ -120,8 +122,92 @@ describe('extractFencedBlocks', () => {
     ]);
   });
 
-  it('does not report an unterminated non-evidence fence', () => {
-    expect(extractFencedBlocks('```ts\nx', 'F.md').issues).toEqual([]);
+  // Regressions (Codex review of PR #3): malformed fences hid TODOs.
+  it('reports any unterminated fence, because it hides everything after it', () => {
+    const md = [
+      '````ts', // 1: a 4-backtick fence is never closed by ```
+      'x',
+      '```worklog', // 3: swallowed
+      'task: TODO describe',
+      '```',
+    ].join('\n');
+    const { blocks, issues } = extractFencedBlocks(md, 'F.md');
+    expect(blocks).toEqual([]);
+    expect(issues.map((i) => [i.code, i.line, i.severity])).toEqual([
+      ['unterminated-fence', 1, 'error'],
+    ]);
+  });
+
+  it('does not accept a closing fence with trailing text', () => {
+    const md = '```worklog\ntask: TODO x\n``` end\n';
+    expect(extractFencedBlocks(md, 'F.md').issues).toEqual([
+      expect.objectContaining({ code: 'unterminated-fence', line: 1 }),
+    ]);
+  });
+
+  it('reports evidence-like fences that would be silently ignored', () => {
+    const md = [
+      '```Worklog', // 1 wrong case
+      'task: TODO a',
+      '```',
+      '```yaml decision', // 4 wrong info word
+      'id: D-1',
+      '```',
+      '    ```worklog', // 7 indented code, not a fence
+      '    task: TODO b',
+      '    ```',
+      '```worklog`x', // 10 backtick in info: not a fence
+      '```worklog extra', // 11 valid
+      'id: s-fixture-01',
+      '```',
+    ].join('\n');
+    const { blocks, issues } = extractFencedBlocks(md, 'F.md');
+    expect(blocks.map((b) => b.fenceLine)).toEqual([11]);
+    expect(issues.map((i) => [i.code, i.line])).toEqual([
+      ['malformed-fence', 1],
+      ['malformed-fence', 4],
+      ['malformed-fence', 7],
+      ['malformed-fence', 10],
+    ]);
+    expect(issues.every((i) => i.severity === 'error')).toBe(true);
+  });
+
+  // Regressions (Codex review of PR #3): commented-out evidence was counted.
+  it('does not extract blocks inside HTML comments', () => {
+    const md = [
+      '<!--', // 1
+      '```worklog',
+      'id: s-commented',
+      '```',
+      '-->',
+      '<!-- ```decision -->', // 6 single-line comment
+      '```worklog', // 7
+      'id: s-fixture-01',
+      '```',
+    ].join('\n');
+    const { blocks, issues } = extractFencedBlocks(md, 'F.md');
+    expect(blocks.map((b) => b.text)).toEqual(['id: s-fixture-01']);
+    expect(issues).toEqual([]);
+  });
+
+  it('keeps comment markers inside a fence as block content', () => {
+    const md = '```worklog\nid: a\n<!-- note\n```\n```decision\nid: D-1\n```';
+    const { blocks, issues } = extractFencedBlocks(md, 'F.md');
+    expect(blocks.map((b) => b.kind)).toEqual(['worklog', 'decision']);
+    expect(issues).toEqual([]);
+  });
+
+  it('reports an unterminated HTML comment', () => {
+    const md = 'intro\n<!-- draft\n```worklog\nid: a\n```\n';
+    const { blocks, issues } = extractFencedBlocks(md, 'F.md');
+    expect(blocks).toEqual([]);
+    expect(issues).toEqual([
+      expect.objectContaining({
+        code: 'unterminated-comment',
+        line: 2,
+        severity: 'error',
+      }),
+    ]);
   });
 
   it('can limit extraction to one kind', () => {
@@ -129,6 +215,36 @@ describe('extractFencedBlocks', () => {
     expect(
       extractFencedBlocks(md, 'F.md', ['decision']).blocks.map((b) => b.kind),
     ).toEqual(['decision']);
+  });
+});
+
+describe('narrative TODOs around malformed markup', () => {
+  const rules = (text: string) =>
+    checkEvidenceRules(
+      {
+        sessions: [],
+        decisions: [],
+        worklogMarkdown: { file: 'AI_WORKLOG.md', text },
+      },
+      { mode: 'strict', fileExists: () => true },
+    ).map((i) => [i.code, i.line]);
+
+  it('still reports a TODO swallowed by an unterminated fence', () => {
+    // The open fence hides the `## 2.` heading; the TODO stays in section 1.
+    expect(rules('## 1. A\n```\n## 2. B\nTODO: write')).toEqual([['todo', 4]]);
+  });
+
+  it('reports a TODO inside an HTML comment in sections 1–8 only', () => {
+    expect(
+      rules('## 1. A\n<!-- TODO: write -->\n## 9. Log\n<!-- TODO ok -->'),
+    ).toEqual([['todo', 2]]);
+  });
+
+  it('does not start a section from a heading inside a comment', () => {
+    const sections = extractNarrativeSections(
+      '## 9. Log\n<!--\n## 2. Old\nTODO\n-->',
+    );
+    expect(sections.map((s) => s.number)).toEqual([9]);
   });
 });
 
