@@ -9,12 +9,20 @@ const getHash = () => window.location.hash;
 
 export function useHashRoute() {
   const hash = useSyncExternalStore(subscribe, getHash, () => '#/');
-  const navigate = useCallback((route: Route, params?: RouteParams) => {
-    window.location.hash = buildHash(
-      route,
-      params,
-      parseHash(window.location.hash).query,
-    );
-  }, []);
+  const navigate = useCallback(
+    (route: Route, params?: RouteParams, options?: { replace?: boolean }) => {
+      const next = buildHash(
+        route,
+        params,
+        parseHash(window.location.hash).query,
+      );
+      if (options?.replace) {
+        window.location.replace(next);
+      } else {
+        window.location.hash = next;
+      }
+    },
+    [],
+  );
   return { ...parseHash(hash), navigate };
 }
