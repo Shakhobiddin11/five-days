@@ -1,0 +1,9 @@
+[data-preview][data-stage='assembled'] .preview-secondary {
+  color: #999;
+}
+
+[data-preview][data-layer-a11y='on'] .preview-secondary {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

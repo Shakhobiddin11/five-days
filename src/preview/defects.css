@@ -1,0 +1,37 @@
+[data-preview][data-defect-core='on'] [data-source='defect:core'] {
+  min-inline-size: 420px;
+}
+
+[data-preview][data-defect-journey='on'] [data-source='defect:journey'] {
+  inline-size: 18px;
+  block-size: 18px;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  align-self: center;
+}
+
+[data-preview][data-defect-workflow='on'] [data-source='defect:workflow'] {
+  color: #999;
+}
+
+[data-preview][data-defect-darktheme='on'] [data-source='defect:darkTheme'] {
+  background-color: #171719;
+  border-color: #171719;
+  color: #505052;
+}
+
+[data-preview][data-defect-scene3d='on']
+  [data-source='defect:scene3d']
+  .preview-scene {
+  border-width: 3px;
+}
+
+[data-preview][data-defect-chat='on'] [data-source='defect:chat'],
+[data-preview][data-defect-share='on'] [data-source='defect:share'],
+[data-preview][data-defect-english='on'] [data-source='defect:english'],
+[data-preview][data-defect-sound='on'] [data-source='defect:sound'] {
+  color: var(--signal-ink);
+}

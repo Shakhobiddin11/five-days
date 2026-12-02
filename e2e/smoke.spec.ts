@@ -74,7 +74,7 @@ test('menu opens by keyboard, traps focus, closes with Escape and returns focus'
   ).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(
-    dialog.getByRole('link', { name: COPY.stack, exact: true }),
+    dialog.getByRole('link', { name: COPY.worklog, exact: true }),
   ).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(
