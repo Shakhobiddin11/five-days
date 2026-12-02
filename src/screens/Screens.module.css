@@ -54,6 +54,18 @@
   font: 400 var(--text-small)/1.7 var(--font-mono);
   color: var(--ink-2);
 }
+.decisions {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+.gate {
+  margin-top: var(--space-3);
+  color: var(--signal-ink);
+}
+.previousDay {
+  margin-top: var(--space-4);
+}
 @media (max-width: 479px) {
   .actions {
     flex-direction: column;

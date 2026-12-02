@@ -156,6 +156,10 @@ export function decodeRun(value: string | null): DecodedRun {
 const isRunField = (field: string) =>
   field === 'run' || field.startsWith('run=');
 
+export function hasRunQuery(query: string): boolean {
+  return query.split('&').some(isRunField);
+}
+
 export function decodeRunQuery(query: string): DecodedRun {
   const fields = query.split('&').filter(isRunField);
   if (fields.length === 0) return decodeRun(null);

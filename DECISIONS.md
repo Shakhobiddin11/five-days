@@ -344,3 +344,23 @@ reason: "The merged core works independently of filesystem reads and preserves t
 alternatives: []
 evidence: ["s-2026-12-02-16","s-2026-12-02-19"]
 ```
+
+```decision
+id: D-035
+date: 2026-12-02
+title: "Use the Phase 1 run codec for production navigation"
+decision: "Supersede the Phase 2 production-shell boundary in D-030. Restore valid run snapshots from the hash, apply guards from the unlocked step, and preserve opaque query fields. Edits replace history while step changes create entries. The mobile preview sheet uses a same-URL history entry for browser Back. Configure Zod before constructing object schemas so URL validation runs under the existing script policy."
+reason: "Reload and browser navigation need to reproduce the same decisions and retain Phase 0 menu links and unrelated hash fields."
+alternatives: []
+evidence: ["s-2026-12-02-12", "s-2026-12-02-20"]
+```
+
+```decision
+id: D-036
+date: 2026-12-02
+title: "Integrate actual preflight measurements before the release recap"
+decision: "Render unscaled, offscreen assembled phone and desktop instances and apply the agreed checks to each preview root. Reconcile DOM violations by individual check and source and keep model rules distinct. Day 5 can remeasure after fixes and explicitly release with known risks. The full finale and real evidence remain later milestones."
+reason: "The complete journey is playable by the Phase 4 checkpoint, and every measured label corresponds to a real DOM result."
+alternatives: []
+evidence: ["s-2026-12-02-18", "s-2026-12-02-21"]
+```
