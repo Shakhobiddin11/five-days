@@ -160,6 +160,13 @@ export function hasRunQuery(query: string): boolean {
   return query.split('&').some(isRunField);
 }
 
+const opaqueQueryFields = (query: string) =>
+  query ? query.split('&').filter((field) => !isRunField(field)) : [];
+
+export function withoutRunQuery(query: string): string {
+  return opaqueQueryFields(query).join('&');
+}
+
 export function decodeRunQuery(query: string): DecodedRun {
   const fields = query.split('&').filter(isRunField);
   if (fields.length === 0) return decodeRun(null);
@@ -167,8 +174,5 @@ export function decodeRunQuery(query: string): DecodedRun {
 }
 
 export function withRunQuery(query: string, state: RunState): string {
-  const fields = query
-    ? query.split('&').filter((field) => !isRunField(field))
-    : [];
-  return [...fields, `run=${encodeRun(state)}`].join('&');
+  return [...opaqueQueryFields(query), `run=${encodeRun(state)}`].join('&');
 }

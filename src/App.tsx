@@ -13,6 +13,7 @@ import {
 } from './app/journeyRoute';
 import { buildHash } from './app/router';
 import { RunProvider, useRun } from './app/RunProvider';
+import { withoutRunQuery } from './app/runUrl';
 import { useHashRoute } from './app/useHashRoute';
 import { TopBar } from './components/TopBar';
 import { Menu } from './components/Menu';
@@ -53,9 +54,24 @@ function Journey() {
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuJourney, setMenuJourney] = useState('#/');
+  const [releaseOrigin, setReleaseOrigin] = useState<DOMRect | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const main = useRef<HTMLElement>(null);
   const journey = useRef<string>(null);
+
+  useEffect(() => {
+    const clearOrigin = () => setReleaseOrigin(null);
+    window.addEventListener('hashchange', clearOrigin);
+    return () => window.removeEventListener('hashchange', clearOrigin);
+  }, []);
+
+  function captureReleaseOrigin() {
+    const layout = main.current?.parentElement;
+    const source =
+      layout?.querySelector('[data-preview-frame]') ??
+      layout?.querySelector('[data-release-origin]');
+    setReleaseOrigin(source?.getBoundingClientRect() ?? null);
+  }
 
   useEffect(() => {
     if (redirect) navigate(redirect.route, redirect.params, { replace: true });
@@ -74,6 +90,7 @@ function Journey() {
   }, [route, params.day]);
 
   const day = route === 'day' ? params.day : undefined;
+  const fullWidth = route === 'release' || route === 'finale';
   const progress = day ? Math.min(1, hoursUsed(state) / BUDGET_HOURS) : 0;
   const preview = previewState(route === 'intro' ? createRun() : state, device);
   const deviceControls = day === 4 && (
@@ -106,16 +123,28 @@ function Journey() {
           state={state}
           dispatch={dispatch}
           deviceControls={deviceControls}
+          onRelease={() => {
+            captureReleaseOrigin();
+            dispatch({ type: 'RELEASE' });
+          }}
         />
       );
       break;
     case 'release':
-      screen = <Release navigate={navigate} />;
+      screen = (
+        <Release state={preview} origin={releaseOrigin} navigate={navigate} />
+      );
       break;
     case 'finale':
       screen = (
         <Finale
           state={state}
+          query={query}
+          device={device}
+          onDeviceChange={setDevice}
+          onRestart={() =>
+            navigate('intro', undefined, { query: withoutRunQuery(query) })
+          }
           onRevisit={() => dispatch({ type: 'GO_TO_STEP', step: 'day5' })}
         />
       );
@@ -135,7 +164,10 @@ function Journey() {
               state: { ...createRun(), step: 'day1', furthest: 'day1' },
             })
           }
-          onWatch={() => dispatch({ type: 'LOAD_RUN', state: MY_WEEK })}
+          onWatch={() => {
+            captureReleaseOrigin();
+            dispatch({ type: 'LOAD_RUN', state: MY_WEEK });
+          }}
         />
       );
   }
@@ -173,7 +205,9 @@ function Journey() {
             }}
             menuButtonRef={menuButton}
           />
-          <div className={styles.layout}>
+          <div
+            className={`${styles.layout} ${fullWidth ? styles.layoutFull : ''}`}
+          >
             <main id="main" tabIndex={-1} ref={main} className={styles.main}>
               {invalid && (
                 <p className={styles.restoreNotice} role="status">
@@ -182,7 +216,9 @@ function Journey() {
               )}
               {screen}
             </main>
-            <JourneyPreview state={preview} onDeviceChange={setDevice} />
+            {!fullWidth && (
+              <JourneyPreview state={preview} onDeviceChange={setDevice} />
+            )}
           </div>
         </div>
       </div>
