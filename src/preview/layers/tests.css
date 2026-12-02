@@ -1,0 +1,6 @@
+[data-preview][data-layer-tests='on'] .preview-test-status {
+  border: 1px solid currentcolor;
+  border-radius: var(--radius);
+  padding: 2px 6px;
+  color: var(--ink-2);
+}
