@@ -2,6 +2,7 @@ import { buildHash } from '../app/router';
 import { COPY } from '../content/copy.ru';
 import { LINKS } from '../content/links';
 import { FEATURES, LAYER_BY_ID } from '../content/scenario.ru';
+import { MY_WEEK_FINAL } from '../engine/presets';
 import {
   assembledFindings,
   executorFor,
@@ -82,12 +83,19 @@ export function Finale({
   return (
     <article className={styles.finale}>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>{copy.stamp}</p>
+        <p className={styles.eyebrow}>
+          {!personal && MY_WEEK_FINAL
+            ? 'Моя неделя, переложенная на модель'
+            : copy.stamp}
+        </p>
         <h1 tabIndex={-1}>{COPY.release}</h1>
         <p className={styles.summary} data-finale-summary>
           {summary}
         </p>
         <span className={styles.model}>{copy.model}</span>
+        {!personal && !MY_WEEK_FINAL && import.meta.env.DEV && (
+          <p>Черновик: моя неделя ещё не заполнена</p>
+        )}
       </header>
 
       <section className={styles.section} aria-labelledby="finale-shipped">

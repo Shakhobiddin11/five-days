@@ -24,9 +24,11 @@ const scenario = {
 };
 
 describe('scenario validation', () => {
-  it('includes the required catalogue, modeled costs, and placeholder featured case', () => {
+  it('includes the required catalogue, modeled costs, and sourced featured code case', () => {
     expect(ScenarioSchema.safeParse(scenario).success).toBe(true);
-    expect(scenarioEvidenceIssues(scenario, new Set())).toEqual([]);
+    expect(
+      scenarioEvidenceIssues(scenario, new Set(['s-2026-12-02-06'])),
+    ).toEqual([]);
     expect(BUDGET_HOURS).toBe(30);
     expect(MANDATORY_FEATURE_IDS).toEqual([
       'core',
@@ -43,7 +45,13 @@ describe('scenario validation', () => {
       FEATURES.reduce((hours, feature) => hours + feature.hours.ai, 0),
     ).toBe(17);
     expect(LAYERS.reduce((hours, layer) => hours + layer.hours, 0)).toBe(14);
-    expect(FEATURED_CASE.provenance).toBe('placeholder');
+    expect(FEATURED_CASE).toMatchObject({ provenance: 'real', kind: 'code' });
+    const correct = FEATURED_CASE.hotspots?.find((spot) => spot.correct);
+    expect(correct?.lines).toEqual({ from: 6, to: 6 });
+    expect(FEATURED_CASE.code?.text.split('\n')[5]).toBe(
+      "    navigate('finale');",
+    );
+    expect(FEATURE_BY_ID.journey.aiFailure.provenance).toBe('model');
     expect(FEATURE_BY_ID.journey.aiFailure.check).toBe('tapTarget');
   });
 

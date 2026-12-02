@@ -1,6 +1,9 @@
 import { useRef, useState, type Dispatch } from 'react';
 import { decisionCopy as copy } from '../content/decisionsCopy.ru';
-import { FEATURED_CASE } from '../content/featuredCase.ru';
+import {
+  FEATURED_CASE,
+  FEATURED_CASE_SIMULATION_NOTE,
+} from '../content/featuredCase.ru';
 import { FEATURE_BY_ID } from '../content/scenario.ru';
 import type { Action } from '../engine/actions';
 import { hoursLeft, needsFeaturedReview } from '../engine/selectors';
@@ -372,6 +375,12 @@ export function FlawHunt({
             </details>
           )}
         </>
+      )}
+      {real && FEATURED_CASE_SIMULATION_NOTE && (
+        <aside className={styles.receipt} aria-label="Симуляция в превью">
+          <span className={styles.badge}>{copy.model}</span>
+          <p>{FEATURED_CASE_SIMULATION_NOTE}</p>
+        </aside>
       )}
     </section>
   );
