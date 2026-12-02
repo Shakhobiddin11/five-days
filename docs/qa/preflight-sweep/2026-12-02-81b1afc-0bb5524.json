@@ -1,0 +1,5334 @@
+{
+  "browser": "chromium 159.0.8154.6",
+  "summary": {
+    "states": 288,
+    "predictedDomFindings": 832,
+    "predictedNotMeasured": 0,
+    "measuredNotPredicted": 0,
+    "wrongWidths": 0,
+    "matchedByKey": {
+      "missingLayer:a11y|contrast": 144,
+      "missingLayer:mobile|overflow": 144,
+      "defect:comparison|accessibleName": 96,
+      "defect:core|overflow": 96,
+      "defect:journey|tapTarget": 96,
+      "defect:stack|altText": 96,
+      "defect:workflow|contrast": 96,
+      "defect:darkTheme|contrast": 64
+    }
+  },
+  "states": [
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": [],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "self",
+      "layers": ["design", "motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": [],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["mobile"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "mobile"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "ai",
+      "layers": ["design", "motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": [],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": [],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "self",
+      "layers": ["design", "motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": [],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["mobile"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "mobile"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "ai",
+      "layers": ["design", "motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": [],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": [
+        "chat",
+        "scene3d",
+        "darkTheme",
+        "english",
+        "sound",
+        "onboarding"
+      ],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": [],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "self",
+      "layers": ["design", "motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": [],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["mobile"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "mobile"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:a11y|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "ai",
+      "layers": ["design", "motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "measured": [
+        "defect:comparison|accessibleName",
+        "defect:core|overflow",
+        "defect:darkTheme|contrast",
+        "defect:journey|tapTarget",
+        "defect:stack|altText",
+        "defect:workflow|contrast"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": [],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "mobile"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "a11y"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "mobile", "a11y"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "tests"],
+      "widths": [375, 1280],
+      "predicted": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "measured": [
+        "missingLayer:a11y|contrast",
+        "missingLayer:mobile|overflow"
+      ],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "mobile", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:a11y|contrast"],
+      "measured": ["missingLayer:a11y|contrast"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": ["missingLayer:mobile|overflow"],
+      "measured": ["missingLayer:mobile|overflow"],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    },
+    {
+      "optional": ["darkTheme", "sound"],
+      "strategy": "aiReviewed",
+      "layers": ["design", "motion", "mobile", "a11y", "tests"],
+      "widths": [375, 1280],
+      "predicted": [],
+      "measured": [],
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": []
+    }
+  ]
+}

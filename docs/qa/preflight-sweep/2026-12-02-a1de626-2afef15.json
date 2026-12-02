@@ -1,0 +1,390 @@
+{
+  "runs": 288,
+  "problemCount": 80,
+  "problems": {
+    "opt=[] ai layers=[]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[design]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[motion]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[design,motion]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[a11y]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[design,a11y]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[motion,a11y]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[design,motion,a11y]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[design,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[motion,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[design,motion,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[a11y,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[design,a11y,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[motion,a11y,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[] ai layers=[design,motion,a11y,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[motion]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,motion]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[mobile]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,mobile]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[motion,mobile]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,motion,mobile]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[a11y]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,a11y]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[motion,a11y]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,motion,a11y]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[mobile,a11y]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,mobile,a11y]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[motion,mobile,a11y]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,motion,mobile,a11y]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[motion,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,motion,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[mobile,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,mobile,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[motion,mobile,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,motion,mobile,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[a11y,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,a11y,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[motion,a11y,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,motion,a11y,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[mobile,a11y,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,mobile,a11y,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[motion,mobile,a11y,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[chat,scene3d,darkTheme,english,sound,onboarding] ai layers=[design,motion,mobile,a11y,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[design]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[motion]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[design,motion]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[mobile]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[design,mobile]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[motion,mobile]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[design,motion,mobile]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[a11y]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[design,a11y]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[motion,a11y]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[design,motion,a11y]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[mobile,a11y]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[design,mobile,a11y]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[motion,mobile,a11y]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[design,motion,mobile,a11y]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[design,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[motion,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[design,motion,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[mobile,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[design,mobile,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[motion,mobile,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[design,motion,mobile,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[a11y,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[design,a11y,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[motion,a11y,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[design,motion,a11y,tests]": {
+      "predictedNotMeasured": ["defect:core|overflow"],
+      "measuredNotPredicted": []
+    },
+    "opt=[darkTheme,sound] ai layers=[mobile,a11y,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[design,mobile,a11y,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[motion,mobile,a11y,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    },
+    "opt=[darkTheme,sound] ai layers=[design,motion,mobile,a11y,tests]": {
+      "predictedNotMeasured": [],
+      "measuredNotPredicted": [
+        "UNEXPECTED(feature:core)|overflow :: phone: <div> [feature:core] right edge -9564px > container -9625px"
+      ]
+    }
+  }
+}
