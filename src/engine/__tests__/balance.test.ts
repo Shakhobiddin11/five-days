@@ -10,7 +10,7 @@ import {
 } from '../../content/scenario.ru';
 import { RunStateSchema } from '../../content/schema';
 import { normalize } from '../normalize';
-import { createRun, MY_WEEK, MY_WEEK_FINAL } from '../presets';
+import { createRun, MY_WEEK } from '../presets';
 import { canAdvance, hoursUsed, predictedFindings } from '../selectors';
 import { LAYER_IDS } from '../types';
 import type { FeatureId, LayerId, RunState } from '../types';
@@ -122,15 +122,12 @@ describe('scenario balance (§8.2)', () => {
     }
   });
 
-  it('B5: the placeholder MY_WEEK is valid, normalized and feasible', () => {
-    expect(MY_WEEK_FINAL).toBe(false);
+  it('B5: MY_WEEK is valid, normalized and feasible with the documented scope', () => {
     expect(RunStateSchema.safeParse(MY_WEEK).success).toBe(true);
     expect(normalize(MY_WEEK)).toEqual(MY_WEEK);
     expect(MY_WEEK.mode).toBe('myWeek');
     expect(MY_WEEK.step).toBe('finale');
-    expect(MY_WEEK.kept).toEqual(
-      expect.arrayContaining([...MANDATORY_FEATURE_IDS]),
-    );
+    expect(MY_WEEK.kept).toEqual([...MANDATORY_FEATURE_IDS]);
     expect(hoursUsed(MY_WEEK)).toBeLessThanOrEqual(BUDGET_HOURS);
     for (const step of ['day1', 'day2', 'day3'] as const) {
       expect(canAdvance(MY_WEEK, step).allowed).toBe(true);

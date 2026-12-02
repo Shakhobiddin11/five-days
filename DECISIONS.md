@@ -364,3 +364,95 @@ reason: "The complete journey is playable by the Phase 4 checkpoint, and every m
 alternatives: []
 evidence: ["s-2026-12-02-18", "s-2026-12-02-21"]
 ```
+
+```decision
+id: D-037
+date: 2026-12-02
+title: "Feature the real P0 Back-navigation bug"
+decision: "Use the verbatim Release.tsx excerpt at 0055f5f. Codex authored the flow, Claude Code independently caught the Back loop, and 19b53ce replaced the transient history entry. Cite the real code and correction in the receipt. Keep the 18 × 18 px tap target as a separately labeled model of navigation operability."
+reason: "The original source, review and four Chromium regressions provide direct evidence. No contemporaneous screenshot of the defect is tracked."
+alternatives: ["Use a genuine contemporaneous visual case if one is later available"]
+evidence: ["s-2026-12-02-06","s-2026-12-02-07","s-2026-12-02-08","s-2026-12-02-09"]
+```
+
+```decision
+id: D-038
+date: 2026-12-02
+title: "Runtime AI chat stays outside the real release"
+decision: "Runtime AI chat stays outside the real release."
+reason: "D-006 chooses a static app without a runtime LLM, server, or key. The chat block remains in the simulation under D-016."
+alternatives: []
+feature: chat
+kept: false
+evidence: ["s-2026-12-02-01","s-2026-12-02-02","s-2026-12-02-05"]
+```
+
+```decision
+id: D-039
+date: 2026-12-02
+title: "The 3D scene stays outside the real release"
+decision: "The 3D scene stays outside the real release."
+reason: "D-016 places optional features in the simulation and preview. The 3D scene is one of those optional features."
+alternatives: []
+feature: scene3d
+kept: false
+evidence: ["s-2026-12-02-05"]
+```
+
+```decision
+id: D-040
+date: 2026-12-02
+title: "The dark theme stays outside the real release"
+decision: "The dark theme stays outside the real release."
+reason: "D-016 places optional features in the simulation and preview. The dark theme toggle belongs to that modeled scope."
+alternatives: []
+feature: darkTheme
+kept: false
+evidence: ["s-2026-12-02-05"]
+```
+
+```decision
+id: D-041
+date: 2026-12-02
+title: "English stays outside the real release"
+decision: "English stays outside the real release."
+reason: "D-009 establishes Russian-only MVP scope. The English toggle is modeled under D-016."
+alternatives: []
+feature: english
+kept: false
+evidence: ["s-2026-12-02-02","s-2026-12-02-03","s-2026-12-02-05"]
+```
+
+```decision
+id: D-042
+date: 2026-12-02
+title: "Sound stays outside the real release"
+decision: "Sound stays outside the real release."
+reason: "D-016 places optional features in the simulation and preview. The simulated audio layer is outside the production scope."
+alternatives: []
+feature: sound
+kept: false
+evidence: ["s-2026-12-02-05"]
+```
+
+```decision
+id: D-043
+date: 2026-12-02
+title: "Additional onboarding stays outside the real release"
+decision: "Additional onboarding stays outside the real release."
+reason: "D-016 places optional features in the simulation and preview. The real Intro is part of the core journey. The extra onboarding block is optional."
+alternatives: []
+feature: onboarding
+kept: false
+evidence: ["s-2026-12-02-05"]
+```
+
+```decision
+id: D-044
+date: 2026-12-02
+title: "Prepare the evidence-backed MY_WEEK draft"
+decision: "Keep the six mandatory features. The draft represents their code as AI-assisted and the documented independent review and verification as completed model review. Include the five implemented quality layers and preflight. Keep MY_WEEK_FINAL false pending owner confirmation of the model projection and PR #6 verification."
+reason: "The model produces 25.5 h from its own costs. The worklog separately records the owner's deployment, Samsung inspection and approvals. No recorded durations, speculative personal fixes or accepted risks are added."
+alternatives: ["Map the mixed core row to self if the owner chooses deployment as its representative contribution"]
+evidence: ["s-2026-12-02-06","s-2026-12-02-11","s-2026-12-02-20","s-2026-12-02-21","s-2026-12-02-50"]
+```

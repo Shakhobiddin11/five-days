@@ -2,10 +2,17 @@ import { expect, test, type Page } from '@playwright/test';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
-import { FEATURED_CASE } from '../src/content/featuredCase.ru';
+import {
+  FEATURED_CASE,
+  FEATURED_CASE_SIMULATION_NOTE,
+} from '../src/content/featuredCase.ru';
 import { LINKS } from '../src/content/links';
 import { FEATURES } from '../src/content/scenario.ru';
-import { ALL_AI_NO_REVIEW, BALANCED_CLEAN } from '../src/engine/presets';
+import {
+  ALL_AI_NO_REVIEW,
+  BALANCED_CLEAN,
+  MY_WEEK,
+} from '../src/engine/presets';
 import { reducer } from '../src/engine/reducer';
 import { assembledFindings, hoursUsed } from '../src/engine/selectors';
 import type { RunState } from '../src/engine/types';
@@ -78,6 +85,13 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   await next.click();
 
   await expect(heading).toHaveText(COPY.dayTitles[2]);
+  const featured = page.getByRole('region', { name: decisionCopy.featured });
+  await expect(featured.getByText('РЕАЛЬНО', { exact: true })).toBeVisible();
+  const simulation = featured.getByRole('complementary', {
+    name: 'Симуляция в превью',
+  });
+  await expect(simulation.getByText('МОДЕЛЬ', { exact: true })).toBeVisible();
+  await expect(simulation).toContainText(FEATURED_CASE_SIMULATION_NOTE);
   if (FEATURED_CASE.kind !== 'reviewLog') {
     const hotspot = FEATURED_CASE.hotspots?.find(({ correct }) => correct);
     expect(hotspot, 'The Flaw Hunt has a correct hotspot').toBeDefined();
@@ -85,6 +99,9 @@ test('a clean journey made through the UI reaches a personalized finale', async 
       ? hotspot!.label + ' · ' + decisionCopy.codeLine(hotspot!.lines.from)
       : hotspot!.label;
     await page.getByRole('button', { name, exact: true }).click();
+    await expect(
+      featured.getByText(FEATURED_CASE.whyProblem, { exact: true }),
+    ).toBeVisible();
   }
   const reviews = page.getByRole('checkbox', {
     name: new RegExp('^' + decisionCopy.review),
@@ -190,6 +207,36 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   await expect(
     page.getByRole('button', { name: 'Пройти заново', exact: true }),
   ).toBeEnabled();
+});
+
+test('the MY_WEEK draft keeps documented scope through skip and sharing', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: undefined,
+    });
+  });
+  await page.goto('/#/');
+  await page.getByRole('button', { name: COPY.watch, exact: true }).click();
+  await expect(page).toHaveURL(
+    (url) => url.hash === runHash('finale', MY_WEEK),
+  );
+  const shipped = page.getByRole('list', { name: 'Функции', exact: true });
+  await expect(shipped.getByRole('listitem')).toHaveCount(MY_WEEK.kept.length);
+  await expect(page.locator('[data-finale-summary]')).toContainText('6 из 12');
+  await expect(
+    page.getByText('Черновик: моя неделя ещё не заполнена'),
+  ).toHaveCount(0);
+
+  await page.getByRole('button', { name: shareLabel, exact: true }).click();
+  const fallback = page.getByRole('textbox', { name: 'Ссылка на свою неделю' });
+  await expect(fallback).toBeFocused();
+  const url = await fallback.inputValue();
+  await page.goto(url);
+  expect(readRun(page)).toEqual({ invalid: false, state: MY_WEEK });
+  await expect(shipped.getByRole('listitem')).toHaveCount(6);
 });
 
 test('copies a canonical result link and offers a selected fallback when clipboard access fails', async ({
