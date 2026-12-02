@@ -277,11 +277,15 @@ describe('Workflow overview (P7.1)', () => {
     });
     // Only actors present in the log get a role card.
     expect(roles.map((h) => h.textContent)).toEqual([
-      'Я — направляю проект',
-      'Claude Code — спецификация и ревью',
+      'Я — продукт, координация и приёмка',
+      'Claude Code — концепция, спецификация и ревью',
       'Codex — основная реализация',
     ]);
-    expect(overview.textContent).toContain('В журнале нет моих правок кода');
+    // The owner's role is stated as a role, and code stays with the AI tools.
+    expect(overview.textContent).toContain(
+      'Реализацию кода выполняли Codex и Claude Code.',
+    );
+    expect(overview.textContent).not.toMatch(/нет моих правок/);
     expect(overview.querySelectorAll('ol li').length).toBeGreaterThanOrEqual(5);
     // Fixtures have none of the recorded story sessions: no story is shown.
     expect(overview.querySelectorAll('article')).toHaveLength(0);
@@ -323,7 +327,10 @@ describe('Workflow overview (P7.1)', () => {
     expect(entriesList.querySelector('[lang="en"]')?.textContent).toContain(
       'original owner entry',
     );
-    expect(mine.textContent).toContain('а не правки кода');
+    // Owner work is named as decisions and checks; code stays with the AI tools.
+    expect(mine.textContent).toContain(
+      'Реализацию кода выполняли Codex и Claude Code.',
+    );
   });
 
   it('separates the owner who decided from the session that recorded it', () => {
@@ -467,5 +474,93 @@ describe('Stack screen', () => {
       screen.getByRole('heading', { name: 'Backend и база данных — нет' }),
     ).toBeTruthy();
     expect(screen.getAllByText('Вместо этого')).toHaveLength(8);
+  });
+
+  it('indexes every group and moves focus to the chosen one', () => {
+    render(<Stack />);
+    const index = screen.getByRole('navigation', { name: 'Разделы стека' });
+    const buttons = within(index).getAllByRole('button');
+    expect(buttons).toHaveLength(7);
+    fireEvent.click(within(index).getByRole('button', { name: /Хостинг/ }));
+    expect(document.activeElement?.id).toBe('stack-hosting');
+    fireEvent.click(
+      within(index).getByRole('button', { name: 'Сознательно не использовал' }),
+    );
+    expect(document.activeElement?.id).toBe('stack-not-used');
+  });
+});
+
+describe('Evidence presentation (P7.2)', () => {
+  const retro = session('s-r', {
+    actor: 'chatgpt',
+    task: 'Разобрать задание.',
+    context: 'Ретроспектива владельца о беседе. Точный промпт не предоставлен.',
+    verification: [
+      '[Пересказ владельца](docs/prompts/r.md#x)',
+      '[Ранние записи](AI_WORKLOG.md)',
+    ],
+  });
+  const quoted = session('s-q', {
+    actor: 'chatgpt',
+    task: 'Подготовить постановку.',
+    context: 'Владелец передал оценки.',
+    verification: ['[Дословные выдержки и пересказ владельца](docs/q.md)'],
+  });
+  const timely = session('s-t', {
+    context: "The owner's verbatim report in docs/prompts/t.md.",
+    verification: ['[Report](docs/p71-owner-recap.md)'],
+  });
+
+  const open = (container: HTMLElement, id: string) => {
+    const card = [...container.querySelectorAll('details')].find((d) =>
+      d.querySelector('summary')!.textContent!.includes(id),
+    )!;
+    card.open = true;
+    return card;
+  };
+
+  it('labels retrospective records from their own text, and only those', () => {
+    const { container } = render(
+      <Workflow evidence={evidence([retro, quoted, timely])} />,
+    );
+    const tagged = [...container.querySelectorAll('[data-basis]')].map(
+      (tag) => tag.closest('summary')!.textContent,
+    );
+    expect(tagged.some((t) => t!.includes('s-r'))).toBe(true);
+    expect(tagged.some((t) => t!.includes('s-q'))).toBe(true);
+    // A verbatim, contemporaneous report is not a retrospective, and a file
+    // name like "owner-recap" is not a statement about the record.
+    expect(tagged.some((t) => t!.includes('s-t'))).toBe(false);
+    expect(open(container, 's-r').textContent).toContain(
+      'это пересказ, а не стенограмма',
+    );
+    expect(open(container, 's-q').textContent).toContain(
+      'Дословно — только цитаты',
+    );
+    expect(screen.getByText(/Ретроспективы записаны позже/)).toBeTruthy();
+  });
+
+  it('shows a source once, and never links the worklog to itself', () => {
+    const { container } = render(<Workflow evidence={evidence([retro])} />);
+    const card = open(container, 's-r');
+    const sources = [...card.querySelectorAll('a')].filter((a) =>
+      a.textContent!.includes('Пересказ владельца'),
+    );
+    expect(sources).toHaveLength(1);
+    // Label printed once: as the link, not again as text before it.
+    expect(card.textContent!.split('Пересказ владельца').length - 1).toBe(1);
+    expect(card.querySelector('a[href$="/AI_WORKLOG.md"]')).toBeNull();
+    expect(card.textContent).toContain('Ранние записи');
+  });
+
+  it('presents the owner’s duties with the sessions that record them', () => {
+    const { container } = render(<Workflow evidence={evidence(sessions)} />);
+    const mine = container.querySelector('#my-changes')!.closest('section')!;
+    expect(mine.textContent).toContain(
+      'Моя ответственность — постановка задач',
+    );
+    expect(mine.textContent).toContain('Что входит в мою работу');
+    expect(mine.querySelectorAll('ul li strong').length).toBe(5);
+    expect(mine.textContent).not.toMatch(/правк[аи] кода/);
   });
 });

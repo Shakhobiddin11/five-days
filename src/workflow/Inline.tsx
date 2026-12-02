@@ -45,8 +45,16 @@ export function Inline({ text }: { text: string }) {
   return <>{nodes}</>;
 }
 
+/**
+ * A link to the whole worklog, from inside the worklog, points back to the
+ * page the reader is on: it is shown as text, not as a source. The page
+ * header links to AI_WORKLOG.md once.
+ */
+const SELF = /^(?:\.\/)?AI_WORKLOG\.md$/;
+
 export function linksIn(text: string) {
   return Array.from(text.matchAll(LINK)).flatMap(([, label, href]) => {
+    if (SELF.test(href!)) return [];
     const url = resolveHref(href!);
     return url ? [{ label: label!, url }] : [];
   });
@@ -67,8 +75,19 @@ export function Sources({ text }: { text: string }) {
   );
 }
 
-/** Inline text followed by its source links. */
+/**
+ * Inline text followed by its source links. When the text is nothing but
+ * links, each link already carries its label: it is shown once, as a link.
+ */
 export function Rich({ text }: { text: string }) {
+  const onlyLinks =
+    linksIn(text).length > 0 &&
+    !/[\p{L}\p{N}]/u.test(
+      text.replace(LINK, (whole, _label, href: string) =>
+        SELF.test(href) ? whole : '',
+      ),
+    );
+  if (onlyLinks) return <Sources text={text} />;
   return (
     <>
       <Inline text={text} />

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NOT_USED, STACK, STACK_FACTS } from './stack.ru';
 
@@ -105,6 +105,10 @@ describe('stack.ru.ts matches the repository (SPEC §3.10)', () => {
       .flatMap((h) => h.headers)
       .find((h) => h.key === 'Content-Security-Policy')!.value;
     expect(value(/чужим доменам/)).toBe('0');
+    // No server of its own: no serverless functions beside the static build.
+    expect(value(/своих серверов/)).toBe('0');
+    expect(existsSync('api')).toBe(false);
+    expect(readFileSync('vercel.json', 'utf8')).not.toMatch(/"functions"/);
     expect(csp).toMatch(/connect-src 'self'(;|$)/);
     expect(csp).toMatch(/script-src 'self'(;|$)/);
     expect(csp).not.toMatch(/https?:/);
@@ -118,5 +122,20 @@ describe('stack.ru.ts matches the repository (SPEC §3.10)', () => {
       'express',
     ])
       expect(installed.has(name)).toBe(false);
+  });
+
+  it('names only viewport widths that a browser test really sets', () => {
+    const e2e = readdirSync('e2e')
+      .filter((f) => f.endsWith('.ts'))
+      .map((f) => readFileSync(`e2e/${f}`, 'utf8'))
+      .concat(readFileSync('playwright.config.ts', 'utf8'))
+      .join('\n');
+    const item = STACK.flatMap((g) => g.items).find((i) =>
+      i.name.startsWith('Playwright'),
+    )!;
+    const widths = `${item.name} ${item.does}`.match(/\b\d{3,4}\b/g) ?? [];
+    expect(widths).toContain('320');
+    for (const width of new Set(widths))
+      expect(e2e, width).toMatch(new RegExp(`\\b${width}\\b`));
   });
 });

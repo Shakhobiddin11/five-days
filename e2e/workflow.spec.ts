@@ -54,6 +54,11 @@ test('AI Workflow: the one-minute overview comes first and is real', async ({
   expect(await top('section[aria-labelledby="overview"]')).toBeLessThan(
     await top('h2#tools'),
   );
+  // P7.2: the overview and the start of the roles are on the first screen.
+  await expect(page.locator('h2#overview')).toBeInViewport();
+  expect(
+    await top('section[aria-labelledby="overview"] h3:first-of-type'),
+  ).toBeLessThan(768);
 });
 
 for (const width of [320, 375, 768, 1280, 1920]) {

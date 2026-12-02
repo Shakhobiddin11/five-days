@@ -34,7 +34,7 @@ import {
   uniqueModels,
 } from '../workflow/display';
 import { Overview } from '../workflow/Overview';
-import { OVERVIEW } from '../workflow/overview.ru';
+import { DUTIES, OVERVIEW } from '../workflow/overview.ru';
 import { SessionCard } from '../workflow/SessionCard';
 import { Timeline } from '../workflow/Timeline';
 import type { WorklogPhase } from '../evidence/types';
@@ -247,29 +247,32 @@ export function Workflow({
 
   return (
     <section className={`${screens.page} ${styles.page}`}>
-      <p className={screens.eyebrow}>{COPY.workflow}</p>
-      <h1 tabIndex={-1}>{COPY.workflowTitle}</h1>
-      <p className={styles.lead}>{WF.lead}</p>
-      <p className={styles.provenance}>
-        <Provenance kind="real" />
-        <span>{WF.provenance}</span>
-      </p>
-      {evidence ? null : (
-        <p className={styles.notice} role="note">
-          {WF.missing}
-        </p>
-      )}
-      <p className={styles.meta}>
-        {WF.sourceNote}
-        {data.issues.warnings > 0
-          ? ` ${WF.hidden(data.issues.warnings)}`
-          : ''}{' '}
-        {worklogHref ? (
-          <a href={worklogHref} target="_blank" rel="noreferrer">
-            {WF.openWorklog}
-          </a>
-        ) : null}
-      </p>
+      <div className={styles.intro}>
+        <p className={screens.eyebrow}>{COPY.workflow}</p>
+        <h1 tabIndex={-1} className={styles.title}>
+          {COPY.workflowTitle}
+        </h1>
+        <p className={styles.lead}>{WF.lead}</p>
+        <div className={styles.sourceStrip}>
+          <Provenance kind="real" />
+          <p>
+            {WF.provenance} {WF.sourceNote}
+            {data.issues.warnings > 0
+              ? ` ${WF.hidden(data.issues.warnings)}`
+              : ''}
+          </p>
+          {worklogHref ? (
+            <a href={worklogHref} target="_blank" rel="noreferrer">
+              {WF.openWorklog}
+            </a>
+          ) : null}
+        </div>
+        {evidence ? null : (
+          <p className={styles.notice} role="note">
+            {WF.missing}
+          </p>
+        )}
+      </div>
 
       {evidence ? <Overview evidence={data} /> : null}
       {block(1) ? (
@@ -420,6 +423,19 @@ export function Workflow({
 
       <Section id="my-changes" index={8}>
         <p className={styles.prose}>{WF.myChangesNote}</p>
+        <h3 className={styles.h3}>{WF.dutiesTitle}</h3>
+        <ul className={styles.duties}>
+          {DUTIES.map((duty) => (
+            <li key={duty.title} className={styles.duty}>
+              <strong>{duty.title}</strong>
+              <span>{duty.text}</span>
+              <span className={styles.entryMeta}>
+                {WF.dutySessions(duty.sessions)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className={styles.muted}>{WF.dutiesNote}</p>
         {ownSessions.length ? (
           <>
             <h3 className={styles.h3}>{WF.ownSessions(ownSessions.length)}</h3>

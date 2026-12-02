@@ -11,6 +11,7 @@ import {
 import {
   displayExtension,
   displayModel,
+  evidenceBasis,
   sessionTitle,
   textLang,
 } from './display';
@@ -58,7 +59,11 @@ export function SessionCard({ session }: { session: PublicSession }) {
           .join(' · ')
       : NO_DATA;
   const title = sessionTitle(s);
+  const basis = evidenceBasis(s);
   const rows: [string, ReactNode][] = [
+    ...(basis.retrospective
+      ? [[WF.field.basis, WF.basis(basis.quotes)] as [string, ReactNode]]
+      : []),
     ...(title !== s.task
       ? [
           [WF.field.taskOriginal, <Recorded text={s.task} />] as [
@@ -145,6 +150,11 @@ export function SessionCard({ session }: { session: PublicSession }) {
           <span className={styles.actor}>{ACTOR_LABEL[s.actor]}</span>
           <span>{PHASE_LABEL[s.phase]}</span>
           {s.model ? <span>{displayModel(s.model)}</span> : null}
+          {basis.retrospective ? (
+            <span className={styles.retroTag} data-basis="retrospective">
+              {WF.retroTag}
+            </span>
+          ) : null}
         </span>
         <span className={styles.cardTask}>{title}</span>
       </summary>

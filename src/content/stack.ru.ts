@@ -36,7 +36,7 @@ export const STACK_LEAD =
 
 /** Checked against package.json and vercel.json by `stack.test.ts`. */
 export const STACK_FACTS: readonly { value: string; label: string }[] = [
-  { value: '0', label: 'серверов и баз данных' },
+  { value: '0', label: 'своих серверов, API и баз данных' },
   { value: '5', label: 'пакетов в браузере' },
   { value: '0', label: 'запросов к чужим доменам — запрещено CSP' },
   { value: '0', label: 'обращений к LLM во время работы сайта' },
@@ -44,6 +44,7 @@ export const STACK_FACTS: readonly { value: string; label: string }[] = [
 
 export const STACK_LABELS = {
   facts: 'Архитектура в цифрах',
+  index: 'Разделы стека',
   why: 'Почему',
   packages: 'Пакеты',
   worklog: 'В журнале',
@@ -103,7 +104,7 @@ export const STACK: readonly StackGroup[] = [
     id: 'state',
     title: 'Состояние и хранение',
     summary:
-      'Одно прохождение — одна ссылка. Серверу нечего хранить, поэтому сервера нет.',
+      'Одно прохождение — одна ссылка. Хранить на сервере нечего, поэтому у приложения нет своего backend.',
     items: [
       {
         name: 'useReducer и контекст',
@@ -123,8 +124,8 @@ export const STACK: readonly StackGroup[] = [
       },
       {
         name: 'Backend и база данных — нет',
-        does: 'Сайт целиком статический: состояние в ссылке, журнал собирается при сборке.',
-        why: 'Нет пользовательских данных — значит, нет сервера, который нужно защищать и оплачивать.',
+        does: 'У приложения нет серверного кода, API и базы: состояние в ссылке, журнал собирается при сборке. Готовые файлы раздаёт статический хостинг Vercel.',
+        why: 'Нет пользовательских данных — значит, нет своего сервера, который нужно защищать и оплачивать. Хостинг только отдаёт файлы и заголовки безопасности.',
       },
     ],
   },
@@ -141,8 +142,8 @@ export const STACK: readonly StackGroup[] = [
         packages: ['vitest', 'jsdom', '@testing-library/react'],
       },
       {
-        name: 'Playwright (Chromium 1280 и 375 px)',
-        does: 'Сквозной путь, кнопка «Назад», отсутствие горизонтальной прокрутки и размер касаний.',
+        name: 'Playwright (Chromium, 320–1920 px)',
+        does: 'Сквозной путь на 1280 и 375 px, кнопка «Назад»; все маршруты на 320 и 375 px — без горизонтальной прокрутки и с касаниями от 44 px; вступление и «Стек» — от 320 до 1920 px.',
         why: 'Проверяет то, что видит посетитель на компьютере и телефоне, а не только код.',
         packages: ['@playwright/test'],
       },
@@ -231,7 +232,8 @@ export const STACK: readonly StackGroup[] = [
   {
     id: 'hosting',
     title: 'Хостинг и деплой',
-    summary: 'Статика на Vercel; код, ревью и CI — на GitHub.',
+    summary:
+      'Инфраструктура есть, но своего сервера нет: статику раздаёт Vercel, код, ревью и CI — на GitHub.',
     items: [
       {
         name: 'Vercel',
@@ -264,7 +266,7 @@ export const STACK: readonly StackGroup[] = [
       {
         name: 'Конвейер журнала: yaml и tsx',
         does: 'Разбирает AI_WORKLOG.md и DECISIONS.md при сборке с точными номерами строк.',
-        why: 'Страница AI Workflow строится из журнала, а не пишется заново — расхождение невозможно. В браузер парсер не попадает.',
+        why: 'Страница AI Workflow строится из журнала, а не переписывается вручную, а тесты сверяют русские пересказы с исходными записями. В браузер парсер не попадает.',
         packages: ['yaml', 'tsx'],
       },
       {
@@ -286,7 +288,7 @@ export const NOT_USED: readonly NotUsedItem[] = [
   {
     name: 'Backend',
     why: 'Нечего хранить на сервере: всё состояние прохождения помещается в ссылку.',
-    instead: 'Прохождение в URL.',
+    instead: 'Прохождение в URL; готовые файлы раздаёт статический хостинг.',
   },
   {
     name: 'База данных',

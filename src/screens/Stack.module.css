@@ -11,7 +11,7 @@
 }
 .lead {
   max-width: 640px;
-  margin-top: var(--space-6);
+  margin-top: var(--space-3);
   font-size: clamp(1.0625rem, 1.2vw, 1.25rem);
   line-height: 1.5;
   color: var(--ink-2);
@@ -30,8 +30,50 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 var(--space-4);
-  margin: var(--space-10) 0 0;
+  margin: var(--space-6) 0 0;
   border-top: 2px solid var(--ink);
+}
+
+/* Group index: every group one tap away on a long page. */
+.index {
+  margin-top: var(--space-5);
+}
+.index ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.index button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 var(--text-small)/1.2 var(--font-sans);
+}
+.index button:hover {
+  border-color: var(--ink);
+}
+.indexTitle {
+  font: 400 var(--text-mono)/1.5 var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.h2:focus,
+.h2Focus:focus {
+  outline: none;
+}
+.h2:focus-visible,
+.h2Focus:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
 }
 .fact {
   display: flex;
@@ -57,8 +99,9 @@
 .group {
   display: grid;
   gap: var(--space-5);
-  margin-top: var(--space-12);
+  margin-top: var(--space-10);
   padding-top: var(--space-4);
+  scroll-margin-top: calc(var(--space-20) + var(--space-4));
   border-top: 2px solid var(--ink);
 }
 .groupHead {
@@ -103,12 +146,13 @@
   background: var(--paper);
 }
 .name {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 .does {
   margin: 0;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 .why {
@@ -140,7 +184,8 @@
 
 /* Deliberately not used: a full-width section, not a sidebar. */
 .notUsed {
-  margin-top: var(--space-16);
+  margin-top: var(--space-12);
+  scroll-margin-top: calc(var(--space-20) + var(--space-4));
   padding: var(--space-6) var(--space-4);
   border-top: 3px solid var(--signal);
   background: var(--paper-2);
