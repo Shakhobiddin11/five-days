@@ -50,7 +50,11 @@ export function Menu({
           onClose();
         }
         if (event.key === 'Tab') {
-          const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button, a[href]'));
+          const controls = Array.from(
+            event.currentTarget.querySelectorAll<HTMLElement>(
+              'button, a[href]',
+            ),
+          );
           const first = controls[0];
           const last = controls[controls.length - 1];
           if (event.shiftKey && document.activeElement === first) {
