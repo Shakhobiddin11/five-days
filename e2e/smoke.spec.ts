@@ -37,6 +37,29 @@ test('skip path lands on Finale', async ({ page }) => {
   await expect(page).toHaveURL(/#\/finale$/);
 });
 
+for (const [label, query] of [
+  ['without a run query', ''],
+  ['with a run query', '?run=v1.A%2Fb+%25%zz&x=%2f&x=a%20b'],
+]) {
+  test(`Back after release ${label}`, async ({ page }) => {
+    const day = `#/day/5${query}`;
+    const finale = `#/finale${query}`;
+    const heading = page.getByRole('heading', { level: 1 });
+    await page.goto(`/${day}`);
+    await page.getByRole('button', { name: COPY.ship, exact: true }).click();
+    await expect(page).toHaveURL((url) => url.hash === finale);
+    await expect(heading).toHaveText(COPY.release);
+
+    await page.goBack();
+    await expect(page).toHaveURL((url) => url.hash === day);
+    await expect(heading).toHaveText(COPY.dayTitles[4]);
+
+    await page.goForward();
+    await expect(page).toHaveURL((url) => url.hash === finale);
+    await expect(heading).toHaveText(COPY.release);
+  });
+}
+
 test('menu opens by keyboard, traps focus, closes with Escape and returns focus', async ({
   page,
 }) => {
