@@ -102,6 +102,14 @@ test('a clean journey made through the UI reaches a personalized finale', async 
     await expect(
       featured.getByText(FEATURED_CASE.whyProblem, { exact: true }),
     ).toBeVisible();
+    const receipt = featured.getByLabel(decisionCopy.receiptDetails);
+    await expect(
+      receipt.getByText(FEATURED_CASE.evidenceId!, { exact: true }),
+    ).toBeVisible();
+    await expect(receipt.getByText('Codex', { exact: true })).toBeVisible();
+    await expect(receipt.getByText('нет данных', { exact: true })).toHaveCount(
+      3,
+    );
   }
   const reviews = page.getByRole('checkbox', {
     name: new RegExp('^' + decisionCopy.review),
@@ -198,9 +206,15 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   await expect(
     page.getByRole('link', { name: 'Код на GitHub', exact: true }),
   ).toHaveAttribute('href', LINKS.github);
-  await expect(
-    page.getByRole('link', { name: 'AI_WORKLOG.md', exact: true }),
-  ).toHaveAttribute('href', LINKS.worklog);
+  const worklog = page.getByRole('link', {
+    name: 'AI_WORKLOG.md',
+    exact: true,
+  });
+  await expect(worklog).toHaveAttribute(
+    'href',
+    /\/blob\/(?:[a-f0-9]{40}|main)\/AI_WORKLOG\.md$/,
+  );
+  expect(await worklog.getAttribute('href')).toContain(`${LINKS.github}/blob/`);
   await expect(
     page.getByRole('button', { name: shareLabel, exact: true }),
   ).toBeEnabled();

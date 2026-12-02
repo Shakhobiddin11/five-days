@@ -12,8 +12,8 @@ import {
   repositoryFileExists,
   scenarioClaimIssues,
 } from '../../../scripts/evidence';
-import { FEATURED_CASE } from '../../content/featuredCase.ru';
 import { FEATURES } from '../../content/scenario.ru';
+import type { FeaturedCase } from '../../engine/types';
 import { aggregateSessions } from '../aggregate';
 import { parseEvidence } from '../parse';
 import { publicDecisions, toPublicEvidence } from '../public';
@@ -160,6 +160,7 @@ describe('repositoryFileExists', () => {
     ['a directory', 'docs/prompts'],
     ['a missing file', 'docs/prompts/b.md'],
     ['a parent segment', 'docs/../docs/prompts/a.md'],
+    ['a Windows parent segment', 'docs\\..\\docs\\prompts\\a.md'],
     ['an escape', '../five-days-outside/secret.md'],
     ['an absolute path', join(root, 'docs', 'prompts', 'a.md')],
     ['a drive path', 'C:/Windows/win.ini'],
@@ -177,6 +178,15 @@ describe('repositoryFileExists', () => {
 
 describe('scenario claims marked real (SPEC §8.4)', () => {
   const feature = FEATURES[0]!;
+  const placeholderCase: FeaturedCase = {
+    provenance: 'placeholder',
+    kind: 'reviewLog',
+    promptExcerpt: 'Synthetic prompt',
+    whatAiDid: 'Synthetic action',
+    whyProblem: 'Synthetic rationale',
+    howFixed: 'Synthetic resolution',
+    defectCheck: 'tapTarget',
+  };
   const realFeature = (evidenceId?: string) => ({
     ...feature,
     aiFailure: {
@@ -186,14 +196,23 @@ describe('scenario claims marked real (SPEC §8.4)', () => {
     },
   });
 
-  it('passes the current scenario, which marks nothing real yet', () => {
-    expect(scenarioClaimIssues(new Set())).toEqual([]);
+  it('allows modeled failures and a placeholder featured case', () => {
+    const modeled = {
+      ...feature,
+      aiFailure: { ...feature.aiFailure, provenance: 'model' as const },
+    };
+    expect(
+      scenarioClaimIssues(new Set(), {
+        features: [modeled],
+        featuredCase: placeholderCase,
+      }),
+    ).toEqual([]);
   });
 
   it('flags a real claim without a known worklog session', () => {
     const scenario = {
       features: [realFeature('s-missing')],
-      featuredCase: FEATURED_CASE,
+      featuredCase: placeholderCase,
     };
     expect(scenarioClaimIssues(new Set(['s-known']), scenario)).toHaveLength(1);
     expect(
@@ -207,7 +226,7 @@ describe('scenario claims marked real (SPEC §8.4)', () => {
 
   it('flags a real featured case without a known session', () => {
     const featuredCase = {
-      ...FEATURED_CASE,
+      ...placeholderCase,
       provenance: 'real' as const,
       evidenceId: 's-x',
     };
@@ -277,6 +296,7 @@ describe('durations and tokens', () => {
 });
 
 describe('publicDecisions', () => {
+  const publishedIds = new Set(['s-a']);
   const decision = {
     id: 'D-900',
     date: '2026-12-03',
@@ -290,22 +310,79 @@ describe('publicDecisions', () => {
 
   it('leaves out decisions whose reason or text is still a placeholder', () => {
     expect(
-      publicDecisions([
-        decision,
-        { ...decision, id: 'D-901', reason: 'TODO (owner): explain' },
-        { ...decision, id: 'D-902', decision: 'TODO' },
-        { ...decision, id: 'D-903', feature: 'TODO' },
-      ]).map((d) => d.id),
+      publicDecisions(
+        [
+          decision,
+          { ...decision, id: 'D-901', reason: 'TODO (owner): explain' },
+          { ...decision, id: 'D-902', decision: 'TODO' },
+          { ...decision, id: 'D-903', feature: 'TODO' },
+        ],
+        publishedIds,
+      ).map((d) => d.id),
     ).toEqual(['D-900']);
   });
 
   it('drops placeholder items but keeps genuine ones', () => {
-    expect(publicDecisions([decision])[0]?.evidence).toEqual(['s-a']);
+    expect(publicDecisions([decision], publishedIds)[0]?.evidence).toEqual([
+      's-a',
+    ]);
   });
 
   it('keeps decisions that only mention TODOs as a word', () => {
     expect(
-      publicDecisions([{ ...decision, reason: 'TODOs only warn in build' }]),
+      publicDecisions(
+        [{ ...decision, reason: 'TODOs only warn in build' }],
+        publishedIds,
+      ),
     ).toHaveLength(1);
+  });
+
+  it('drops placeholder sessions and decisions that lost their published support', () => {
+    const evidence = toPublicEvidence(
+      {
+        ...parse(''),
+        sessions: [
+          session({ id: 's-a', durationMin: 40 }),
+          session({ id: 's-b', task: 'TODO (owner): task', durationMin: 25 }),
+          session({
+            id: 's-c',
+            outcome: 'TODO (owner): outcome',
+            durationMin: 15,
+          }),
+        ],
+        decisions: [
+          { ...decision, evidence: ['s-a', 's-b', 's-c', 's-missing'] },
+          { ...decision, id: 'D-901', evidence: ['s-b'] },
+          { ...decision, id: 'D-902', evidence: [] },
+          {
+            ...decision,
+            id: 'D-903',
+            feature: undefined,
+            kept: undefined,
+            evidence: ['s-c'],
+          },
+          {
+            ...decision,
+            id: 'D-904',
+            feature: undefined,
+            kept: undefined,
+            evidence: [],
+          },
+        ],
+      },
+      () => false,
+    );
+
+    expect(evidence.sessions.map(({ id }) => id)).toEqual(['s-a']);
+    expect(evidence.aggregates).toMatchObject({
+      sessionCount: 1,
+      recordedMinutes: 40,
+    });
+    expect(
+      evidence.decisions.map(({ id, evidence }) => [id, evidence]),
+    ).toEqual([
+      ['D-900', ['s-a']],
+      ['D-904', []],
+    ]);
   });
 });

@@ -1,5 +1,6 @@
 import { useRef, useState, type Dispatch } from 'react';
 import { decisionCopy as copy } from '../content/decisionsCopy.ru';
+import { EVIDENCE } from '../content/evidence';
 import {
   FEATURED_CASE,
   FEATURED_CASE_SIMULATION_NOTE,
@@ -8,6 +9,7 @@ import { FEATURE_BY_ID } from '../content/scenario.ru';
 import type { Action } from '../engine/actions';
 import { hoursLeft, needsFeaturedReview } from '../engine/selectors';
 import type { FeaturedCase, RunState } from '../engine/types';
+import { ACTOR_LABEL, formatMinutes, NO_DATA, WF } from '../workflow/copy.ru';
 import styles from './Days345.module.css';
 
 type Hotspot = NonNullable<FeaturedCase['hotspots']>[number];
@@ -228,21 +230,55 @@ function VisualCase({
 }
 
 function Receipt({ featured }: { featured: FeaturedCase }) {
-  const notes = [
+  const notes: [string, string][] = [
     [copy.prompt, featured.promptExcerpt],
     [copy.result, featured.whatAiDid],
     [copy.impact, featured.whyProblem],
     [copy.fix, featured.howFixed],
-  ].filter((entry) => entry[1]);
+  ];
+
+  if (featured.provenance === 'real') {
+    const session = EVIDENCE?.sessions.find(
+      ({ id }) => id === featured.evidenceId,
+    );
+    const duration = session?.durationMin;
+    const tokens = session?.tokens;
+    const tokenSummary =
+      tokens?.source === 'tool-reported'
+        ? [
+            [WF.tokenInput, tokens.input],
+            [WF.tokenOutput, tokens.output],
+            [WF.tokenTotal, tokens.total],
+          ]
+            .map(([label, count]) => `${label} ${count ?? NO_DATA}`)
+            .join(' · ')
+        : NO_DATA;
+    notes.push(
+      [WF.receiptSession, featured.evidenceId ?? NO_DATA],
+      [copy.receiptActor, session ? ACTOR_LABEL[session.actor] : NO_DATA],
+      [WF.model, session?.model ?? NO_DATA],
+      [
+        WF.field.duration,
+        typeof duration === 'number'
+          ? formatMinutes(duration) +
+            (session?.estimated ? ` (${WF.estimatedMark})` : '')
+          : NO_DATA,
+      ],
+      [WF.field.tokens, tokenSummary],
+    );
+  }
+
   return (
     <div className={styles.receipt}>
-      <dl>
-        {notes.map(([label, text]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{text}</dd>
-          </div>
-        ))}
+      <dl aria-label={copy.receiptDetails}>
+        {notes
+          .filter(([, text]) => text)
+          .map(([label, text]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
       </dl>
       {featured.provenance === 'real' && featured.commitUrl && (
         <a className="button button-secondary" href={featured.commitUrl}>

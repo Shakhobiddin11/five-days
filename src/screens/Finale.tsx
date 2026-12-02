@@ -1,5 +1,6 @@
 import { buildHash } from '../app/router';
 import { COPY } from '../content/copy.ru';
+import { evidenceSourceUrl } from '../content/evidence';
 import { LINKS } from '../content/links';
 import { FEATURES, LAYER_BY_ID } from '../content/scenario.ru';
 import { MY_WEEK_FINAL } from '../engine/presets';
@@ -189,7 +190,11 @@ export function Finale({
           <a href={buildHash('workflow', {}, query)}>{copy.workflow}</a>
           <a href={buildHash('stack', {}, query)}>{copy.stack}</a>
           {LINKS.github && <a href={LINKS.github}>{copy.github}</a>}
-          {LINKS.worklog && <a href={LINKS.worklog}>{copy.worklog}</a>}
+          {LINKS.worklog && (
+            <a href={evidenceSourceUrl('AI_WORKLOG.md') ?? LINKS.worklog}>
+              {copy.worklog}
+            </a>
+          )}
         </nav>
       </footer>
     </article>

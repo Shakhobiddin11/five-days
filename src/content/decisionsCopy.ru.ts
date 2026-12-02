@@ -54,6 +54,8 @@ export const decisionCopy = {
   reviewFound: 'Проблема найдена. Ревью учтено.',
   reviewLog: 'В этот раз AI не ошибся там, где я проверял. Вот что я проверял.',
   modelReviewLog: 'Пример записи о ревью.',
+  receiptDetails: 'Квитанция ревью',
+  receiptActor: 'Исполнитель',
   prompt: 'Фрагмент промпта',
   result: 'Что получилось',
   impact: 'В чём проблема',

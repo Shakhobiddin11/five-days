@@ -18,6 +18,8 @@ import { useHashRoute } from './app/useHashRoute';
 import { TopBar } from './components/TopBar';
 import { Menu } from './components/Menu';
 import { COPY } from './content/copy.ru';
+import { evidenceSourceUrl } from './content/evidence';
+import { LINKS } from './content/links';
 import { BUDGET_HOURS } from './content/scenario.ru';
 import { createRun, MY_WEEK } from './engine/presets';
 import { hoursLeft, hoursUsed, previewState } from './engine/selectors';
@@ -226,6 +228,12 @@ function Journey() {
         <Menu
           query={query}
           journeyHash={menuJourney}
+          links={{
+            ...LINKS,
+            worklog:
+              LINKS.worklog &&
+              (evidenceSourceUrl('AI_WORKLOG.md') ?? LINKS.worklog),
+          }}
           onClose={() => setMenuOpen(false)}
           returnFocusRef={menuButton}
         />

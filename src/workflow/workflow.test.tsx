@@ -212,11 +212,21 @@ describe('workflow selectors', () => {
   });
 
   it('turns repository paths into GitHub links and drops other schemes', () => {
-    expect(resolveHref('docs/a.md')).toMatch(/\/blob\/main\/docs\/a\.md$/);
+    expect(resolveHref('docs/a.md', null)).toMatch(
+      /\/blob\/main\/docs\/a\.md$/,
+    );
+    const ref = 'a'.repeat(40);
+    expect(resolveHref('docs/a.md#context', ref)).toMatch(
+      /\/blob\/a{40}\/docs\/a\.md#context$/,
+    );
+    expect(resolveHref('docs/a.md', 'candidate')).toMatch(
+      /\/blob\/main\/docs\/a\.md$/,
+    );
     expect(resolveHref('https://example.com/x')).toBe('https://example.com/x');
     expect(resolveHref('javascript:alert(1)')).toBeNull();
     expect(resolveHref('http://example.com')).toBeNull();
     expect(resolveHref('../secret')).toBeNull();
+    expect(resolveHref('%2e%2e/secret', ref)).toBeNull();
   });
 });
 

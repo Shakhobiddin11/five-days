@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { LINKS } from '../content/links';
+import { evidenceSourceUrl } from '../content/evidence';
 import styles from './Workflow.module.css';
 
 const TOKEN = /\[([^\]]+)\]\(([^)\s]+)\)|`([^`]+)`|\*\*([^*]+)\*\*/g;
@@ -9,12 +9,12 @@ const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
  * Repository-relative paths become GitHub links; only https links are kept
  * as links at all, so nothing in the log can inject another URL scheme.
  */
-export function resolveHref(href: string): string | null {
+export function resolveHref(
+  href: string,
+  sourceRef?: string | null,
+): string | null {
   if (/^https:\/\//.test(href)) return href;
-  if (/^[a-z]+:/i.test(href) || href.startsWith('//')) return null;
-  const path = href.replace(/^\.?\//, '');
-  if (path.split('/').includes('..')) return null;
-  return `${LINKS.github}/blob/main/${path}`;
+  return evidenceSourceUrl(href, sourceRef);
 }
 
 /**

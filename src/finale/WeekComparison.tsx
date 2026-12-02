@@ -1,3 +1,4 @@
+import { evidenceSourceUrl } from '../content/evidence';
 import { LINKS } from '../content/links';
 import { hoursBreakdown } from '../engine/selectors';
 import type { RunState } from '../engine/types';
@@ -102,17 +103,19 @@ export function WeekComparison({
   const actualTotal = total(actual.minutes);
   const scale = Math.max(visitorTotal * 60, actualTotal);
   const decisions = compareDecisions(state, evidence);
-  const example = state.mode === 'myWeek';
+  const myWeek = state.mode === 'myWeek';
 
   return (
     <section className={styles.section} aria-labelledby="week-comparison-title">
       <h2 id="week-comparison-title">Твоя неделя / Моя неделя</h2>
       <p className={styles.intro}>
-        У тебя — модельные часы, у меня — записанное время.
+        {myWeek
+          ? 'Модельные часы показывают выбор в симуляции. Записанное время берётся из журнала.'
+          : 'У тебя — модельные часы, у меня — записанное время.'}
       </p>
       <div className={styles.times}>
         <div className={styles.timeRow} data-week="model">
-          <h3>{example ? 'Пример прохождения' : 'Твоя неделя'}</h3>
+          <h3>{myWeek ? 'Моя неделя в модели' : 'Твоя неделя'}</h3>
           <div className={styles.timeContent}>
             <div className={styles.amount}>
               <strong>{displayHours(visitorTotal)}</strong>
@@ -174,7 +177,7 @@ export function WeekComparison({
               <strong>{title}</strong>
               <div>
                 <p>
-                  <b>{example ? 'Пример' : 'Ты'}:</b>{' '}
+                  <b>{myWeek ? 'Модель' : 'Ты'}:</b>{' '}
                   {visitorKept ? 'оставил' : 'вырезал'}
                   {' · '}
                   <b>Я:</b>{' '}
@@ -187,9 +190,11 @@ export function WeekComparison({
                     <a
                       className={styles.source}
                       href={
-                        LINKS.github +
-                        '/blob/main/DECISIONS.md#:~:text=' +
-                        encodeURIComponent('id: ' + real.id)
+                        evidenceSourceUrl(
+                          'DECISIONS.md#:~:text=' +
+                            encodeURIComponent('id: ' + real.id),
+                          evidence.sourceRef ?? null,
+                        ) ?? undefined
                       }
                     >
                       {real.id} · решение

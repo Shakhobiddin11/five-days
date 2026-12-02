@@ -47,17 +47,15 @@ jobs:
       - run: npm ci
       - name: Validate submission
         id: submission
-        # P7: remove continue-on-error to make the submission gate blocking (SPEC §8.5).
-        continue-on-error: true
         shell: bash
         run: |
           set -o pipefail
           npm run validate:submission 2>&1 | tee submission.txt
       - name: Report submission checklist
-        if: steps.submission.outcome == 'failure'
+        if: failure() && steps.submission.outcome == 'failure'
         shell: bash
         run: |
-          echo '::warning title=Submission gate (non-blocking until P7)::Submission validation failed. See the checklist in the job summary.'
+          echo '::error title=Submission gate::Submission validation failed. See the checklist in the job summary.'
           {
             printf '%s\n\n' '## Submission checklist'
             printf '%s\n' '```text'

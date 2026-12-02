@@ -28,7 +28,7 @@ const checks: { name: string; passed: boolean }[] = [
     name: `every real scenario claim must reference a worklog session (${claimIssues.length} unsupported)`,
     passed: claimIssues.length === 0,
   },
-  { name: 'MY_WEEK is still a placeholder', passed: MY_WEEK_FINAL },
+  { name: 'MY_WEEK must be finalized', passed: MY_WEEK_FINAL },
   {
     name: `evidence must pass strict validation (${evidenceErrors.length} errors)`,
     passed: evidenceErrors.length === 0,

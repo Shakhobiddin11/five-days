@@ -57,8 +57,8 @@ export const MAX_FEATURES: RunState = {
   featuredReview: usesFeaturedHunt ? 'skipped' : 'pending',
 };
 
-// Evidence-backed draft. D-044 records the proposed delegation and review mapping.
-export const MY_WEEK_FINAL = false;
+// The owner approved this evidence-backed projection in D-045.
+export const MY_WEEK_FINAL = true;
 export const MY_WEEK: RunState = {
   ...atPreflight(MANDATORY_FEATURE_IDS),
   mode: 'myWeek',

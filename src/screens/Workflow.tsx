@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { COPY } from '../content/copy.ru';
 import { decisionCopy } from '../content/decisionsCopy.ru';
-import { EVIDENCE } from '../content/evidence';
+import { EVIDENCE, evidenceSourceUrl } from '../content/evidence';
 import { LINKS } from '../content/links';
 import type { PublicEvidence, PublicSession } from '../evidence/public';
 import type { NarrativeBlock } from '../evidence/narrative';
@@ -174,6 +174,9 @@ export function Workflow({
   evidence?: PublicEvidence | null;
 }) {
   const data = evidence ?? EMPTY_EVIDENCE;
+  const worklogHref = data.sourceRef
+    ? (evidenceSourceUrl('AI_WORKLOG.md', data.sourceRef) ?? LINKS.worklog)
+    : LINKS.worklog;
   const { sessions, aggregates: agg } = data;
   const block = (n: number) => data.narrative.find((b) => b.number === n);
   const planned = block(2)?.table ?? [];
@@ -218,8 +221,8 @@ export function Workflow({
         {data.issues.warnings > 0
           ? ` ${WF.hidden(data.issues.warnings)}`
           : ''}{' '}
-        {LINKS.worklog ? (
-          <a href={LINKS.worklog} target="_blank" rel="noreferrer">
+        {worklogHref ? (
+          <a href={worklogHref} target="_blank" rel="noreferrer">
             {WF.openWorklog}
           </a>
         ) : null}
