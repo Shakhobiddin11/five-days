@@ -264,3 +264,13 @@ reason: "The first build exposed the unsupported wrapper paths. Referencing the 
 alternatives: ["Import every subset from the package root", "Download fonts from a CDN"]
 evidence: []
 ```
+
+```decision
+id: D-027
+date: 2026-12-02
+title: "Correct GitHub authentication diagnosis"
+decision: "Supersedes only the authentication diagnosis in D-024: gh auth status reports a valid authenticated account when run with approved network access. The sandbox-only check misleadingly reported an invalid token. There is still no configured remote; a repository URL is needed to push the branch and open its PR."
+reason: "Report verified external state rather than treating a restricted-network check as definitive"
+alternatives: []
+evidence: []
+```
