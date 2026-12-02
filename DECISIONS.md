@@ -302,7 +302,7 @@ title: "Keep the engine-driven playground development only through Phase 2"
 decision: "Run the React reducer, Zod 4 validation and v1 hash persistence in the development playground. Keep compact, sorted ID indexes stable within the v1 envelope. Edits replace the current URL entry, while stage changes push entries. The production shell retains its Phase 0 routes and opaque hash-query behavior."
 reason: "This exercises state changes, restoration, and both logical device frames under the Phase 1 and Phase 2 milestones. Phase 3 owns wiring the production journey, guards, preview dock and sheet. Vite excludes the playground and its chunks from production."
 alternatives: ["Wire the new engine into Phase 0 placeholder routes before Phase 3"]
-evidence: []
+evidence: ["s-2026-12-02-12", "s-2026-12-02-13"]
 ```
 
 ```decision
@@ -312,5 +312,35 @@ title: "Separate model fixtures from real featured-case evidence"
 decision: "Use a neutral code-kind FEATURED_CASE placeholder to exercise the journey review gate and tap-target simulation. Keep MY_WEEK_FINAL false and use a feasible clean-model preset for development. Treat all catalogue failure modes and preview defects as modeled."
 reason: "Phase 1 needs a testable review path and a feasible preset. Selecting a real featured case and recording actual owner choices require the later evidence phases."
 alternatives: ["Present a simulated failure as a real AI incident"]
-evidence: []
+evidence: ["s-2026-12-02-12", "s-2026-12-02-13"]
+```
+
+```decision
+id: D-032
+date: 2026-12-02
+title: "Invalidate a completed release on an edited plan"
+decision: "Reset preflight and lock the finale after meaningful plan changes. Preserve any earlier failing gate and valid accepted findings. An unchanged checked plan can be restored by URL, with engine order normalized independently of the frozen v1 format."
+reason: "Require an explicit fresh release from Day 5 without an additional release gate or incompatible URL."
+alternatives: []
+evidence: ["s-2026-12-02-14","s-2026-12-02-15"]
+```
+
+```decision
+id: D-033
+date: 2026-12-02
+title: "Require separate evidence for each preview defect"
+decision: "Use independent core and mobile overflow boxes in sibling subtrees and attribute each DOM result by check and source. Map layer:mobile to missingLayer:mobile. The joint preview contract and archived 288-state Chromium sweep provide the evidence."
+reason: "One overflow result cannot establish an unrelated predicted finding."
+alternatives: []
+evidence: ["s-2026-12-02-15","s-2026-12-02-16","s-2026-12-02-17","s-2026-12-02-18"]
+```
+
+```decision
+id: D-034
+date: 2026-12-02
+title: "Keep the evidence parser core independently testable"
+decision: "Keep the pure extraction and validation core in src/evidence with file access injected. Build-time YAML loading, Zod schemas and CLI integration belong to P6. Count only known durations and tool-reported token totals."
+reason: "The merged core works independently of filesystem reads and preserves the unavailable values in the source records."
+alternatives: []
+evidence: ["s-2026-12-02-16","s-2026-12-02-19"]
 ```

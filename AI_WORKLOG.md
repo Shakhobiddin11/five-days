@@ -7,14 +7,16 @@
 
 **Phase 0 — реализация одобрена.** Codex собрал каркас приложения, Claude Code независимо проверил PR, Codex внёс четыре согласованные поправки. Владелец передал итоговый вердикт Claude Code по `916ac13` и одобрил закрытие реализации Phase 0. [Отчёт о реализации](docs/codex/P0-report.md) · [Отчёт об исправлениях](docs/codex/P0-fixes-report.md) · [Подтверждение владельца](docs/prompts/s-2026-12-02-10.md)
 
+**Phase 1 и 2 — приняты.** Codex реализовал сценарий, движок, состояние в URL и превью. Claude Code независимо проверил изменения, реализовал DOM-проверки и ядро парсера. Владелец одобрил оба PR после совместной проверки. [Отчёт Codex](docs/codex/P1-P2-report.md) · [Независимый прогон Chromium](docs/qa/preflight-sweep/README.md) · [Одобрение владельца](docs/prompts/s-2026-12-02-19.md)
+
 ## 2. Этапы и время
 
 | Phase | Planned, h | Actual, h |
 |---|---|---|
 | concept + spec | — | TODO |
 | setup | 2 | Нет данных |
-| content + engine | 4 | |
-| preview | 5 | |
+| content + engine | 4 | Нет данных |
+| preview | 5 | Нет данных |
 | screens (days 1–2) | 4 | |
 | days 3–5 + QA checks | 5 | |
 | release + finale | 3 | |
@@ -39,11 +41,15 @@
 
 В первой реализации Codex ошибся в путях к подмножествам шрифта и в поведении клавиатурного фокуса меню. Ошибки исправлены после проверок. Независимое ревью обнаружило ещё один пользовательский дефект: после выпуска кнопка «Назад» возвращала на редирект вместо Дня 5. Codex воспроизвёл дефект в четырёх тестах Chromium и изменил редирект. Владелец утвердил задачи на исправление. [Первый отчёт](docs/codex/P0-report.md) · [Отчёт об исправлениях](docs/codex/P0-fixes-report.md)
 
+Ревью Phase 1–2 выявило сброс проверки при загрузке URL, сохранение доступа к финалу после правки плана и неоднозначное измерение переполнения. Codex исправил состояние и геометрию превью, Claude Code уточнил DOM-детектор. [Запрос на исправления](docs/prompts/s-2026-12-02-19.md) · [Контракт измерения](src/qa/PREVIEW_CONTRACT.md)
+
 ## 7. Как проверял
 
 Codex проверил чистую установку, типы, линтер, поиск секретов, сборку, CSP и браузерные сценарии Chromium. После исправлений локально и в GitHub Actions прошли 46 модульных и 18 браузерных тестов. Отдельная проверка `validate:submission` вернула код 1 с шестью ожидаемыми причинами. Независимый итоговый вердикт Claude Code записан со слов владельца. [GitHub Actions на `916ac13`](https://github.com/Shakhobiddin11/five-days/actions/runs/46896799903) · [Сообщение владельца](docs/prompts/s-2026-12-02-10.md)
 
 Владелец подтвердил развёртывание Phase 0 на Vercel. На своём телефоне Samsung с Android он проверил отображение главной, дней 1–5, AI Workflow и «Стек». На этих экранах он не увидел наложений. [Продакшен Phase 0](https://five-days-rho.vercel.app) · [Сообщение владельца](docs/prompts/s-2026-12-02-11.md)
+
+После обновления PR #3 на базе слитого PR #2 Codex повторил полный набор проверок. Прошли 178 модульных и 28 браузерных тестов, CI завершился успешно. Отдельный независимый прогон Claude Code подтвердил 832 измеренных DOM-результата для 288 состояний без расхождений. [Объединённый GitHub Actions](https://github.com/Shakhobiddin11/five-days/actions/runs/46915957676) · [Исходные измерения](docs/qa/preflight-sweep/README.md)
 
 ## 8. Что улучшил бы дальше
 
@@ -331,5 +337,191 @@ myChanges: ["The owner deployed Phase 0 and performed the manual checks describe
 verification: ["owner report of real-device visual inspection of the deployed Phase 0 screens"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-12
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: engine
+actor: codex
+model: "gpt-6.2-sol"
+extensions: ["Codex collaboration agents", "Codex app MCP (running summary)"]
+task: "Implement typed scenario content, deterministic simulation and URL-backed run state for Phase 1"
+context: "SPEC.md sections 3–5, 8 and 12, DECISIONS.md, and the owner's P1–P2 instructions. Agents implemented the pure engine and the scenario/schema/balance tests under separate file ownership. Codex integrated the URL codec, provider and final validation."
+prompt: "See the owner's archived Phase 1–2 instructions."
+promptFile: "docs/prompts/s-2026-12-02-11.md"
+key: true
+outcome: "Built the scenario, model budget, gated reducer, normalization, selectors, presets and a bounded v1 hash codec. All six balance invariants passed, including a 28-hour clean run and a 31-hour minimum all-in plan."
+aiErrors: []
+myChanges: ["The owner supplied the approved scope and confirmed the P0 deployment separately."]
+verification: ["scenario schemas", "reducer and normalization tests", "exhaustive balance tests", "URL round-trip and corruption tests", "desktop and mobile Chromium URL history and reload coverage"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["7481bdf"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-13
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: preview
+actor: codex
+model: "gpt-6.2-sol"
+extensions: ["Codex collaboration agents", "Codex app MCP (running summary)"]
+task: "Implement the development-only self-assembling preview and verify its responsive frames"
+context: "SPEC.md sections 5–7 and 12. A preview agent owned src/preview while Codex integrated the playground and captured Chromium screenshots."
+prompt: "See the owner's archived Phase 1–2 instructions."
+promptFile: "docs/prompts/s-2026-12-02-11.md"
+key: true
+outcome: "Built and verified four stages, 14 blocks, five layers, all 12 modeled defects, and scaled 375 px phone and 1280 px desktop frames. Added a live summary and preserved the production Phase 0 shell. Captured seven milestone screenshots."
+aiErrors:
+  - "Initially used camel case in a JSX data attribute and wrote frame dimensions synchronously from ResizeObserver. Corrected the attribute and scheduled the observer update for the next frame."
+  - "Initially measured offsetWidth and offsetHeight through a locator that TypeScript also allowed to be an SVG element. Narrowed the test measurements to the HTML elements that own the frame geometry."
+myChanges: []
+verification: ["Chromium dev playground and Phase 0 regressions", "logical device frame measurements", "modeled overflow and core DOM defect checks", "inert preview and live status", "production route exclusion", "visual inspection of captured screenshots"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["5d74227", "aaea907"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-14
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: testing
+actor: claude-code
+model: null
+extensions: null
+task: "Review Phase 1 and 2 independently"
+context: "Available sources are the owner's corrections request and the published overflow sweep. The original reviewer prompt is unavailable."
+prompt: null
+promptFile: null
+key: false
+outcome: "The owner confirmed Claude Code reproduced the preflight URL issue and identified masthead overflow attribution and release invalidation issues."
+aiErrors: []
+myChanges: []
+verification: ["owner review report","earlier Chromium sweep archived in docs/qa/preflight-sweep"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-15
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: engine
+actor: codex
+model: "gpt-6.2-sol"
+extensions: null
+task: "Apply the approved Phase 1 and 2 review corrections"
+context: "The saved owner instructions and PR #2 provide the approved scope."
+prompt: "See the archived owner message."
+promptFile: "docs/prompts/s-2026-12-02-19.md"
+key: true
+outcome: "Preserved checked-run URL round trips, cleared release and preflight after edited plans, and gave the two simulated overflow causes independent boxes."
+aiErrors: []
+myChanges: []
+verification: ["103 local and hosted unit tests","28 local and hosted Chromium tests","GitHub Actions 46911686940"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["81b1afc"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-16
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: qa-checks
+actor: claude-code
+model: null
+extensions: null
+task: "Implement the five DOM checks and the evidence parser core on PR #3"
+context: "PR #3, its commits, and the published contract are the available implementation records. The original task prompt is unavailable."
+prompt: null
+promptFile: null
+key: true
+outcome: "Added five isolated DOM checks and a dependency-free parser core, then corrected overflow attribution, hidden DOM behavior, and malformed or commented evidence handling."
+aiErrors: []
+myChanges: []
+verification: ["PR #3 test and verification notes","standalone GitHub Actions 46915540930","src/qa/PREVIEW_CONTRACT.md"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["522f8a0","2afef15","d84587c","0bb5524","1d9108a"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-17
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: testing
+actor: codex
+model: "gpt-6.2-sol"
+extensions: null
+task: "Review PR #3 and confirm the corrected overflow contract"
+context: "Compared PR #2 at 81b1afc against the exact PR #3 overflow detector at 0bb5524. Details were posted in the PR #3 coordination comment."
+prompt: null
+promptFile: null
+key: false
+outcome: "Matched every expected overflow source across 288 phone states. All 288 desktop states had zero overflow. Shared the actual sibling geometry and visibility requirements."
+aiErrors: []
+myChanges: []
+verification: ["Chromium overflow-only sweep","PR #3 comment 7350133493"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-18
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: testing
+actor: claude-code
+model: null
+extensions: null
+task: "Verify both PRs together against the DOM and preview contract"
+context: "The review harness, raw Chromium output and report are in docs/qa/preflight-sweep. The original reviewer prompt is unavailable."
+prompt: null
+promptFile: null
+key: false
+outcome: "Measured all 832 expected DOM findings across 288 simulation states, with zero missing and zero unexpected findings. The owner reported 178 unit and 28 browser tests passed and approved both PRs."
+aiErrors: []
+myChanges: ["The owner approved both PRs after independent combined verification."]
+verification: ["raw Chromium sweep at 81b1afc and 0bb5524","owner approval in docs/prompts/s-2026-12-02-19.md"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["1d9108a"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-19
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: release
+actor: codex
+model: "gpt-6.2-sol"
+extensions: null
+task: "Merge the approved Phase 1–2 and parallel QA work in order"
+context: "The owner approved PR #2 and PR #3 after independent combined verification and required a fresh check against updated main."
+prompt: "See the archived owner message."
+promptFile: "docs/prompts/s-2026-12-02-19.md"
+key: true
+outcome: "Merged PR #2 first, updated PR #3 against main, passed the combined local and hosted checks, merged PR #3, and fast-forwarded local main."
+aiErrors: []
+myChanges: []
+verification: ["178 local unit tests","28 local Chromium tests","GitHub Actions 46915957676 on the combined head"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["9a8fecf","030aa86","011b546"]
 provenance: real
 ```
