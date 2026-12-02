@@ -1,6 +1,6 @@
 # Phase 0 review — foundation
 
-Local implementation is complete on `p0-foundation`. All required local core checks pass; strict submission validation fails for the six expected P0 omissions. No subsequent phase was started. A remote PR is pending the owner's repository URL; the supplied workspace had no Git repository or remote. GitHub authentication was verified successfully with network access.
+This report records the local Phase 0 review on `p0-foundation`. All required local core checks passed. Strict submission validation failed for the six expected P0 omissions. The owner later supplied the private GitHub repository for the Phase 0 pull request.
 
 ## Summary and scope
 
@@ -193,8 +193,8 @@ Additional views: [320px](../screenshots/p0-intro-320.png), [768px](../screensho
 
 ## Unresolved items and approval boundary
 
-- **Remote PR:** no remote URL is configured; the owner has been asked for the intended repository URL. No repository URL was invented, no remote was created and nothing was pushed to `main`.
-- **Hosted CI and deployment:** workflow files exist and local checks pass, but GitHub Actions has not run. No Vercel project or public URL was created; owner connection and real-phone preview verification remain.
+- **Hosted CI:** the commands below were run locally before the initial push. Hosted results belong to the GitHub pull request checks.
+- **Deployment:** owner connection to Vercel and real-phone preview verification remain.
 - **Independent review:** Claude Code review and owner verification have not been performed or claimed.
 - **Toolchain warning:** ESLint 9 is deprecated upstream; upgrading requires compatible support from the required accessibility plugin. It does not fail the requested checks; installation audit reported zero vulnerabilities.
 - **Expected incompleteness:** external links and the later-phase features intentionally remain absent. The skip path is the P0 placeholder direct to Finale. No P1 guards or run decoding exist.
@@ -226,7 +226,7 @@ prompt: |
   Stop after completing Phase 0 and wait for my approval.
 promptFile: "docs/codex/P0-prompt.md"
 key: true
-outcome: "Phase 0 shell, opaque hash router, local fonts, evidence/validation scaffolding, secret scan, README and CI on p0-foundation; 46 unit tests and 14 Chromium tests passed; submission validation failed for 6 expected P0 omissions; screenshots saved; remote PR pending repository URL"
+outcome: "Phase 0 shell, opaque hash router, local fonts, evidence/validation scaffolding, secret scan, README and CI on p0-foundation; 46 unit tests and 14 Chromium tests passed; submission validation failed for 6 expected P0 omissions; screenshots saved"
 aiErrors:
   - "Used unsupported Onest subset CSS paths; corrected after inspecting the installed package and loaded only the real Latin/Cyrillic font assets"
   - "Assumed native dialog focus containment would wrap Tab within menu controls; 2 browser tests failed, then passed after explicit edge wrapping"
@@ -237,11 +237,11 @@ aiErrors:
 myChanges: []
 verification: ["npm ci", "typecheck", "lint", "46 Vitest tests", "tracked-text secret scan", "production build", "14 desktop/mobile Chromium tests", "expected submission validation exit 1", "built-app CSP and same-origin request checks", "visual inspection at 320/375/768/1280/1920px", "font loading, reduced-motion and focus measurements", "git diff checks"]
 tokens: { input: null, output: null, total: null, source: unavailable }
-commits: ["56df191", "05db56f", "cd921dd", "2ba8d84", "d652401", "e78c1d4"]
+commits: ["60b917b", "83e53e1", "02de990", "2951c5e", "920371b", "4d3f11a"]
 provenance: real
 ```
 
-The commits list names the completed implementation series at the time this draft was written; subsequent review-artifact commits are visible in Git history.
+The commits list names the implementation series. GitHub rejected the initial push because the unpublished commits used a private email address. Before pushing, the commits were recreated with the GitHub no-reply address. Each recreated commit retained the same file tree, message, and timestamps. The worklog draft uses the updated commit IDs.
 
 ## Final repository checks
 
@@ -251,4 +251,4 @@ Final scan after staging the report and all eight screenshots exited **0**:
 secrets: 48 tracked text files scanned, 0 matches
 ```
 
-`git diff --cached --check` exited **0**. `git diff main --exit-code -- SPEC.md AI_WORKLOG.md docs/codex/P0-prompt.md` exited **0**, confirming the three protected inputs are unchanged. `DECISIONS.md` contains appended blocks only. The branch is `p0-foundation`; `git remote -v` returned no remotes. The owned preview server was stopped after screenshots.
+`git diff --cached --check` exited **0**. `git diff main --exit-code -- SPEC.md AI_WORKLOG.md docs/codex/P0-prompt.md` exited **0**, confirming the three protected inputs are unchanged. `DECISIONS.md` contains appended blocks only. The preview server was stopped after screenshots.
