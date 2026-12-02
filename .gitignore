@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env*
+*.local
+src/content/generated/
+playwright-report/
+test-results/
+*.tsbuildinfo
