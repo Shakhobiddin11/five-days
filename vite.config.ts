@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import vercel from './vercel.json';
+import vercel from './vercel.json' with { type: 'json' };
 
 // Vite preview does not read vercel.json. Mirror the deployment headers for QA.
 const headers = Object.fromEntries(
