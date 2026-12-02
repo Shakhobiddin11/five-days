@@ -17,8 +17,8 @@
 | setup | 2 | Нет данных |
 | content + engine | 4 | Нет данных |
 | preview | 5 | Нет данных |
-| screens (days 1–2) | 4 | |
-| days 3–5 + QA checks | 5 | |
+| screens (days 1–2) | 4 | Нет данных |
+| days 3–5 + QA checks | 5 | Нет данных |
 | release + finale | 3 | |
 | evidence + workflow + stack | 3 | |
 | polish + testing + release | 4 | |
@@ -523,5 +523,51 @@ myChanges: []
 verification: ["178 local unit tests","28 local Chromium tests","GitHub Actions 46915957676 on the combined head"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: ["9a8fecf","030aa86","011b546"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-20
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: screens
+actor: codex
+model: "gpt-6.2-sol"
+extensions: ["Codex collaboration agents", "Codex app MCP (running summary)"]
+task: "Wire the production journey, live preview dock and mobile sheet, and Days 1 and 2"
+context: "SPEC sections 2, 3.0–3.3 and 7, and the owner-approved P3–P4 scope. A Codex agent wrote Day 1 and 2 content and shared browser tests. Codex integrated the production routing, shell and preview."
+prompt: "See the archived owner's merge and next-scope message."
+promptFile: "docs/prompts/s-2026-12-02-19.md"
+key: true
+outcome: "A new run keeps scope and executor choices in its hash, applies the budget gate, and shows the live preview. The phone sheet uses browser history for dismissal and returns keyboard focus when closed."
+aiErrors: ["The production CSP smoke test caught Zod probing eval during schema construction. Codex configured jitless parsing before constructing the schemas and kept the existing CSP."]
+myChanges: []
+verification: ["production Chromium journey and browser history", "320 and 375 px route coverage", "desktop and mobile preview screenshots"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["669859c"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-21
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: qa-checks
+actor: codex
+model: "gpt-6.2-sol"
+extensions: ["Codex collaboration agents", "Codex app MCP (running summary)"]
+task: "Make Days 3–5 playable and integrate the existing DOM checks"
+context: "SPEC sections 3.4–3.6, 6.4 and 8. Separate Codex agents wrote the decision screens and preflight orchestrator. The pure DOM checks and archived contract originally came from Claude Code's PR #3."
+prompt: "See the archived owner's merge and next-scope message."
+promptFile: "docs/prompts/s-2026-12-02-19.md"
+key: true
+outcome: "Added review, quality layers, actual preflight measurements, separate model rules, budget-aware fixes, risk acceptance and release confirmation. The placeholder featured case is labeled as a model. After release the run has a basic recap."
+aiErrors: ["The first visual-case modal shrank the image on a 375 px phone viewport. Codex corrected the dialog sizing and verified the image grew from 309 px inline to 349 px in the modal."]
+myChanges: []
+verification: ["production Chromium single-preset evidence and one-layer charge", "Codex Chromium runPreflight sweep with 288 states, 832 matched DOM findings, and zero mismatches", "release confirmation and browser Back", "visual and reviewLog branches exercised in Chromium with temporary model fixtures"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["669859c"]
 provenance: real
 ```
