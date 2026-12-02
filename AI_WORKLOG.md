@@ -9,39 +9,56 @@
 
 **Phase 1 и 2 — приняты.** Codex реализовал сценарий, движок, состояние в URL и превью. Claude Code независимо проверил изменения, реализовал DOM-проверки и ядро парсера. Владелец одобрил оба PR после совместной проверки. [Отчёт Codex](docs/codex/P1-P2-report.md) · [Независимый прогон Chromium](docs/qa/preflight-sweep/README.md) · [Одобрение владельца](docs/prompts/s-2026-12-02-19.md)
 
+**Phase 3 и 4 — приняты.** Codex подключил игровое прохождение, адаптивное превью и DOM-проверку перед выпуском. Владелец сообщил об одобрении Claude Code и разрешил слияние. [PR #4](https://github.com/Shakhobiddin11/five-days/pull/4)
+
+**Phase 5 — принята.** Codex реализовал выпуск, персональный финал и сохранение результата по ссылке. Владелец сообщил об одобрении Claude Code и разрешил слияние после проверки CI. [PR #5](https://github.com/Shakhobiddin11/five-days/pull/5) · [Отчёт](docs/codex/P5-report.md)
+
 ## 2. Этапы и время
 
 | Phase | Planned, h | Actual, h |
 |---|---|---|
-| concept + spec | — | TODO |
+| concept + spec | — | Нет данных |
 | setup | 2 | Нет данных |
 | content + engine | 4 | Нет данных |
 | preview | 5 | Нет данных |
 | screens (days 1–2) | 4 | Нет данных |
 | days 3–5 + QA checks | 5 | Нет данных |
-| release + finale | 3 | |
-| evidence + workflow + stack | 3 | |
-| polish + testing + release | 4 | |
+| release + finale | 3 | Нет данных |
+| evidence + workflow + stack | 3 | Нет данных |
+| polish + testing + release | 4 | Нет данных |
+
+Записанные длительности сессий недоступны. Часы в плане и в симуляции ведутся отдельно.
 
 ## 3. Распределение работы
 
 В Phase 0 Codex реализовал каркас, внёс исправления и проверил локальные и серверные сборки. Claude Code провёл первичное ревью и повторную проверку. Владелец утвердил объём исправлений, передал итоговый вердикт и одобрил слияние. Работа ChatGPT над спецификацией описана в более ранних записях.
 
+После Phase 0 Codex собрал движок, превью, прохождение и финал. Claude Code написал DOM-проверки, подготовил ядро парсера и независимо проверил изменения. Владелец утверждал объём работ и слияния и сообщил о проверке Phase 0 на своём телефоне. [PR #3](https://github.com/Shakhobiddin11/five-days/pull/3) · [PR #4](https://github.com/Shakhobiddin11/five-days/pull/4) · [PR #5](https://github.com/Shakhobiddin11/five-days/pull/5) · [Сообщение о проверке](docs/prompts/s-2026-12-02-11.md)
+
 ## 4. Как я формировал контекст
 
 Контекст реализации: `SPEC.md`, `DECISIONS.md`, этот журнал и исходный промпт Phase 0. Ревью касалось PR #1 на `0055f5f`. Задание на исправления сохранило обнаруженные проблемы, ограничения и критерии проверки. Повторное ревью касалось `916ac13`.
+
+Для следующих фаз задание фиксировало область изменений, а отчёты и зафиксированные коммиты позволяли проверить результат. В Phase 5 Codex разработал финал поверх PR #4, пока Claude Code работал с источниками Phase 6. [Задание](docs/prompts/s-2026-12-02-19.md) · [Распределение файлов](https://github.com/Shakhobiddin11/five-days/pull/4#issuecomment-7351257066)
 
 ## 5. Ключевые промпты
 
 - [Исходное задание Codex](docs/codex/P0-prompt.md) — `s-2026-12-02-06`.
 - [Задание на исправления от Claude Code](docs/codex/P0-fixes-prompt.md) — результат ревью `s-2026-12-02-07` и вход для Codex `s-2026-12-02-08`. Оригинальный запрос, отправленный Claude Code, недоступен.
 - [Сообщение владельца с итоговым вердиктом и задачей на закрытие Phase 0](docs/prompts/s-2026-12-02-10.md) — источник для `s-2026-12-02-09` и вход для `s-2026-12-02-10`. Подробный лог и исходный запрос на повторную проверку недоступны.
+- [Решения по исправлениям и постановка Phase 3–4](docs/prompts/s-2026-12-02-19.md) — задание для Codex.
+- [Задание на выпуск и финал](docs/prompts/s-2026-12-02-50.md) — оригинал запроса `s-2026-12-02-50`.
+- [Одобрение PR #5 и постановка задачи по источникам](docs/prompts/s-2026-12-02-52.md) — запрос для `s-2026-12-02-52` и `s-2026-12-02-53`.
+
+Оригиналы промптов для `s-2026-12-02-01`–`s-2026-12-02-05` недоступны. Карточки этих сессий сохраняют записанные задачи, контекст и результаты.
 
 ## 6. Ошибки AI и мои исправления
 
 В первой реализации Codex ошибся в путях к подмножествам шрифта и в поведении клавиатурного фокуса меню. Ошибки исправлены после проверок. Независимое ревью обнаружило ещё один пользовательский дефект: после выпуска кнопка «Назад» возвращала на редирект вместо Дня 5. Codex воспроизвёл дефект в четырёх тестах Chromium и изменил редирект. Владелец утвердил задачи на исправление. [Первый отчёт](docs/codex/P0-report.md) · [Отчёт об исправлениях](docs/codex/P0-fixes-report.md)
 
 Ревью Phase 1–2 выявило сброс проверки при загрузке URL, сохранение доступа к финалу после правки плана и неоднозначное измерение переполнения. Codex исправил состояние и геометрию превью, Claude Code уточнил DOM-детектор. [Запрос на исправления](docs/prompts/s-2026-12-02-19.md) · [Контракт измерения](src/qa/PREVIEW_CONTRACT.md)
+
+В Phase 5 ограничение ширины контейнера сужало переход выпуска на десктопе. Codex подтвердил причину в Chromium, снял ограничение для перехода и добавил проверку полноэкранного размера. [Отчёт о Phase 5](docs/codex/P5-report.md#proposed-worklog-entry)
 
 ## 7. Как проверял
 
@@ -51,14 +68,13 @@ Codex проверил чистую установку, типы, линтер, 
 
 После обновления PR #3 на базе слитого PR #2 Codex повторил полный набор проверок. Прошли 178 модульных и 28 браузерных тестов, CI завершился успешно. Отдельный независимый прогон Claude Code подтвердил 832 измеренных DOM-результата для 288 состояний без расхождений. [Объединённый GitHub Actions](https://github.com/Shakhobiddin11/five-days/actions/runs/46915957676) · [Исходные измерения](docs/qa/preflight-sweep/README.md)
 
+На обновлённом PR #5 успешно прошли 184 модульных и 40 браузерных тестов. Отдельно проверены полноэкранный выпуск, уменьшенное движение, восстановление прохождения по ссылке и резервный способ копирования. Подтверждение независимых ревью PR #4 и PR #5 получено от владельца. [CI на PR #4](https://github.com/Shakhobiddin11/five-days/actions/runs/46919557431) · [CI на PR #5](https://github.com/Shakhobiddin11/five-days/actions/runs/46926822474) · [Отчёт о Phase 5](docs/codex/P5-report.md#local-verification)
+
 ## 8. Что улучшил бы дальше
 
-Сохранять входные промпты, логи и фактическую длительность независимых проверок сразу после сессии. Для Phase 0 фактическая длительность и расход токенов недоступны.
+Сохранять входные промпты, логи и фактическую длительность независимых проверок сразу после сессии. В текущих записях измеренная длительность и расход токенов недоступны.
 
 ## 9. Журнал сессий
-
-<!-- TODO (owner): add the ChatGPT sessions from 2026-12-02 (concept discussion and review of Claude's proposals) as separate blocks. -->
-<!-- TODO (owner): fill in durationMin, or leave null if unknown. Save full prompts to docs/prompts/ (export the Claude Code transcript; redact personal data). -->
 
 ```worklog
 id: s-2026-12-02-01
@@ -71,15 +87,14 @@ model: "Claude Opus 5.5 (claude-opus-5-5)"
 extensions: []
 task: "Analyse the MOX assignment as a hiring manager; propose 8–10 concepts; score them; recommend one; plan AI-tool collaboration"
 context: "Full assignment text (RU), my background, constraints (5 days, free hosting, honest worklog), pasted as one prompt"
-prompt: "See docs/prompts/s-2026-12-02-01.md (verbatim, to add)"
-promptFile: "docs/prompts/s-2026-12-02-01.md"
+prompt: null
+promptFile: null
 key: true
 outcome: "9 concepts with a weighted scoring table; top 3 = Ship It in 5 Days, Self-Assembling Site, Rewind; recommended Ship It with the self-assembling preview as payoff"
 aiErrors:
   - "The scoring weights and scores are the model's own judgment, not data; treated as input, not a verdict"
   - "Flagged that *.vercel.app may be blocked in Russia but could not verify it; kept as a risk to check, not a fact"
-myChanges:
-  - "TODO (owner): what I changed or decided after discussing with ChatGPT"
+myChanges: null
 verification: ["discussion with ChatGPT", "own judgment"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: []
@@ -97,13 +112,12 @@ model: "Claude Opus 5.5 (claude-opus-5-5)"
 extensions: []
 task: "Critically refine the combined concept: journey, screens, mechanics, visual direction, preview, evidence, MVP, counter-arguments, 30 h plan"
 context: "Previous session plus the decision to combine Ship It in 5 Days + Self-Assembling Site"
-prompt: "See docs/prompts/s-2026-12-02-02.md (verbatim, to add)"
-promptFile: "docs/prompts/s-2026-12-02-02.md"
+prompt: null
+promptFile: null
 key: true
 outcome: "Reframed from a decision quiz to manipulation-based mechanics; deterministic failure modes; real DOM pre-flight checks; no scores; production-journal visual direction"
 aiErrors: []
-myChanges:
-  - "TODO (owner): decisions approved together with ChatGPT (see DECISIONS.md D-002..D-006)"
+myChanges: null
 verification: ["review with ChatGPT"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: []
@@ -121,15 +135,14 @@ model: "Claude Opus 5.5 (claude-opus-5-5)"
 extensions: ["Claude desktop app: session usage tool (to read the context-window size)"]
 task: "Write an implementation-ready, self-contained SPEC.md for Codex; seed DECISIONS.md and this worklog"
 context: "Both previous sessions plus the approved decision list"
-prompt: "See docs/prompts/s-2026-12-02-03.md (verbatim, to add)"
-promptFile: "docs/prompts/s-2026-12-02-03.md"
+prompt: null
+promptFile: null
 key: true
 outcome: "SPEC.md v1.0 (15 sections), DECISIONS.md D-001..D-010, this worklog skeleton"
 aiErrors:
   - "First draft of the scenario hour numbers contradicted its own balance invariants: B6 required ≥2 'self is reasonable' features but none qualified, and B4 described an over-budget run as a test preset. Found by Claude in self-review before handing over; numbers for stack/share and the B4 wording were corrected"
-myChanges:
-  - "TODO (owner): review SPEC.md and record what I changed"
-verification: ["Claude self-review of the hour arithmetic against §8.2", "owner review (TODO)"]
+myChanges: null
+verification: ["Claude self-review of the hour arithmetic against §8.2"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: []
 provenance: real
@@ -144,12 +157,12 @@ durationMin: null
 estimated: false
 phase: spec
 actor: chatgpt
-model: null   # TODO (owner): exact ChatGPT model name if shown
+model: null
 extensions: []
 task: "Independent review of SPEC.md v1.0, DECISIONS.md and AI_WORKLOG.md before implementation"
 context: "The three documents produced by Claude Code in s-2026-12-02-03"
-prompt: "TODO (owner): paste or save the review prompt to docs/prompts/s-2026-12-02-04.md"
-promptFile: "docs/prompts/s-2026-12-02-04.md"
+prompt: null
+promptFile: null
 key: true
 outcome: "Approved the concept and architecture with 10 corrections (→ D-011..D-020)"
 aiErrors:
@@ -177,14 +190,13 @@ model: "Claude Opus 5.5 (claude-opus-5-5)"
 extensions: []
 task: "Apply the 10 review corrections to SPEC.md (→ v1.1), append D-011..D-020, log the review, write the Phase 0 prompt for Codex"
 context: "SPEC.md v1.0, DECISIONS.md, AI_WORKLOG.md, the owner's correction list"
-prompt: "TODO (owner): save the verbatim prompt to docs/prompts/s-2026-12-02-05.md"
-promptFile: "docs/prompts/s-2026-12-02-05.md"
+prompt: null
+promptFile: null
 key: false
 outcome: "SPEC v1.1; balance numbers recomputed after making comparison/share mandatory (B1–B6 still hold on paper); docs/codex/P0-prompt.md"
 aiErrors: []
-myChanges:
-  - "None yet: the corrections were written by Claude Code from the owner-approved list. TODO (owner): record any edits after reviewing v1.1"
-verification: ["Claude re-checked hour arithmetic and cross-references", "owner review (TODO)"]
+myChanges: null
+verification: ["Claude re-checked hour arithmetic and cross-references"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: []
 provenance: real
@@ -569,5 +581,143 @@ myChanges: []
 verification: ["production Chromium single-preset evidence and one-layer charge", "Codex Chromium runPreflight sweep with 288 states, 832 matched DOM findings, and zero mismatches", "release confirmation and browser Back", "visual and reviewLog branches exercised in Chromium with temporary model fixtures"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: ["669859c"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-22
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: testing
+actor: claude-code
+model: null
+extensions: null
+task: "Independently review PR #4"
+context: "The owner reported Claude Code's verdict for PR #4. The original reviewer prompt and transcript are unavailable."
+prompt: null
+promptFile: null
+key: false
+outcome: "The owner reported independent approval with no blockers."
+aiErrors: []
+myChanges: ["The owner authorized merging PR #4 and updating PR #5 against main."]
+verification: ["owner-reported independent review of PR #4"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-23
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: release
+actor: codex
+model: null
+extensions: ["Codex app MCP (running summary)"]
+task: "Merge approved PR #4 and update PR #5 against main"
+context: "PR #4 was approved by the owner after Claude Code's independent review."
+prompt: "I authorize merging PR #4 into main and updating PR #5 against the new main."
+promptFile: "docs/prompts/s-2026-12-02-23.md"
+key: false
+outcome: "Merged PR #4 at 5d2e167, synchronized local main and updated PR #5 to target main. PR #5 at 9877769 had identical file contents to its previous head."
+aiErrors: []
+myChanges: []
+verification: ["GitHub Actions 46919557431 for PR #4", "GitHub Actions 46926822474 for the updated PR #5 head, with 184 unit and 40 Chromium tests passed"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["5d2e167", "9877769"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-50
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: release
+actor: codex
+model: "gpt-6.2-sol"
+extensions: ["Codex collaboration agents", "Codex app MCP (running summary)"]
+task: "Implement Phase 5 on a separate branch from PR #4"
+context: "SPEC sections 3.7–3.8, 8 and 11. Codex agents owned the release transition, week comparison and browser cases. Codex connected them to the production run, designed the finale and implemented sharing. Claude Code retained the P6 pipeline and real-week evidence. The implementation and evidence are in docs/codex/P5-report.md."
+prompt: "Implement the complete release and finale experience according to SPEC.md, including the three reasons to hire me, personalized outcomes, week comparison and result sharing."
+promptFile: "docs/prompts/s-2026-12-02-50.md"
+key: true
+outcome: "The result includes the full-screen release, deterministic recap, inert final preview, optional feature decisions, known risks, hours comparison, verified receipts, CTA links and clipboard fallback. Until P6 provides the missing records, the comparison shows unavailable actual durations and decisions."
+aiErrors: ["The desktop shell's section cap narrowed the release animation to 680 px. Chromium confirmed that the source preview was visible and identified the capped destination. Added the full-width shell override and a fullscreen assertion."]
+myChanges: []
+verification: ["184 local and hosted unit tests", "40 local and hosted desktop and mobile Chromium tests", "700 ms fullscreen release and 200 ms reduced-motion path", "canonical link replay and rejected clipboard fallback", "viewport and contrast measurements", "GitHub Actions 46923561975"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["9dea0e5", "7fafb8b"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-51
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: testing
+actor: claude-code
+model: null
+extensions: null
+task: "Independently review PR #5"
+context: "The owner reported Claude Code's verdict for PR #5. The original reviewer prompt and transcript are unavailable."
+prompt: null
+promptFile: null
+key: false
+outcome: "The owner reported independent approval with no blockers."
+aiErrors: []
+myChanges: ["The owner authorized marking PR #5 ready and merging it after confirming hosted CI."]
+verification: ["owner-reported independent review of PR #5"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-52
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: release
+actor: codex
+model: null
+extensions: ["Codex app MCP (running summary)"]
+task: "Verify hosted CI and merge approved PR #5"
+context: "The owner authorized the merge after reporting Claude Code's independent approval."
+prompt: "I authorize marking PR #5 ready and merging it into main after confirming hosted CI."
+promptFile: "docs/prompts/s-2026-12-02-52.md"
+key: false
+outcome: "Confirmed hosted CI on 9877769, marked the draft ready and merged PR #5 into main at 46e4583."
+aiErrors: []
+myChanges: []
+verification: ["GitHub Actions 46926822474 on 9877769", "GitHub PR #5 merge record"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["46e458390b88f1b14f0b239e10e8d7b0efa2d2d3"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-53
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: evidence
+actor: codex
+model: null
+extensions: ["Codex collaboration agents", "Codex app MCP (running summary)"]
+task: "Prepare the genuine featured case, MY_WEEK draft and worklog completion"
+context: "SPEC sections 5.3–5.4 and 10, original PR #1 source, correction and test evidence, and the recorded P0–P5 decisions. Claude Code owned the separate PR #6 pipeline and screen corrections."
+prompt: "Use the genuine PR #1 browser Back navigation bug as the featured code case. Clearly distinguish the actual bug from its simulated representation."
+promptFile: "docs/prompts/s-2026-12-02-52.md"
+key: true
+outcome: "Prepared the genuine code case and a separate model note, recorded the optional scope exclusions, prepared the MY_WEEK projection with its final flag off, and reconciled worklog claims against the source records."
+aiErrors: []
+myChanges: ["The owner selected the genuine PR #1 Back-navigation bug for the featured case."]
+verification: ["original code at 0055f5f", "fix at 19b53ce and documented Chromium regressions", "184 unit tests", "42 desktop and mobile Chromium tests", "strict evidence parse with zero issues", "docs/codex/final-evidence-prep.md"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["a010f2a"]
 provenance: real
 ```
