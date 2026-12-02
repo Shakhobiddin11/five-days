@@ -1,9 +1,8 @@
 /**
  * Evidence records parsed from AI_WORKLOG.md and DECISIONS.md (SPEC §10.2–10.3).
  *
- * These are the shapes *after* YAML parsing and schema validation. The zod
- * schema (P6 integration, once `zod` and `yaml` are on main) should infer to
- * exactly these types.
+ * These are the shapes *after* YAML parsing and schema validation
+ * (`schema.ts` checks at compile time that validated data fits them).
  */
 
 export type WorklogActor = 'me' | 'chatgpt' | 'codex' | 'claude-code';
@@ -86,6 +85,9 @@ export interface EvidenceIssue {
     | 'unterminated-fence'
     | 'unterminated-comment'
     | 'malformed-fence'
+    | 'missing-file'
+    | 'yaml-syntax'
+    | 'schema'
     | 'missing-field'
     | 'duplicate-id'
     | 'todo'
