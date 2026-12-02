@@ -78,7 +78,7 @@ export function Release({
         <div className={styles.content}>
           <div className={styles.heading}>
             <h1 tabIndex={-1}>{COPY.release}</h1>
-            <p role="status">Публикуем результат…</p>
+            <p role="status">Собираем итог недели…</p>
           </div>
           <div className={styles.preview} aria-hidden="true">
             <DeviceFrame state={state} />

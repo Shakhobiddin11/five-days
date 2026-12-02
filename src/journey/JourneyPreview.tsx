@@ -4,6 +4,7 @@ import { Preview } from '../preview/Preview';
 import { PREVIEW_COPY } from '../preview/previewCopy.ru';
 import { COPY } from '../content/copy.ru';
 import type { PreviewState } from '../engine/types';
+import { Provenance } from '../components/Provenance';
 import styles from '../components/Shell.module.css';
 
 type Props = {
@@ -53,7 +54,10 @@ function PreviewDialog({
     return () => {
       element?.close();
       document.body.style.overflow = previousOverflow;
-      peekButton?.focus({ preventScroll: true });
+      const returnTarget = peekButton?.isConnected
+        ? peekButton
+        : document.getElementById('preview-trigger');
+      returnTarget?.focus({ preventScroll: true });
     };
   }, [trigger]);
 
@@ -85,7 +89,10 @@ function PreviewDialog({
       }}
     >
       <header className={styles.sheetHeader}>
-        <h2 id="preview-sheet-title">{COPY.preview}</h2>
+        <div>
+          <h2 id="preview-sheet-title">{COPY.preview}</h2>
+          <p>Посмотрите результат на разных экранах.</p>
+        </div>
         <button
           ref={closeButton}
           type="button"
@@ -115,15 +122,21 @@ export function JourneyPreview(props: Props) {
   );
   const status = PREVIEW_COPY.summary(props.state);
 
-  if (wide)
-    return (
-      <aside className={styles.preview} aria-label={COPY.preview}>
-        <div className={styles.previewInner}>
-          <p className={styles.previewLabel}>{COPY.preview}</p>
-          <DeviceFrame {...props} />
-        </div>
-      </aside>
+  function openPreview() {
+    if (hasSheetEntry()) return;
+    window.history.pushState(
+      { fiveDaysPreview: true },
+      '',
+      window.location.href,
     );
+    window.dispatchEvent(new Event(sheetChange));
+  }
+
+  const popup = {
+    'aria-haspopup': 'dialog' as const,
+    'aria-expanded': expanded,
+    'aria-controls': expanded ? 'preview-sheet' : undefined,
+  };
 
   return (
     <aside
@@ -131,39 +144,61 @@ export function JourneyPreview(props: Props) {
       aria-label={COPY.preview}
       data-release-origin
     >
-      <div className={styles.thumbnail} aria-hidden="true">
-        <div className={styles.thumbnailCanvas}>
-          <Preview
-            state={{ ...props.state, device: 'phone' }}
-            animate={false}
-            showSummary={false}
-          />
+      {wide ? (
+        <div className={styles.previewInner}>
+          <div className={styles.previewHeading}>
+            <p className={styles.previewLabel}>{COPY.preview}</p>
+            <Provenance kind="model" />
+          </div>
+          <button
+            type="button"
+            ref={trigger}
+            id="preview-trigger"
+            className={styles.enlargePreview}
+            {...popup}
+            onClick={openPreview}
+          >
+            Увеличить макет
+          </button>
+          <DeviceFrame {...props} />
         </div>
-      </div>
-      <button
-        type="button"
-        ref={trigger}
-        className={styles.peekButton}
-        aria-label="Развернуть превью"
-        aria-haspopup="dialog"
-        aria-expanded={expanded}
-        aria-controls={expanded ? 'preview-sheet' : undefined}
-        onClick={() => {
-          if (hasSheetEntry()) return;
-          window.history.pushState(
-            { fiveDaysPreview: true },
-            '',
-            window.location.href,
-          );
-          window.dispatchEvent(new Event(sheetChange));
-        }}
-      >
-        <span key={status} className={styles.peekPulse} aria-hidden="true" />
-        <span className={styles.previewLabel}>{COPY.preview}</span>
-        <span className={styles.peekStatus} aria-live="polite">
-          {status}
-        </span>
-      </button>
+      ) : (
+        <>
+          <div className={styles.thumbnail} aria-hidden="true">
+            <div className={styles.thumbnailCanvas}>
+              <Preview
+                state={{ ...props.state, device: 'phone' }}
+                animate={false}
+                showSummary={false}
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            ref={trigger}
+            id="preview-trigger"
+            className={styles.peekButton}
+            aria-label="Развернуть превью"
+            aria-describedby="preview-peek-status"
+            {...popup}
+            onClick={openPreview}
+          >
+            <span
+              key={status}
+              className={styles.peekPulse}
+              aria-hidden="true"
+            />
+            <span className={styles.previewLabel}>Открыть макет</span>
+            <span
+              className={styles.peekStatus}
+              id="preview-peek-status"
+              aria-live="polite"
+            >
+              {status}
+            </span>
+          </button>
+        </>
+      )}
       {expanded && <PreviewDialog {...props} trigger={trigger} />}
     </aside>
   );

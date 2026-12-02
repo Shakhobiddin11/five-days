@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { LINKS } from '../src/content/links';
 import type { PublicEvidence } from '../src/evidence/public';
+import { finaleCopy } from '../src/finale/finaleCopy.ru';
 
 test('the approved week and built evidence stay distinct in the finale', async ({
   page,
@@ -16,21 +17,22 @@ test('the approved week and built evidence stay distinct in the finale', async (
 
   await page.goto('/#/finale');
   await expect(
-    page.getByText('Моя неделя, переложенная на модель'),
+    page.getByRole('heading', { name: finaleCopy.projectHeading }),
   ).toBeVisible();
+  await page.getByText(finaleCopy.compare, { exact: true }).click();
   const comparison = page.getByRole('region', {
-    name: 'Твоя неделя / Моя неделя',
+    name: 'Моя неделя в модели и в журнале',
   });
   const model = comparison.locator('[data-week="model"]');
   await expect(model).toContainText(/25,5\s+ч/);
-  await expect(model.getByText('Модель', { exact: true })).toBeVisible();
+  await expect(model.getByText('МОДЕЛЬ', { exact: true })).toBeVisible();
   const recorded = comparison.locator('[data-week="recorded"]');
   if (
     built.sessions.some(
       ({ durationMin, estimated }) => durationMin != null && !estimated,
     )
   ) {
-    await expect(recorded.getByText('Реально', { exact: true })).toBeVisible();
+    await expect(recorded.getByText('РЕАЛЬНО', { exact: true })).toBeVisible();
   } else {
     await expect(recorded).toContainText(
       'Нет доступных записей о длительности.',

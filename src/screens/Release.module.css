@@ -33,7 +33,7 @@
 }
 
 .heading h1 {
-  font-size: var(--text-display);
+  font-size: clamp(2.75rem, 8vw, 4.5rem);
   line-height: var(--leading-display);
 }
 

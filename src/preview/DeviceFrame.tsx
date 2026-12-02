@@ -13,9 +13,11 @@ export function getDefaultPreviewDevice(viewportWidth: number): Device {
 export function DeviceFrame({
   state,
   onDeviceChange,
+  debug = false,
 }: {
   state: PreviewState;
   onDeviceChange?: (device: Device) => void;
+  debug?: boolean;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
@@ -81,6 +83,7 @@ export function DeviceFrame({
           <span />
           <span />
           <span />
+          <strong>Макет · просмотр</strong>
         </div>
         <div ref={frame} className={styles.window}>
           <div
@@ -93,7 +96,7 @@ export function DeviceFrame({
         </div>
       </div>
       <div className={styles.summary}>
-        <PreviewSummary state={state} />
+        <PreviewSummary state={state} debug={debug} />
       </div>
     </div>
   );

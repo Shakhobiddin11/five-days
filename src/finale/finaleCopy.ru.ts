@@ -6,36 +6,78 @@ const source = (path: string) =>
     : null;
 
 export const finaleCopy = {
-  model: 'МОДЕЛЬ',
-  real: 'РЕАЛЬНО',
-  stamp: 'Итог производственной недели',
+  projectHeading: 'Разбор проекта',
   shipped: 'Что ушло в релиз',
+  shippedContents: 'Макет, функции и риски',
   features: 'Функции',
   layers: 'Слои качества',
   accepted: 'Принятые риски',
   noLayers: 'Дополнительные слои не включены.',
   noRisks: 'Принятых рисков нет.',
+  unchecked: 'Проверка превью не запускалась. Этот итог рассчитан по плану.',
+  previewNote:
+    'Это макет продукта. Кнопки внутри него неактивны. Вид устройства можно переключать.',
+  compare: 'Сравнить недели и изучить ошибки',
   reasons: 'Причины работать со мной',
-  reasonScope: 'Мыслю продуктом',
-  reasonReview: 'Руковожу работой AI и проверяю результат',
-  reasonQuality: 'Отвечаю за качество',
-  evidenceScope: 'Как ограничили объём на старте',
-  evidenceReview: 'Что нашло независимое ревью',
-  evidenceQuality: 'Как сверили реальные измерения',
-  scopeUrl: source('DECISIONS.md#L299-L305'),
-  reviewUrl: source('docs/codex/P0-fixes-report.md'),
-  qualityUrl: source('docs/qa/preflight-sweep/README.md#results'),
+  reasonSources: 'Источники',
+  reasonsList: [
+    {
+      title: 'Ограничиваю объём релиза',
+      description:
+        'В релизе оставил симуляцию, сравнение и обмен ссылкой. Выбрал статическое приложение на русском.',
+      sources: [
+        ['D-006 · Статическое приложение', source('DECISIONS.md#L56-L62')],
+        ['D-009 · Русский интерфейс', source('DECISIONS.md#L86-L92')],
+        ['D-016 · Объём релиза', source('DECISIONS.md#L159-L165')],
+      ],
+    },
+    {
+      title: 'Организую ревью работы AI',
+      description:
+        'Claude Code нашёл петлю кнопки «Назад» после релиза. Codex воспроизвёл её в Chromium, исправил переход и проверил его тестами.',
+      sources: [
+        ['Отчёт Codex об исправлении', source('docs/codex/P0-fixes-report.md')],
+      ],
+    },
+    {
+      title: 'Проверяю качество по фактам',
+      description:
+        'На Samsung с Android я проверил отображение первой сборки. Claude Code сверил 832 браузерных замера на 288 состояниях без расхождений.',
+      sources: [
+        ['Моя проверка на Samsung', source('docs/prompts/s-2026-12-02-11.md')],
+        [
+          'Независимый браузерный прогон',
+          source('docs/qa/preflight-sweep/README.md#results'),
+        ],
+      ],
+    },
+  ],
   workflow: 'AI Workflow — как это было на самом деле',
   stack: 'Стек',
   github: 'Код на GitHub',
   worklog: 'AI_WORKLOG.md',
-  share: 'Скопировать ссылку на свою неделю',
+  shareProject: 'Скопировать ссылку на проект',
+  shareRun: 'Скопировать ссылку на свой результат',
   copied: 'Ссылка скопирована.',
-  shareField: 'Ссылка на свою неделю',
-  shareFallback: 'Скопируй выделенную ссылку.',
+  shareProjectField: 'Ссылка на проект',
+  shareRunField: 'Ссылка на свой результат',
+  shareFallback: 'Скопируйте выделенную ссылку.',
   restart: 'Пройти заново',
-  revisit: 'Вернуться к плану',
+  startOver: 'К началу',
+  revisit: 'Вернуться к проверке',
 } as const;
+
+export const realScopeDecisionCopy: Readonly<Record<string, string>> = {
+  'D-038':
+    'AI-чат остался в симуляции. Для релиза выбрали статическое приложение без подключения к языковой модели.',
+  'D-039': '3D-сцена предусмотрена только внутри симуляции.',
+  'D-040': 'Тёмная тема предусмотрена только внутри симуляции.',
+  'D-041':
+    'Интерфейс выпустили на русском. Английский язык доступен как выбор в симуляции.',
+  'D-042': 'Звук предусмотрен только внутри симуляции.',
+  'D-043':
+    'Стартовый экран входит в релиз. Дополнительное обучение предусмотрено только внутри симуляции.',
+};
 
 export function counted(
   count: number,

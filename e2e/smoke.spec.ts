@@ -23,7 +23,7 @@ test('Intro → five days → Finale with choice gates and browser history', asy
 }) => {
   await page.goto('/#/');
   const heading = page.getByRole('heading', { level: 1 });
-  await expect(heading).toHaveText(COPY.headline);
+  await expect(heading).toHaveText(COPY.introHeadline);
   await page.getByRole('button', { name: COPY.start, exact: true }).click();
 
   await expect(page).toHaveURL(/#\/day\/1\?run=v1\./);
@@ -40,7 +40,9 @@ test('Intro → five days → Finale with choice gates and browser history', asy
   await expect(page).toHaveURL(/#\/day\/2\?run=v1\./);
   await expect(heading).toHaveText(COPY.dayTitles[1]);
   await expect(nextButton(page)).toBeDisabled();
-  await expect(page.getByText(/^Перебор на /)).toBeVisible();
+  await expect(
+    page.getByRole('banner').getByText(/^Перерасход /),
+  ).toBeVisible();
 
   const ai = page.getByRole('radio', { name: /^AI/ });
   await expect(ai).toHaveCount(11);
@@ -80,7 +82,7 @@ test('skip path lands on Finale', async ({ page }) => {
   await page.getByRole('button', { name: COPY.watch, exact: true }).click();
   await expect(page).toHaveURL(/#\/finale(?:\?|$)/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.release,
+    'Разбор проекта',
   );
 });
 
@@ -137,7 +139,7 @@ test('menu opens by keyboard, traps focus, closes with Escape and returns focus'
 });
 
 const routes = [
-  ['#/', COPY.headline],
+  ['#/', COPY.introHeadline],
   ...COPY.dayTitles.map((heading, index) => {
     const day = index + 1;
     return [
@@ -146,7 +148,7 @@ const routes = [
     ] as const;
   }),
   [saved('/release', cleanRelease), COPY.release],
-  ['#/finale', COPY.release],
+  ['#/finale', 'Разбор проекта'],
   ['#/workflow', COPY.workflowTitle],
   ['#/stack', COPY.stack],
 ] as const;
@@ -210,7 +212,8 @@ test('mobile preview sheet traps focus and closes with Escape and browser Back',
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/#/');
+  const hash = saved('/day/1', { ...ALL_SELF_MIN, step: 'day1' });
+  await page.goto('/' + hash);
   const trigger = page.getByRole('button', { name: 'Развернуть превью' });
   const dialog = page.getByRole('dialog', { name: COPY.preview });
   const close = dialog.getByRole('button', { name: 'Свернуть превью' });
@@ -235,7 +238,68 @@ test('mobile preview sheet traps focus and closes with Escape and browser Back',
   await page.goBack();
   await expect(dialog).not.toBeVisible();
   await expect(trigger).toBeFocused();
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL((url) => url.hash === hash);
+});
+
+test('expanded desktop preview is readable and preserves the logical viewport', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const hash = saved('/day/4', { ...BALANCED_CLEAN, step: 'day4' });
+  await page.goto('/' + hash);
+  const trigger = page.getByRole('button', { name: 'Увеличить макет' });
+  const dock = page.locator('[data-frame-viewport="desktop"]');
+  const dockWidth = (await dock.boundingBox())!.width;
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: COPY.preview });
+  const expanded = dialog.locator('[data-frame-viewport="desktop"]');
+  await expect(expanded).toBeVisible();
+  await expect
+    .poll(async () => (await expanded.boundingBox())?.width)
+    .toBeGreaterThan(900);
+  expect((await expanded.boundingBox())!.width).toBeGreaterThan(dockWidth * 2);
+  expect(
+    await expanded.evaluate((element) => (element as HTMLElement).offsetWidth),
+  ).toBe(1280);
+  await expect(expanded.locator('[data-preview]')).toHaveAttribute('inert', '');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(
+    page.getByRole('button', { name: 'Развернуть превью' }),
+  ).toBeFocused();
+  await expect(page).toHaveURL((url) => url.hash === hash);
+});
+
+test('mobile keyboard focus clears the sticky header and preview dock', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/' + saved('/day/1', { ...ALL_SELF_MIN, step: 'day1' }));
+  const scene = page.getByRole('button', {
+    name: '3D-сцена на главной',
+    exact: true,
+  });
+  const theme = page.getByRole('button', { name: 'Тёмная тема', exact: true });
+  await scene.focus();
+  await page.keyboard.press('Tab');
+  await expect(theme).toBeFocused();
+  const focusedCenterIsVisible = (element: Element) => {
+    const box = element.getBoundingClientRect();
+    return element.contains(
+      document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2),
+    );
+  };
+  expect(await theme.evaluate(focusedCenterIsVisible)).toBe(true);
+  await page
+    .getByRole('button', { name: 'Английская версия', exact: true })
+    .scrollIntoViewIfNeeded();
+  await page.keyboard.press('Shift+Tab');
+  await expect(scene).toBeFocused();
+  expect(await scene.evaluate(focusedCenterIsVisible)).toBe(true);
 });
 
 test('opaque query survives navigation, menu, reload and release; unknown routes fall back', async ({
@@ -256,6 +320,7 @@ test('opaque query survives navigation, menu, reload and release; unknown routes
   await expect(page).toHaveURL(
     (url) => url.hash === saved('/workflow', day3, opaqueQuery),
   );
+  await expect(page.locator('[data-preview]')).toHaveCount(0);
   await page.getByRole('button', { name: COPY.menu, exact: true }).click();
   await page.getByRole('link', { name: COPY.journey, exact: true }).click();
   await expect(page).toHaveURL(
@@ -266,7 +331,7 @@ test('opaque query survives navigation, menu, reload and release; unknown routes
     (url) => url.hash === saved('/finale', cleanRelease, opaqueQuery),
   );
   await page.goto('/#/day/99');
-  await expect(heading).toHaveText(COPY.headline);
+  await expect(heading).toHaveText(COPY.introHeadline);
 });
 
 test('route guards redirect a day beyond the unlocked step and release without a run', async ({
@@ -281,13 +346,15 @@ test('route guards redirect a day beyond the unlocked step and release without a
   await page.goto('/#/release');
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.headline,
+    COPY.introHeadline,
   );
   await page.goto('/#/day/5?run=v1.invalid');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.headline,
+    COPY.introHeadline,
   );
-  await expect(page.getByText('Ссылка устарела — начнём заново')).toBeVisible();
+  await expect(
+    page.getByText('Ссылка устарела. Можно начать новую симуляцию.'),
+  ).toBeVisible();
 });
 
 test('built app honors deployment CSP and uses only same-origin requests', async ({
@@ -330,6 +397,7 @@ test('built app honors deployment CSP and uses only same-origin requests', async
   await page.getByRole('button', { name: COPY.menu, exact: true }).click();
   await page.getByRole('link', { name: COPY.stack, exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(COPY.stack);
+  await expect(page.locator('[data-preview]')).toHaveCount(0);
   expect(
     requests.every((url) => new URL(url).origin === new URL(baseURL!).origin),
   ).toBe(true);

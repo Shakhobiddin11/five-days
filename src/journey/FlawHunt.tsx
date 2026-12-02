@@ -1,4 +1,5 @@
-import { useRef, useState, type Dispatch } from 'react';
+import { useEffect, useRef, useState, type Dispatch } from 'react';
+import { Provenance } from '../components/Provenance';
 import { decisionCopy as copy } from '../content/decisionsCopy.ru';
 import { EVIDENCE } from '../content/evidence';
 import {
@@ -16,7 +17,7 @@ type Hotspot = NonNullable<FeaturedCase['hotspots']>[number];
 
 export function budgetReason(hours: number, left: number) {
   return hours > left
-    ? copy.lowBudget(copy.hours(hours), copy.hours(left))
+    ? copy.lowBudget(copy.hours(hours), copy.hours(Math.max(0, left)))
     : '';
 }
 
@@ -57,6 +58,9 @@ function CodeLines({
                 onClick={() => choose(spot)}
               >
                 {text}
+                <span className={styles.codeTarget} aria-hidden="true">
+                  {copy.codeTarget}
+                </span>
               </button>
             ) : (
               <div className={styles.codeLine}>{text}</div>
@@ -296,38 +300,44 @@ export function FlawHunt({
   state: RunState;
   dispatch: Dispatch<Action>;
 }) {
-  const [wrongCount, setWrongCount] = useState(0);
   const [feedback, setFeedback] = useState('');
   const [hinted, setHinted] = useState(false);
+  const result = useRef<HTMLParagraphElement>(null);
+  const focusResult = useRef(false);
   const featured = FEATURED_CASE;
   const real = featured.provenance === 'real';
   const review = needsFeaturedReview(state);
   const found = review && state.featuredReview === 'found';
   const reviewHours = FEATURE_BY_ID.journey.aiFailure.reviewHours;
   const reason = budgetReason(reviewHours, hoursLeft(state));
-  const choose =
-    review && !found && !reason
-      ? (spot: Hotspot) => {
-          if (spot.correct) {
-            dispatch({ type: 'SET_FEATURED_REVIEW', result: 'found' });
-          } else {
-            setWrongCount((count) => count + 1);
-            setFeedback(spot.explanation);
-          }
+  const canChoose = review && !found && !reason;
+
+  useEffect(() => {
+    if (!focusResult.current) return;
+    result.current?.focus();
+    focusResult.current = false;
+  }, [state.featuredReview]);
+
+  const choose = canChoose
+    ? (spot: Hotspot) => {
+        if (spot.correct) {
+          focusResult.current = true;
+          dispatch({ type: 'SET_FEATURED_REVIEW', result: 'found' });
+        } else {
+          setFeedback(spot.explanation);
         }
-      : undefined;
-  const toggleHint =
-    choose && wrongCount >= 2
-      ? () => setHinted((visible) => !visible)
-      : undefined;
+      }
+    : undefined;
+  const toggleHint = canChoose
+    ? () => setHinted((visible) => !visible)
+    : undefined;
+  const showReceipt = !review || !!reason || state.featuredReview === 'skipped';
 
   return (
     <section className={styles.featured} aria-labelledby="hunt-title">
       <div className={styles.row}>
         <h2 id="hunt-title">{copy.featured}</h2>
-        <span className={real ? styles.realBadge : styles.badge}>
-          {real ? copy.real : copy.model}
-        </span>
+        <Provenance kind={real ? 'real' : 'model'} />
       </div>
       {featured.kind === 'reviewLog' ? (
         <>
@@ -338,9 +348,34 @@ export function FlawHunt({
         <>
           {!real && <p className={styles.muted}>{copy.placeholder}</p>}
           {!review && <p>{real ? copy.noEffect : copy.modelNoEffect}</p>}
-          {choose && (
+          {canChoose && (
             <p>
-              {copy.playInstruction} {copy.review}: +{copy.hours(reviewHours)}
+              {real && featured.kind === 'code'
+                ? copy.playInstruction
+                : copy.modelInstruction}{' '}
+              Ревью стоит {copy.hours(reviewHours)}.
+            </p>
+          )}
+          {toggleHint && (
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className="button button-secondary"
+                aria-pressed={hinted}
+                onClick={toggleHint}
+              >
+                {copy.hint}
+              </button>
+            </div>
+          )}
+          {(found || state.featuredReview === 'skipped') && review && (
+            <p
+              className={styles.huntResult}
+              ref={result}
+              role="status"
+              tabIndex={-1}
+            >
+              {found ? copy.reviewFound : copy.reviewSkipped}
             </p>
           )}
           {featured.kind === 'visual' ? (
@@ -354,20 +389,15 @@ export function FlawHunt({
           ) : (
             <CodeLines featured={featured} choose={choose} hinted={hinted} />
           )}
-          {review ? (
+          {found ? (
+            <Receipt featured={featured} />
+          ) : (
             <>
-              {found ? (
-                <>
-                  <p role="status">{copy.reviewFound}</p>
-                  <Receipt featured={featured} />
-                </>
-              ) : (
+              {review && (
                 <>
                   {reason && <p className={styles.reason}>{reason}</p>}
                   <p className={styles.feedback} role="status">
-                    {feedback ||
-                      (state.featuredReview === 'skipped' &&
-                        copy.reviewSkipped)}
+                    {feedback}
                   </p>
                   {hinted && featured.kind === 'code' && (
                     <p id="hunt-hint" className={styles.muted} role="status">
@@ -375,21 +405,12 @@ export function FlawHunt({
                     </p>
                   )}
                   <div className={styles.actions}>
-                    {toggleHint && (
-                      <button
-                        type="button"
-                        className="button button-secondary"
-                        aria-pressed={hinted}
-                        onClick={toggleHint}
-                      >
-                        {copy.hint}
-                      </button>
-                    )}
                     {state.featuredReview !== 'skipped' && (
                       <button
                         type="button"
                         className="button button-secondary"
                         onClick={() => {
+                          focusResult.current = true;
                           setFeedback('');
                           dispatch({
                             type: 'SET_FEATURED_REVIEW',
@@ -403,19 +424,26 @@ export function FlawHunt({
                   </div>
                 </>
               )}
+              {showReceipt && (
+                <details>
+                  <summary>{copy.reveal}</summary>
+                  <Receipt featured={featured} />
+                </details>
+              )}
             </>
-          ) : (
-            <details>
-              <summary>{copy.reveal}</summary>
-              <Receipt featured={featured} />
-            </details>
           )}
         </>
       )}
       {real && FEATURED_CASE_SIMULATION_NOTE && (
-        <aside className={styles.receipt} aria-label="Симуляция в превью">
-          <span className={styles.badge}>{copy.model}</span>
-          <p>{FEATURED_CASE_SIMULATION_NOTE}</p>
+        <aside
+          className={styles.simulationNote}
+          aria-label="Последствия в симуляции"
+        >
+          <Provenance kind="model" />
+          <p>
+            В симуляции риск проявляется у сценария, собранного с AI.{' '}
+            {FEATURED_CASE_SIMULATION_NOTE}
+          </p>
         </aside>
       )}
     </section>
