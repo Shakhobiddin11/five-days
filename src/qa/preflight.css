@@ -1,0 +1,14 @@
+[data-preflight-measurement] {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  visibility: visible;
+}
+
+[data-preflight-device='phone'] {
+  width: 375px;
+}
+
+[data-preflight-device='desktop'] {
+  width: 1280px;
+}

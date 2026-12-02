@@ -3,7 +3,9 @@ export type Route =
 export type RouteParams = { day?: number };
 export type HashRoute = { route: Route; params: RouteParams; query: string };
 
-/** Query text is opaque: no URLSearchParams, decoding, or re-encoding in P0. */
+export const runHashChange = 'five-days-run-hash-change';
+
+/** Leave query fields opaque for the run codec to handle. */
 export function parseHash(hash: string): HashRoute {
   const raw = hash.startsWith('#') ? hash.slice(1) : hash;
   const split = raw.indexOf('?');

@@ -1,11 +1,12 @@
 import { COPY } from '../content/copy.ru';
-import type { Route } from '../app/router';
 import styles from './Screens.module.css';
 
 export function Intro({
-  navigate,
+  onStart,
+  onWatch,
 }: {
-  navigate: (route: Route, params?: { day?: number }) => void;
+  onStart: () => void;
+  onWatch: () => void;
 }) {
   return (
     <section className={styles.intro}>
@@ -16,13 +17,10 @@ export function Intro({
       <p className={styles.lead}>{COPY.lead}</p>
       <p className={styles.brief}>{COPY.brief}</p>
       <div className={styles.actions}>
-        <button className="button" onClick={() => navigate('day', { day: 1 })}>
+        <button className="button" onClick={onStart}>
           {COPY.start}
         </button>
-        <button
-          className="button button-secondary"
-          onClick={() => navigate('finale')}
-        >
+        <button className="button button-secondary" onClick={onWatch}>
           {COPY.watch}
         </button>
       </div>

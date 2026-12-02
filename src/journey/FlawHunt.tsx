@@ -1,0 +1,378 @@
+import { useRef, useState, type Dispatch } from 'react';
+import { decisionCopy as copy } from '../content/decisionsCopy.ru';
+import { FEATURED_CASE } from '../content/featuredCase.ru';
+import { FEATURE_BY_ID } from '../content/scenario.ru';
+import type { Action } from '../engine/actions';
+import { hoursLeft, needsFeaturedReview } from '../engine/selectors';
+import type { FeaturedCase, RunState } from '../engine/types';
+import styles from './Days345.module.css';
+
+type Hotspot = NonNullable<FeaturedCase['hotspots']>[number];
+
+export function budgetReason(hours: number, left: number) {
+  return hours > left
+    ? copy.lowBudget(copy.hours(hours), copy.hours(left))
+    : '';
+}
+
+function CodeLines({
+  featured,
+  choose,
+  hinted = false,
+}: {
+  featured: FeaturedCase;
+  choose?: (spot: Hotspot) => void;
+  hinted?: boolean;
+}) {
+  if (!featured.code) return null;
+  return (
+    <ol className={styles.code} aria-label={copy.codeLabel}>
+      {featured.code.text.split('\n').map((line, index) => {
+        const number = index + 1;
+        const spot = featured.hotspots?.find(
+          ({ lines }) => lines && lines.from <= number && lines.to >= number,
+        );
+        const highlighted = hinted && spot?.correct;
+        const text = (
+          <>
+            <span aria-hidden="true">{number}</span>
+            <code>{line || ' '}</code>
+          </>
+        );
+        return (
+          <li key={number}>
+            {choose && spot ? (
+              <button
+                type="button"
+                aria-label={spot.label + ' · ' + copy.codeLine(number)}
+                aria-describedby={highlighted ? 'hunt-hint' : undefined}
+                className={styles.codeLine}
+                data-hint={highlighted || undefined}
+                tabIndex={spot.lines?.from === number ? undefined : -1}
+                onClick={() => choose(spot)}
+              >
+                {text}
+              </button>
+            ) : (
+              <div className={styles.codeLine}>{text}</div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function ScreenshotCase({
+  featured,
+  choose,
+  hinted,
+  enlarge,
+}: {
+  featured: FeaturedCase;
+  choose?: (spot: Hotspot) => void;
+  hinted: boolean;
+  enlarge?: () => void;
+}) {
+  const { screenshot } = featured;
+  if (!screenshot) return null;
+  const rect = featured.hotspots?.find(({ correct }) => correct)?.rect;
+  const quadrant = rect && {
+    left: rect.x + rect.w / 2 < 50,
+    top: rect.y + rect.h / 2 < 50,
+  };
+  const image = (
+    <img
+      src={screenshot.src}
+      alt={screenshot.alt}
+      width={screenshot.width}
+      height={screenshot.height}
+    />
+  );
+  return (
+    <>
+      <div className={styles.visualCase}>
+        {enlarge ? (
+          <button
+            type="button"
+            className={styles.imageTrigger}
+            aria-haspopup="dialog"
+            aria-label={copy.enlargeScreenshot(screenshot.alt)}
+            onClick={enlarge}
+          >
+            {image}
+          </button>
+        ) : (
+          image
+        )}
+        {choose &&
+          featured.hotspots?.map((spot) => {
+            if (!spot.rect) return null;
+            const { x, y, w, h } = spot.rect;
+            return (
+              <button
+                key={spot.id}
+                type="button"
+                aria-label={spot.label}
+                className={styles.hotspot}
+                style={{
+                  left: x + '%',
+                  top: y + '%',
+                  width: w + '%',
+                  height: h + '%',
+                }}
+                onClick={() => choose(spot)}
+              />
+            );
+          })}
+        {choose && hinted && quadrant && (
+          <div
+            aria-hidden="true"
+            className={styles.quadrant}
+            style={{
+              left: quadrant.left ? '0%' : '50%',
+              top: quadrant.top ? '0%' : '50%',
+            }}
+          />
+        )}
+      </div>
+      {choose && hinted && quadrant && (
+        <p className={styles.muted} role="status">
+          {copy.hintQuadrant(quadrant.left, quadrant.top)}
+        </p>
+      )}
+    </>
+  );
+}
+
+function VisualCase({
+  featured,
+  choose,
+  hinted,
+  feedback,
+  toggleHint,
+}: {
+  featured: FeaturedCase;
+  choose?: (spot: Hotspot) => void;
+  hinted: boolean;
+  feedback: string;
+  toggleHint?: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  if (!featured.screenshot) return null;
+
+  const chooseEnlarged = choose
+    ? (spot: Hotspot) => {
+        if (spot.correct) dialog.current?.close();
+        choose(spot);
+      }
+    : undefined;
+
+  return (
+    <>
+      <ScreenshotCase
+        featured={featured}
+        choose={choose}
+        hinted={hinted}
+        enlarge={() => dialog.current?.showModal()}
+      />
+      <dialog
+        ref={dialog}
+        className={styles.imageDialog}
+        aria-labelledby="hunt-image-title"
+      >
+        <div className={styles.group}>
+          <div className={styles.row}>
+            <h2 id="hunt-image-title">{copy.enlargedScreenshot}</h2>
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => dialog.current?.close()}
+            >
+              {copy.closeScreenshot}
+            </button>
+          </div>
+          <ScreenshotCase
+            featured={featured}
+            choose={chooseEnlarged}
+            hinted={hinted}
+          />
+          <p className={styles.feedback} role="status">
+            {choose && feedback}
+          </p>
+          {toggleHint && (
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className="button button-secondary"
+                aria-pressed={hinted}
+                onClick={toggleHint}
+              >
+                {copy.hint}
+              </button>
+            </div>
+          )}
+        </div>
+      </dialog>
+      {featured.code && (
+        <details>
+          <summary>{copy.showCode}</summary>
+          <CodeLines featured={featured} />
+        </details>
+      )}
+    </>
+  );
+}
+
+function Receipt({ featured }: { featured: FeaturedCase }) {
+  const notes = [
+    [copy.prompt, featured.promptExcerpt],
+    [copy.result, featured.whatAiDid],
+    [copy.impact, featured.whyProblem],
+    [copy.fix, featured.howFixed],
+  ].filter((entry) => entry[1]);
+  return (
+    <div className={styles.receipt}>
+      <dl>
+        {notes.map(([label, text]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+      {featured.provenance === 'real' && featured.commitUrl && (
+        <a className="button button-secondary" href={featured.commitUrl}>
+          {copy.commit}
+        </a>
+      )}
+    </div>
+  );
+}
+
+export function FlawHunt({
+  state,
+  dispatch,
+}: {
+  state: RunState;
+  dispatch: Dispatch<Action>;
+}) {
+  const [wrongCount, setWrongCount] = useState(0);
+  const [feedback, setFeedback] = useState('');
+  const [hinted, setHinted] = useState(false);
+  const featured = FEATURED_CASE;
+  const real = featured.provenance === 'real';
+  const review = needsFeaturedReview(state);
+  const found = review && state.featuredReview === 'found';
+  const reviewHours = FEATURE_BY_ID.journey.aiFailure.reviewHours;
+  const reason = budgetReason(reviewHours, hoursLeft(state));
+  const choose =
+    review && !found && !reason
+      ? (spot: Hotspot) => {
+          if (spot.correct) {
+            dispatch({ type: 'SET_FEATURED_REVIEW', result: 'found' });
+          } else {
+            setWrongCount((count) => count + 1);
+            setFeedback(spot.explanation);
+          }
+        }
+      : undefined;
+  const toggleHint =
+    choose && wrongCount >= 2
+      ? () => setHinted((visible) => !visible)
+      : undefined;
+
+  return (
+    <section className={styles.featured} aria-labelledby="hunt-title">
+      <div className={styles.row}>
+        <h2 id="hunt-title">{copy.featured}</h2>
+        <span className={real ? styles.realBadge : styles.badge}>
+          {real ? copy.real : copy.model}
+        </span>
+      </div>
+      {featured.kind === 'reviewLog' ? (
+        <>
+          <p>{real ? copy.reviewLog : copy.modelReviewLog}</p>
+          <Receipt featured={featured} />
+        </>
+      ) : (
+        <>
+          {!real && <p className={styles.muted}>{copy.placeholder}</p>}
+          {!review && <p>{real ? copy.noEffect : copy.modelNoEffect}</p>}
+          {choose && (
+            <p>
+              {copy.playInstruction} {copy.review}: +{copy.hours(reviewHours)}
+            </p>
+          )}
+          {featured.kind === 'visual' ? (
+            <VisualCase
+              featured={featured}
+              choose={choose}
+              hinted={hinted}
+              feedback={feedback}
+              toggleHint={toggleHint}
+            />
+          ) : (
+            <CodeLines featured={featured} choose={choose} hinted={hinted} />
+          )}
+          {review ? (
+            <>
+              {found ? (
+                <>
+                  <p role="status">{copy.reviewFound}</p>
+                  <Receipt featured={featured} />
+                </>
+              ) : (
+                <>
+                  {reason && <p className={styles.reason}>{reason}</p>}
+                  <p className={styles.feedback} role="status">
+                    {feedback ||
+                      (state.featuredReview === 'skipped' &&
+                        copy.reviewSkipped)}
+                  </p>
+                  {hinted && featured.kind === 'code' && (
+                    <p id="hunt-hint" className={styles.muted} role="status">
+                      {copy.hintRegion}
+                    </p>
+                  )}
+                  <div className={styles.actions}>
+                    {toggleHint && (
+                      <button
+                        type="button"
+                        className="button button-secondary"
+                        aria-pressed={hinted}
+                        onClick={toggleHint}
+                      >
+                        {copy.hint}
+                      </button>
+                    )}
+                    {state.featuredReview !== 'skipped' && (
+                      <button
+                        type="button"
+                        className="button button-secondary"
+                        onClick={() => {
+                          setFeedback('');
+                          dispatch({
+                            type: 'SET_FEATURED_REVIEW',
+                            result: 'skipped',
+                          });
+                        }}
+                      >
+                        {copy.skipReview}
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+            </>
+          ) : (
+            <details>
+              <summary>{copy.reveal}</summary>
+              <Receipt featured={featured} />
+            </details>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
