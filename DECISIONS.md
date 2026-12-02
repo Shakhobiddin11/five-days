@@ -1,0 +1,206 @@
+# Decisions — FIVE DAYS
+
+Decision records. The fenced `decision` blocks are parsed at build time (SPEC §10.3). Append new decisions; never rewrite old ones. To reverse a decision, add a new one that supersedes it.
+
+```decision
+id: D-001
+date: 2026-12-02
+title: "Concept: FIVE DAYS (Ship It in 5 Days + Self-Assembling Site)"
+decision: "An interactive production week with a self-assembling preview, compared at the end with the real week"
+reason: "The required AI Workflow becomes the core of the experience; every mechanic maps to a reason to hire"
+alternatives: ["Studio Night Shift (narrative)", "Rewind (playable git history)", "Brief → Prototype (live LLM tool)"]
+evidence: ["s-2026-12-02-01", "s-2026-12-02-02"]
+```
+
+```decision
+id: D-002
+date: 2026-12-02
+title: "Preview is a mini version of the final application"
+decision: "The self-assembling preview renders a miniature of FIVE DAYS itself, not a fictional client site"
+reason: "Real AI mistakes from building this app can appear directly in the preview"
+alternatives: ["Fictional client landing page"]
+evidence: ["s-2026-12-02-02"]
+```
+
+```decision
+id: D-003
+date: 2026-12-02
+title: "No scores or performance percentages"
+decision: "Nothing in the UI rates the visitor; the preview itself is the outcome"
+reason: "Avoids quiz/game feel and moralizing"
+alternatives: []
+evidence: ["s-2026-12-02-02"]
+```
+
+```decision
+id: D-004
+date: 2026-12-02
+title: "Deterministic simulation"
+decision: "No randomness; each AI-built task has one known failure mode"
+reason: "Fair, explainable, testable; consequences can be traced to real evidence"
+alternatives: ["Random events"]
+evidence: ["s-2026-12-02-02"]
+```
+
+```decision
+id: D-005
+date: 2026-12-02
+title: "Real vs simulated are always labelled"
+decision: "РЕАЛЬНО / МОДЕЛЬ badges; build fails if 'real' content lacks evidence"
+reason: "The worklog and the app must not fabricate anything"
+alternatives: []
+evidence: ["s-2026-12-02-02"]
+```
+
+```decision
+id: D-006
+date: 2026-12-02
+title: "No runtime LLM, database, analytics or backend"
+decision: "Static SPA only"
+reason: "Nothing in the concept needs them; avoids cost, secrets, rate limits and regional API issues"
+alternatives: ["Serverless LLM proxy", "Anonymous aggregate counter on Upstash"]
+evidence: ["s-2026-12-02-01", "s-2026-12-02-02"]
+```
+
+```decision
+id: D-007
+date: 2026-12-02
+title: "Stack: Vite + React + TypeScript"
+decision: "Vite, React, TS strict, CSS Modules, motion, zod, Vitest, Playwright"
+reason: "Familiar to the developer, fast, sufficient for a static SPA; no SSR needed"
+alternatives: ["Next.js static export"]
+evidence: ["s-2026-12-02-03"]
+```
+
+```decision
+id: D-008
+date: 2026-12-02
+title: "Roles of AI tools"
+decision: "Codex = primary implementer; Claude Code = architect and independent reviewer; ChatGPT = strategy and Russian copy; owner = final decisions and verification"
+reason: "One writer per file area; review by a different model than the author"
+alternatives: []
+evidence: ["s-2026-12-02-03"]
+```
+
+```decision
+id: D-009
+date: 2026-12-02
+title: "Russian as primary language; editorial production-journal aesthetic"
+decision: "RU-only UI for MVP; paper/ink/single signal colour; Onest + JetBrains Mono (to confirm)"
+reason: "Audience is Russian-speaking; a studio expects taste over effects"
+alternatives: ["EN toggle (optional enhancement)"]
+evidence: ["s-2026-12-02-02", "s-2026-12-02-03"]
+```
+
+```decision
+id: D-010
+date: 2026-12-02
+title: "Hash routing"
+decision: "Hand-rolled hash router; run state in the hash query"
+reason: "Works on any static host without rewrite rules, which keeps a fallback host trivial"
+alternatives: ["React Router with history API"]
+evidence: ["s-2026-12-02-03"]
+```
+
+<!-- D-011..D-020: corrections from the independent ChatGPT review of SPEC v1.0 (session s-2026-12-02-04),
+     approved by the owner, applied to the documents by Claude Code (session s-2026-12-02-05). -->
+
+```decision
+id: D-011
+date: 2026-12-02
+title: "Separate development builds from submission validation"
+decision: "`npm run build` is lenient (placeholders and TODOs only warn); `npm run validate:submission` is the strict final gate"
+reason: "Phase 0 must deploy before FEATURED_CASE, MY_WEEK and links exist"
+alternatives: ["Strict guards inside the production build (SPEC v1.0)"]
+evidence: ["s-2026-12-02-04", "s-2026-12-02-05"]
+```
+
+```decision
+id: D-012
+date: 2026-12-02
+title: "Three kinds of hours; cumulative checkpoints"
+decision: "Simulated hours, planned implementation hours and actual recorded time are named separately; checkpoints at cumulative hours 6, 15, 20 and 26"
+reason: "v1.0 checkpoints didn't match the phase table, and the finale must compare real recorded time, not plans"
+alternatives: []
+evidence: ["s-2026-12-02-04", "s-2026-12-02-05"]
+```
+
+```decision
+id: D-013
+date: 2026-12-02
+title: "Core vs extended test tiers"
+decision: "Core tier is mandatory and in CI from P0; fast-check, WebKit, axe on every screen, gitleaks history scan and Lighthouse thresholds are extended and scope-controlled"
+reason: "Prioritise MOX's mandatory requirements, the core journey and visual quality over test infrastructure"
+alternatives: ["Full test suite as a MUST (SPEC v1.0)"]
+evidence: ["s-2026-12-02-04", "s-2026-12-02-05"]
+```
+
+```decision
+id: D-014
+date: 2026-12-02
+title: "Honest fallback ladder for the featured case"
+decision: "kind = visual → code → reviewLog, using the first option that real evidence supports; never stage or reconstruct a mistake"
+reason: "A visually demonstrable AI mistake may simply not happen"
+alternatives: []
+evidence: ["s-2026-12-02-04", "s-2026-12-02-05"]
+```
+
+```decision
+id: D-015
+date: 2026-12-02
+title: "Missing-layer fixes are charged once"
+decision: "Fixing a missing-layer finding enables the layer (charged in the layers term); `fixedDefects` holds only defect fixes"
+reason: "v1.0 could charge both the layer hours and the finding's fix hours"
+alternatives: []
+evidence: ["s-2026-12-02-04", "s-2026-12-02-05"]
+```
+
+```decision
+id: D-016
+date: 2026-12-02
+title: "comparison and share are mandatory; the simulation never gates the real app"
+decision: "Both become mandatory scenario features; optional features exist only in the simulation and preview"
+reason: "Cutting them in the simulation must not imply the real finale comparison or sharing is missing"
+alternatives: ["Keep them optional, with a disclaimer"]
+evidence: ["s-2026-12-02-04", "s-2026-12-02-05"]
+```
+
+```decision
+id: D-017
+date: 2026-12-02
+title: "Worklog schema: a single `actor` field; lenient in development"
+decision: "`actor` (me | chatgpt | codex | claude-code) is the only 'who' field; TODOs, missing prompt files and optional fields only warn until validate:submission"
+reason: "v1.0 mixed `actor` and `tool`; incomplete entries must not block early development"
+alternatives: []
+evidence: ["s-2026-12-02-04", "s-2026-12-02-05"]
+```
+
+```decision
+id: D-018
+date: 2026-12-02
+title: "External URLs stay placeholders until they exist"
+decision: "GitHub, worklog and site URLs are null in src/content/links.ts; menu items are hidden while null; validate:submission requires them"
+reason: "Avoid invented or dead links"
+alternatives: []
+evidence: ["s-2026-12-02-04", "s-2026-12-02-05"]
+```
+
+```decision
+id: D-019
+date: 2026-12-02
+title: "Fonts confirmed"
+decision: "Onest Variable for display and body; JetBrains Mono for data; self-hosted via Fontsource, Cyrillic + Latin subsets"
+reason: "Full Cyrillic support, free licences, fits the production-journal direction"
+alternatives: []
+evidence: ["s-2026-12-02-04"]
+```
+
+```decision
+id: D-020
+date: 2026-12-02
+title: "SELF_REASONABLE = stack, share"
+decision: "Kept, conditional on the balance tests (B1–B6) passing in P1"
+reason: "These two make 'always use AI' not trivially optimal"
+alternatives: []
+evidence: ["s-2026-12-02-04"]
+```
