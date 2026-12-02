@@ -219,16 +219,34 @@ function measurementKey(state: RunState) {
 }
 
 function usePreflightResult({ state, dispatch }: DecisionsProps) {
+  const planKey = measurementKey(state);
+  const checked = state.preflightRun;
+  const [snapshot, setSnapshot] = useState({ planKey, checked, id: 0 });
   const [request, setRequest] = useState<MeasurementRequest>();
   const [measurement, setMeasurement] = useState<Measurement>();
-  const planKey = measurementKey(state);
+
+  if (snapshot.planKey !== planKey || snapshot.checked !== checked) {
+    const changedPlan = snapshot.planKey !== planKey;
+    const discardMeasurement = changedPlan || !checked;
+    setSnapshot({
+      planKey,
+      checked,
+      id: snapshot.id + (discardMeasurement ? 1 : 0),
+    });
+    if (discardMeasurement) {
+      setMeasurement(undefined);
+      // An explicit fix already requested measurements for its replacement plan.
+      if (!changedPlan || request?.planKey !== planKey) setRequest(undefined);
+    }
+  }
+
   const currentRequest = request?.planKey === planKey ? request : undefined;
   const attempt = currentRequest?.attempt ?? 0;
   const result =
     measurement?.planKey === planKey && measurement.attempt === attempt
       ? measurement
       : undefined;
-  const pending = (Boolean(currentRequest) || state.preflightRun) && !result;
+  const pending = (Boolean(currentRequest) || checked) && !result;
 
   useEffect(() => {
     if (!pending) return;
@@ -249,7 +267,7 @@ function usePreflightResult({ state, dispatch }: DecisionsProps) {
 
   return {
     result,
-    planKey,
+    snapshotId: snapshot.id,
     pending,
     run: (target: RunState = state) =>
       setRequest((previous) => ({
@@ -402,12 +420,12 @@ export function Day5Decisions({
   const focusResults = useRef(false);
   const wasConfirming = useRef(false);
   const [unexpectedAccepted, setUnexpectedAccepted] = useState<{
-    planKey: string;
+    snapshotId: number;
     keys: string[];
   }>();
   const findings = preflight.result?.findings;
   const localAccepted =
-    unexpectedAccepted?.planKey === preflight.planKey
+    unexpectedAccepted?.snapshotId === preflight.snapshotId
       ? unexpectedAccepted.keys
       : [];
   const isAccepted = (finding: PreflightFinding) =>
@@ -451,7 +469,7 @@ export function Day5Decisions({
   function accept(finding: PreflightFinding) {
     if (finding.detection === 'unexpected') {
       setUnexpectedAccepted({
-        planKey: preflight.planKey,
+        snapshotId: preflight.snapshotId,
         keys: [...localAccepted, finding.key],
       });
     } else {

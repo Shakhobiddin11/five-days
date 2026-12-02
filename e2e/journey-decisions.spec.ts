@@ -175,6 +175,54 @@ test('release labels both kinds of successful checks and explains unchecked rele
   await expect(ship).toBeFocused();
 });
 
+test('opening the unchecked link for the same Day 5 plan clears its results', async ({
+  page,
+}) => {
+  const uncheckedRoute = route(5, ALL_AI_NO_REVIEW);
+  const checkedRoute = route(5, { ...ALL_AI_NO_REVIEW, preflightRun: true });
+  const run = page.getByRole('button', { name: decisionCopy.run, exact: true });
+  const results = page.getByRole('heading', {
+    name: decisionCopy.resultHeading,
+  });
+
+  await page.goto(uncheckedRoute);
+  await run.click();
+  await expect(results).toBeVisible();
+  await expect(page).toHaveURL((url) => url.hash === checkedRoute.slice(1));
+
+  await page.goto(uncheckedRoute);
+  await expect(run).toBeEnabled();
+  await expect(results).toBeHidden();
+
+  await page.goBack();
+  await expect(page).toHaveURL((url) => url.hash === checkedRoute.slice(1));
+  await expect(results).toBeVisible();
+});
+
+test('returning to an unchecked Day 5 plan does not revive its earlier measurement', async ({
+  page,
+}) => {
+  const uncheckedRoute = route(5, ALL_AI_NO_REVIEW);
+  const checkedRoute = route(5, { ...ALL_AI_NO_REVIEW, preflightRun: true });
+  const run = page.getByRole('button', { name: decisionCopy.run, exact: true });
+  const results = page.getByRole('heading', {
+    name: decisionCopy.resultHeading,
+  });
+
+  await page.goto(uncheckedRoute);
+  await run.click();
+  await expect(results).toBeVisible();
+  await expect(page).toHaveURL((url) => url.hash === checkedRoute.slice(1));
+
+  await page.goto(route(5, BALANCED_CLEAN));
+  await expect(run).toBeEnabled();
+  await expect(results).toBeHidden();
+
+  await page.goto(uncheckedRoute);
+  await expect(run).toBeEnabled();
+  await expect(results).toBeHidden();
+});
+
 test('accepting a measured finding preserves it while fixing reruns measurements', async ({
   page,
 }) => {

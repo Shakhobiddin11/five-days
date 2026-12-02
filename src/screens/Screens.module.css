@@ -70,6 +70,9 @@
   padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--ink);
 }
+.dayHeader h1 {
+  margin-top: 0;
+}
 .dayHeader p {
   max-width: 55ch;
   margin-top: var(--space-3);
