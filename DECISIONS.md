@@ -212,7 +212,7 @@ title: "Colour contrast values"
 decision: "Use --signal-ink #AD3300. WCAG sRGB relative-luminance calculations (Node, rounded to 3 decimals): signal-ink/paper 5.673:1, signal-ink/paper-2 5.181:1, signal-ink/evening 4.737:1; ink-2/paper 7.930:1, ink-2/paper-2 7.242:1, ink-2/evening 6.622:1; ink/paper 16.177:1, ink/paper-2 14.773:1, ink/evening 13.508:1. Reversed pairs have the same ratio. Signal/paper is 2.895:1, so bright signal is decorative only in P0 (also insufficient for meaningful large text at 3:1). Rule/paper is 1.379:1, for decorative hairlines only. Ok/paper is 4.669:1; ok/paper-2 is 4.264:1, so green must not be used for small text there. Neither green nor the evening tint is used by the P0 shell. The focus treatment uses ink with a decorative orange outer ring."
 reason: "Preserve the specified paper/ink palette while meeting 4.5:1 for all small text, including the future evening background"
 alternatives: ["Use bright signal for small text (fails)"]
-evidence: []
+evidence: ["s-2026-12-02-06"]
 ```
 
 ```decision
@@ -222,7 +222,7 @@ title: "P0 dependency support and Node pin"
 decision: "Add react-dom (React browser renderer) and the development-only @types/react, @types/react-dom and @types/node declarations alongside the P0 package list. Use Vite 8.4.1 (npm latest stable when installed), React 19.3.1 and the installed Node 24.14.0 LTS; pin Node exactly in .nvmrc and engines. Use Vite's native JSX transform without adding a React plugin. Only Onest Latin/Cyrillic variable files and JetBrains Mono Latin/Cyrillic weight 400 are imported."
 reason: "The requested React/TypeScript browser app needs its renderer and type declarations; no further runtime library is needed. Node 24 is a supported LTS line and the local version is reproducible in CI."
 alternatives: ["Add a React Vite plugin", "Add runtime libraries from later phases"]
-evidence: []
+evidence: ["s-2026-12-02-06"]
 ```
 
 ```decision
@@ -232,7 +232,7 @@ title: "Strict P0 CSP and preview verification"
 decision: "Use style-src 'self' without unsafe-inline because P0 has no motion library or inline styles. Keep every other security header from SPEC section 9. Vite preview reads and applies the same headers from vercel.json so the built-app browser checks exercise the deployment CSP. Native dialog provides modal focus containment; body scroll locking uses CSSOM, which does not require allowing inline style attributes."
 reason: "SPEC makes unsafe-inline conditional on a demonstrated need; P0 has none. Vite preview does not apply Vercel configuration automatically."
 alternatives: ["Retain unnecessary unsafe-inline", "Test preview without deployment headers"]
-evidence: []
+evidence: ["s-2026-12-02-06"]
 ```
 
 ```decision
@@ -242,7 +242,7 @@ title: "Initialize the supplied document-only workspace"
 decision: "The supplied directory had no .git repository. Initialize main with the four approved input documents, then create p0-foundation for scoped implementation commits. No remote URL was supplied and the available GitHub CLI authentication is invalid, so prepare a local PR description and report remote PR creation as unresolved rather than invent a repository. SPEC.md and AI_WORKLOG.md remain unchanged."
 reason: "Create the requested reviewable branch without assuming a GitHub destination or creating an unsolicited repository"
 alternatives: ["Invent a GitHub repository URL"]
-evidence: []
+evidence: ["s-2026-12-02-06"]
 ```
 
 ```decision
@@ -252,7 +252,7 @@ title: "Opaque P0 query and journey navigation"
 decision: "Represent query as the raw substring after the first question mark; preserve the entire substring through navigation, including unknown and repeated parameters, percent escapes and plus signs. No run decoding or guards are implemented. The menu's journey link remembers the most recently viewed journey route in this tab, defaulting to Intro when opened directly on Workflow or Stack. One Day component serves the day route with its numeric parameter."
 reason: "This is the smallest router that preserves opaque input exactly and supports returning from informational screens without introducing P1 state"
 alternatives: ["Decode query parameters in P0", "Persist journey state beyond the URL"]
-evidence: []
+evidence: ["s-2026-12-02-06"]
 ```
 
 ```decision
@@ -262,7 +262,7 @@ title: "Fontsource subset adapter"
 decision: "The installed Onest Variable 5.3.1 package contains only all-subset index.css/wght.css wrappers, not the assumed latin.css or latin-wght.css subset wrappers. Import local font-faces.css from fonts.ts, referencing only the package's Latin/Cyrillic WOFF2 files with their unicode ranges. Define Onest's used 400–800 variable range and JetBrains Mono 400, with font-display swap."
 reason: "The first build exposed the unsupported wrapper paths. Referencing the package's actual font assets preserves self-hosting and avoids bundling unrelated subsets."
 alternatives: ["Import every subset from the package root", "Download fonts from a CDN"]
-evidence: []
+evidence: ["s-2026-12-02-06"]
 ```
 
 ```decision
@@ -272,7 +272,7 @@ title: "Correct GitHub authentication diagnosis"
 decision: "Supersedes only the authentication diagnosis in D-024: gh auth status reports a valid authenticated account when run with approved network access. The sandbox-only check misleadingly reported an invalid token. There is still no configured remote; a repository URL is needed to push the branch and open its PR."
 reason: "Report verified external state rather than treating a restricted-network check as definitive"
 alternatives: []
-evidence: []
+evidence: ["s-2026-12-02-06"]
 ```
 
 ```decision
@@ -282,5 +282,5 @@ title: "Repository status update (supersedes the repository-status parts of D-02
 decision: "The remote origin is the GitHub repository Shakhobiddin11/five-days. Phase 0 is delivered on branch p0-foundation through PR #1 into main; commits were recreated with the GitHub no-reply address before the first push (same trees, messages and timestamps). The repository is currently private."
 reason: "D-024 stated that no remote existed and D-027 that a repository URL was still needed; both are no longer true. Recording verified state keeps the decision log accurate."
 alternatives: []
-evidence: []
+evidence: ["s-2026-12-02-06", "s-2026-12-02-07", "s-2026-12-02-08"]
 ```
