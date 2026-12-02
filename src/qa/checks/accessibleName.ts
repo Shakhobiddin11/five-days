@@ -3,7 +3,7 @@ import {
   accessibleText,
   describe,
   elementsWithin,
-  isHiddenWithinRoot,
+  isExcludedFromA11y,
   sourceOf,
 } from './dom';
 
@@ -13,7 +13,14 @@ function labelledByText(element: Element): string {
   const ids = element.getAttribute('aria-labelledby')?.split(/\s+/) ?? [];
   return ids
     .map((id) => (id ? element.ownerDocument.getElementById(id) : null))
-    .map((label) => (label ? accessibleText(label) : ''))
+    .map((label) =>
+      label
+        ? accessibleText(label, {
+            // accname: a directly referenced node counts even when hidden.
+            includeHidden: isExcludedFromA11y(label, label.ownerDocument.body),
+          })
+        : '',
+    )
     .join(' ')
     .trim();
 }
@@ -29,15 +36,15 @@ export function hasAccessibleName(element: Element): boolean {
 
 /**
  * SPEC §6.4 `accessibleName`. Reports `button`, `a` and `[role=button]`
- * elements that have no name from: visible text (excluding aria-hidden
- * descendants, including descendant image `alt` and `aria-label`),
- * `aria-label`, an `aria-labelledby` that resolves to non-empty text, or
- * `title`. Elements hidden from assistive technology inside the root are
- * skipped.
+ * elements that have no name from: rendered text (excluding `hidden`,
+ * `aria-hidden`, `display: none` and `visibility: hidden` descendants;
+ * including descendant image `alt` and `aria-label`), `aria-label`, an
+ * `aria-labelledby` that resolves to non-empty text, or `title`. Elements
+ * excluded from the accessibility tree inside the root are skipped.
  */
 export const checkAccessibleName: DomCheck = (root) =>
   elementsWithin(root, SELECTOR)
-    .filter((element) => !isHiddenWithinRoot(element, root))
+    .filter((element) => !isExcludedFromA11y(element, root))
     .filter((element) => !hasAccessibleName(element))
     .map((element) => ({
       check: 'accessibleName' as const,

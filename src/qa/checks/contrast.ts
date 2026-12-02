@@ -1,6 +1,6 @@
 import type { DomCheck, DomViolation } from './types';
 import { composite, contrastRatio, parseColor, type Rgba } from './color';
-import { describe, elementsWithin, sourceOf } from './dom';
+import { describe, elementsWithin, isNotPainted, sourceOf } from './dom';
 
 const WHITE: Rgba = { r: 255, g: 255, b: 255, a: 1 };
 
@@ -47,16 +47,18 @@ function isLargeText(style: CSSStyleDeclaration): boolean {
  * 4.5:1, or 3:1 for large text (≥ 24 px, or ≥ 18.66 px and bold). The ratio
  * is not rounded up: 4.48:1 fails.
  *
- * Not measured (skipped, never guessed): elements that are `display: none`
- * or `visibility: hidden`, backgrounds with images, colour formats other than
- * sRGB rgb()/hex. Ancestor `opacity` is not taken into account.
+ * Not measured (skipped, never guessed): elements that aren't painted
+ * (`display: none` or `hidden` on the element or an ancestor,
+ * `visibility: hidden`, `opacity: 0` on the element or an ancestor),
+ * backgrounds with images, colour formats other than sRGB rgb()/hex.
+ * Partial ancestor `opacity` is not taken into account.
  */
 export const checkContrast: DomCheck = (root) => {
   const violations: DomViolation[] = [];
   for (const element of elementsWithin(root)) {
     if (!hasOwnText(element)) continue;
+    if (isNotPainted(element, root, { opacity: true })) continue;
     const style = getComputedStyle(element);
-    if (style.display === 'none' || style.visibility === 'hidden') continue;
     const foreground = parseColor(style.color);
     const background = effectiveBackground(element);
     if (!foreground || !background) continue;

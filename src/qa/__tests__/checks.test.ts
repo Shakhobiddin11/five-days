@@ -42,12 +42,13 @@ describe('overflow', () => {
     return root;
   }
 
-  it('reports the outermost element past the right edge, with its source', () => {
+  it('reports the element that causes overflow, not descendants it stretches', () => {
     const root = phone(`
-      <section data-source="defect:core">
-        <div id="banner"><span id="inner">wide</span></div>
+      <section id="section" data-source="feature:core">
+        <div id="banner" data-source="defect:core"><span id="inner">wide</span></div>
       </section>
       <p id="fine">ok</p>`);
+    setRect(byId(root, 'section'), { width: 375, height: 60 });
     setRect(byId(root, 'banner'), { width: 420, height: 40 });
     setRect(byId(root, 'inner'), { width: 410, height: 20 });
     setRect(byId(root, 'fine'), { width: 375, height: 20 });
@@ -57,6 +58,71 @@ describe('overflow', () => {
       check: 'overflow',
       source: 'defect:core',
     });
+  });
+
+  // Regression (Codex review of PR #3): outermost-only reporting hid an
+  // independently defective descendant inside an overflowing container.
+  // Geometry mirrors the PR #2 preview at 375 px with the mobile layer off.
+  function mobileOffDocument(coreStripWidth: number) {
+    const root = phone(`
+      <div id="document" data-source="layer:mobile" style="padding-right: 20px">
+        <header id="header" data-source="feature:core">
+          <div id="strip" data-source="defect:core"><span id="brand">brand</span></div>
+          <div id="toggles"><button id="toggle">Тема</button></div>
+        </header>
+        <p id="lead">text</p>
+      </div>`);
+    setRect(byId(root, 'document'), { width: 540, height: 600 });
+    setRect(byId(root, 'header'), { left: 20, width: 500, height: 100 });
+    setRect(byId(root, 'strip'), {
+      left: 20,
+      width: coreStripWidth,
+      height: 44,
+    });
+    setRect(byId(root, 'brand'), { left: 20, width: 80, height: 20 });
+    setRect(byId(root, 'toggles'), { left: 20, width: 500, height: 44 });
+    setRect(byId(root, 'toggle'), { left: 20, width: 60, height: 44 });
+    setRect(byId(root, 'lead'), { left: 20, width: 500, height: 40 });
+    return root;
+  }
+
+  it('measures a defect that overflows its own parent inside an overflowing container', () => {
+    const violations = checkOverflow(mobileOffDocument(600));
+    expect(violations.map((v) => [v.element.id, v.source])).toEqual([
+      ['document', 'layer:mobile'],
+      ['strip', 'defect:core'],
+    ]);
+  });
+
+  it('does not credit a defect that only fits inside the overflowing container', () => {
+    // A 420 px strip inside the 500 px content box is not measurable on its own.
+    // It must not be reported (nothing is inferred from predictions).
+    const violations = checkOverflow(mobileOffDocument(420));
+    expect(violations.map((v) => v.source)).toEqual(['layer:mobile']);
+  });
+
+  it('reports a sibling stretched past its parent (contract: do not stretch siblings)', () => {
+    const root = phone(`
+      <header id="masthead" data-source="feature:core">
+        <div id="strip" data-source="defect:core">brand</div>
+        <div id="toggles">toggles</div>
+      </header>`);
+    setRect(byId(root, 'masthead'), { width: 343, height: 100 });
+    setRect(byId(root, 'strip'), { width: 420, height: 44 });
+    setRect(byId(root, 'toggles'), { width: 420, height: 44 });
+    expect(checkOverflow(root).map((v) => v.source)).toEqual([
+      'defect:core',
+      'feature:core',
+    ]);
+  });
+
+  it('measures against the nearest block box, skipping inline wrappers', () => {
+    const root = phone(`
+      <div id="block"><span id="inline"><b id="wide" style="display: inline-block">x</b></span></div>`);
+    setRect(byId(root, 'block'), { width: 375, height: 40 });
+    setRect(byId(root, 'inline'), { width: 0, height: 0 });
+    setRect(byId(root, 'wide'), { width: 420, height: 20 });
+    expect(ids(checkOverflow(root))).toEqual(['wide']);
   });
 
   it('allows a 1 px tolerance', () => {
@@ -226,5 +292,74 @@ describe('accessibleName', () => {
       <button id="visible"></button>`);
     root.setAttribute('aria-hidden', 'true'); // measurement instances are aria-hidden
     expect(ids(checkAccessibleName(root))).toEqual(['visible']);
+  });
+});
+
+// Regressions (Codex review of PR #3): hidden content must neither supply an
+// accessible name nor produce visual findings.
+describe('hidden content', () => {
+  it('does not take an accessible name from hidden descendant text', () => {
+    const root = mount(`
+      <button id="none"><span style="display: none">Open</span></button>
+      <button id="invisible"><span style="visibility: hidden">Open</span></button>
+      <button id="attr"><span hidden>Open</span></button>
+      <button id="nested"><span style="display: none"><b>Open</b></span></button>
+      <button id="transparent"><span style="opacity: 0">Open</span></button>
+      <button id="revealed"><span style="visibility: hidden"><b style="visibility: visible">Open</b></span></button>`);
+    expect(ids(checkAccessibleName(root))).toEqual([
+      'none',
+      'invisible',
+      'attr',
+      'nested',
+    ]);
+  });
+
+  it('accepts a hidden node referenced directly by aria-labelledby (accname)', () => {
+    const root = mount(`
+      <span id="label" hidden>Open comparison</span>
+      <button id="named" aria-labelledby="label"></button>`);
+    expect(checkAccessibleName(root)).toEqual([]);
+  });
+
+  it('skips unnamed controls that are not rendered', () => {
+    const root = mount(`
+      <button id="gone" style="display: none"></button>
+      <div style="display: none"><button id="inside"></button></div>
+      <button id="invisible" style="visibility: hidden"></button>
+      <button id="shown"></button>`);
+    expect(ids(checkAccessibleName(root))).toEqual(['shown']);
+  });
+
+  it('skips low-contrast text that is not painted', () => {
+    const root = mount(`
+      <div style="background-color: #ffffff">
+        <div style="display: none"><p id="undisplayed" style="color: #999999">x</p></div>
+        <div hidden><p id="hiddenAttr" style="color: #999999">x</p></div>
+        <p id="invisible" style="color: #999999; visibility: hidden">x</p>
+        <div style="visibility: hidden"><p id="inherited" style="color: #999999">x</p></div>
+        <div style="opacity: 0"><p id="transparent" style="color: #999999">x</p></div>
+        <div style="visibility: hidden"><p id="revealed" style="color: #999999; visibility: visible">x</p></div>
+        <p id="visible" style="color: #999999">x</p>
+      </div>`);
+    expect(ids(checkContrast(root))).toEqual(['revealed', 'visible']);
+  });
+
+  it('skips small tap targets that are not painted', () => {
+    const root = mount(`
+      <div style="display: none"><button id="undisplayed">x</button></div>
+      <button id="invisible" style="visibility: hidden">x</button>
+      <div style="visibility: hidden"><a id="inherited" href="#">x</a></div>
+      <button id="transparent" style="opacity: 0">x</button>
+      <button id="visible">x</button>`);
+    for (const id of [
+      'undisplayed',
+      'invisible',
+      'inherited',
+      'transparent',
+      'visible',
+    ])
+      setRect(byId(root, id), { width: 18, height: 18 });
+    // A transparent control still receives taps, so it stays a finding.
+    expect(ids(checkTapTarget(root))).toEqual(['transparent', 'visible']);
   });
 });
