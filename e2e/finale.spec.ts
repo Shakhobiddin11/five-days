@@ -99,7 +99,7 @@ test('a clean journey made through the UI reaches a personalized finale', async 
     const hotspot = FEATURED_CASE.hotspots?.find(({ correct }) => correct);
     expect(hotspot, 'The Flaw Hunt has a correct hotspot').toBeDefined();
     const name = hotspot!.lines
-      ? hotspot!.label + ' · ' + decisionCopy.codeLine(hotspot!.lines.from)
+      ? decisionCopy.codeLine(hotspot!.lines.from)
       : hotspot!.label;
     await page.getByRole('button', { name, exact: true }).click();
     await expect(
@@ -141,7 +141,7 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   await expect(page).toHaveURL(
     (url) => url.hash === runHash('finale', released),
   );
-  await expect(heading).toHaveText(COPY.release);
+  await expect(heading).toHaveText(copy.cleanTitle);
 
   const animation = await lastReleaseAnimation(page);
   expect(animation).toMatchObject({
@@ -155,8 +155,23 @@ test('a clean journey made through the UI reaches a personalized finale', async 
 
   const summary = page.locator('[data-finale-summary]');
   await expect(summary).toContainText('8 из 12');
-  await expect(summary).toContainText(/AI\s+—\s+8/);
-  await expect(summary).toContainText(/проверено\s+8/);
+  await expect(summary).toContainText(/Задач для AI\s*8/);
+  await expect(summary).toContainText(/проверено\s*8/);
+  await expect(summary).toContainText(decisionCopy.hours(hoursUsed(released)));
+  const measured = summary.locator('[data-result="measured"]');
+  await expect(measured).toContainText('Находок в макете: 0.');
+  await expect(measured.locator('[data-provenance="measured"]')).toBeVisible();
+  await expect(summary.locator('[data-result="rules"]')).toContainText(
+    'Рисков по правилам модели: 0.',
+  );
+  await expect(
+    page.getByText('Спасибо, что прошли эти пять дней вместе со мной.', {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(`— ${AUTHOR.name}`, { exact: true }),
+  ).toBeVisible();
   await details(page, copy.shipped).click();
   const shipped = page.getByRole('list', { name: 'Функции', exact: true });
   await expect(shipped.getByRole('listitem')).toHaveCount(released.kept.length);
@@ -173,18 +188,63 @@ test('a clean journey made through the UI reaches a personalized finale', async 
     name: comparisonTitle,
     exact: true,
   });
-  await details(page, copy.compare).click();
   await expect(comparison).toBeVisible();
+  const visitorWeek = comparison.locator('[data-week="model"]');
+  const authorWeek = comparison.locator('[data-week="my-week"]');
+  const recordedWeek = comparison.locator('[data-week="recorded"]');
+  await expect(
+    visitorWeek.getByText(decisionCopy.hours(hoursUsed(released)), {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    authorWeek.getByText(decisionCopy.hours(25.5), { exact: true }),
+  ).toBeVisible();
+  for (const [label, hours] of [
+    ['Сборка', 8],
+    ['Ревью', 3.5],
+    ['Качество', 14],
+    ['Исправления', 0],
+  ] as const) {
+    await expect(
+      authorWeek
+        .locator('dl > div')
+        .filter({ hasText: label })
+        .getByText(decisionCopy.hours(hours), { exact: true }),
+    ).toBeVisible();
+  }
+  for (const week of [visitorWeek, authorWeek]) {
+    await expect(week.locator('[data-provenance="model"]')).toBeVisible();
+  }
+  await expect(recordedWeek).toContainText(
+    'Нет доступных записей о длительности.',
+  );
+  await expect(recordedWeek).not.toContainText('25,5');
+  await expect(comparison.getByRole('link', { name: /D-045/ })).toHaveAttribute(
+    'href',
+    /\/DECISIONS\.md#L461-L467$/,
+  );
+  const comparisonDetails = details(
+    page,
+    'Решения об объёме и ошибки из журнала',
+  );
+  await comparisonDetails.click();
   await expect(
     comparison
-      .locator('[data-week="model"]')
-      .getByText(decisionCopy.hours(hoursUsed(released)), { exact: true }),
-  ).toBeVisible();
-  await expect(comparison.locator('[data-week="recorded"]')).toBeVisible();
+      .getByRole('region', { name: 'Что вошло в релиз' })
+      .getByRole('listitem'),
+  ).toHaveCount(6);
+  await comparisonDetails.click();
   const reasons = page.getByRole('region', {
     name: copy.reasons,
     exact: true,
   });
+  await page
+    .getByRole('button', { name: 'Перейти к причинам работать со мной' })
+    .press('Enter');
+  await expect(
+    reasons.getByRole('heading', { name: copy.reasons }),
+  ).toBeFocused();
   await expect(reasons).toBeVisible();
   for (const { title, sources } of copy.reasonsList) {
     const reason = page.getByRole('heading', { name: title, exact: true });
@@ -201,6 +261,9 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   }
   await expect(reasons).toContainText(
     'Вы также предусмотрели проверку каждой задачи AI.',
+  );
+  await expect(reasons).toContainText(
+    'Вы добавили 2 функции сверх ядра и довели расширенный план до выпуска без замечаний в отчёте.',
   );
   await expect(
     page.getByRole('link', {
@@ -265,6 +328,11 @@ test('the shortcut reaches hiring evidence directly and shares the canonical pro
   }
   await expect(reasons).toContainText('Samsung с Android');
   await expect(reasons).toContainText('Claude Code сверил 832');
+  await expect(
+    page.getByText('Спасибо, что уделили время этому проекту.', {
+      exact: true,
+    }),
+  ).toBeVisible();
   const contacts = page.getByRole('list', { name: 'Контакты автора' });
   await expect(contacts.getByRole('link', { name: 'Почта' })).toHaveAttribute(
     'href',
@@ -346,8 +414,13 @@ test('copies a canonical result link and offers a selected fallback when clipboa
   await page.goto('/' + tagged);
   const summary = page.locator('[data-finale-summary]');
   await expect(summary).toContainText('6 из 12');
-  await expect(summary).toContainText(/AI\s+—\s+6/);
+  await expect(summary).toContainText(/Задач для AI\s*6/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    copy.uncheckedTitle,
+  );
   await expect(page.getByText(copy.unchecked, { exact: true })).toBeVisible();
+  await expect(summary.locator('[data-result="forecast"]')).toBeVisible();
+  await expect(page.locator('[data-provenance="measured"]')).toHaveCount(0);
   await details(page, copy.shipped).click();
   const risks = page.getByRole('region', { name: 'Принятые риски' });
   for (const { title, status } of assembledFindings(state)) {
@@ -389,7 +462,7 @@ test('copies a canonical result link and offers a selected fallback when clipboa
   );
 
   await page.goto(url);
-  await expect(summary).toHaveText(originalSummary);
+  await expect(summary).toHaveText(originalSummary, { useInnerText: true });
   expect(readRun(page)).toEqual({ invalid: false, state });
   await details(page, copy.shipped).click();
   await page.getByRole('button', { name: 'Телефон', exact: true }).click();
@@ -412,7 +485,7 @@ test('a direct reduced-motion release crossfades and replaces its history entry'
   await page.goto('/' + runHash('release', state));
   await expect(page).toHaveURL((url) => url.hash === runHash('finale', state));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.release,
+    copy.uncheckedTitle,
   );
   const { motion, duration, frames } = await lastReleaseAnimation(page);
   expect({ motion, duration }).toEqual({ motion: 'fade', duration: 200 });
@@ -427,6 +500,72 @@ test('a direct reduced-motion release crossfades and replaces its history entry'
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     COPY.introHeadline,
   );
+});
+
+test('a checked risky release reports the live measurements and refreshes them after a fix', async ({
+  page,
+}) => {
+  await page.goto('/#/day/5?' + withRunQuery('', ALL_AI_NO_REVIEW));
+  await page
+    .getByRole('button', { name: decisionCopy.run, exact: true })
+    .click();
+  const results = page.getByRole('heading', {
+    name: decisionCopy.resultHeading,
+  });
+  await expect(results).toBeVisible();
+  const measured = page.locator('[data-finding-detection="dom"]');
+  const modeled = page.locator('[data-finding-detection="rule"]');
+  const measuredBefore = await measured.count();
+  const modeledBefore = await modeled.count();
+  expect(measuredBefore).toBeGreaterThan(0);
+  expect(modeledBefore).toBeGreaterThan(0);
+
+  const ship = page.getByRole('button', { name: COPY.ship, exact: true });
+  const confirm = page.getByRole('button', {
+    name: decisionCopy.confirmShip,
+    exact: true,
+  });
+  const outcome = page.getByRole('heading', { level: 1 });
+  const measuredSummary = page.locator('[data-result="measured"]');
+  await ship.click();
+  await confirm.click();
+  await expect(outcome).toHaveText(copy.riskyTitle);
+  await expect(measuredSummary).toContainText(
+    `Находок в макете: ${measuredBefore}.`,
+  );
+  await expect(page.locator('[data-result="rules"]')).toContainText(
+    `Рисков по правилам модели: ${modeledBefore}.`,
+  );
+
+  await page.getByRole('button', { name: copy.revisit, exact: true }).click();
+  await expect(results).toBeVisible();
+  const core = page.locator('[data-finding-key="defect:core"]');
+  await core
+    .getByRole('button', { name: new RegExp('^' + decisionCopy.fixAction) })
+    .click();
+  await expect(results).toBeVisible();
+  await expect(measured).toHaveCount(measuredBefore - 1);
+  await expect(core).toHaveCount(0);
+  await ship.click();
+  // The earlier release accepted the remaining risks, so no second confirmation is needed.
+  await expect(outcome).toHaveText(copy.riskyTitle);
+  await expect(measuredSummary).toContainText(
+    `Находок в макете: ${measuredBefore - 1}.`,
+  );
+  const revised = readRun(page).state;
+  expect(revised.fixedDefects).toContain('core');
+  expect(revised.preflightRun).toBe(true);
+
+  await page.reload();
+  await expect(outcome).toHaveText(copy.riskyTitle);
+  await expect(measuredSummary).toHaveCount(0);
+  await expect(
+    page.getByText(copy.restoredCheck, { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator('[data-result="forecast"] [data-provenance="model"]'),
+  ).toBeVisible();
+  expect(readRun(page)).toEqual({ invalid: false, state: revised });
 });
 
 test('recruiter evidence, comparison and both preview sizes fit supported widths', async ({
@@ -454,4 +593,24 @@ test('recruiter evidence, comparison and both preview sizes fit supported widths
         .toBeLessThanOrEqual(1);
     }
   }
+
+  await page.setViewportSize({ width: 320, height: 812 });
+  const saved = reducer(
+    { ...BALANCED_CLEAN, preflightRun: true },
+    { type: 'RELEASE' },
+  );
+  await page.goto('/' + runHash('finale', saved));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    copy.restoredTitle,
+  );
+  const comparison = page.getByRole('region', { name: comparisonTitle });
+  await expect(comparison.locator('[data-week="model"]')).toBeVisible();
+  await expect(comparison.locator('[data-week="my-week"]')).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(1);
 });

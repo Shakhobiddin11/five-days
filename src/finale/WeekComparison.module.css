@@ -1,5 +1,12 @@
 .section {
   min-inline-size: 0;
+  border-block-start: 1px solid var(--ink);
+  padding-block: var(--space-4) var(--space-5);
+}
+
+.section h2 {
+  font-size: clamp(1.375rem, 3vw, 2rem);
+  line-height: 1.15;
 }
 
 .intro {
@@ -8,26 +15,35 @@
 }
 
 .times {
-  border-block-start: 1px solid var(--ink);
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--rule);
+  background: var(--rule);
+}
+
+.times[data-two-weeks] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .timeRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  padding-block: var(--space-4);
-  border-block-end: 1px solid var(--rule);
+  padding: clamp(12px, 2vw, 24px);
+  background: var(--paper-2);
 }
 
-.timeRow h4,
-.subsection h4,
-.receipt h5 {
+.timeRow h3,
+.recorded h3,
+.subsection h3,
+.receipt h4 {
   margin: 0;
   line-height: 1.2;
 }
 
-.timeRow h4 {
-  font-size: 1.15rem;
+.timeRow h3,
+.recorded h3 {
+  font-size: 1rem;
 }
 
 .timeContent {
@@ -39,11 +55,10 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
-  margin-block-end: var(--space-3);
 }
 
 .amount strong {
-  font: 400 clamp(1.25rem, 3vw, 2rem) / 1.1 var(--font-mono);
+  font: 600 clamp(1.55rem, 3.4vw, 2.45rem) / 1.1 var(--font-mono);
 }
 
 .bar {
@@ -73,7 +88,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2) var(--space-4);
-  margin: var(--space-3) 0 0;
+  margin: 0;
   font-size: var(--text-small);
 }
 
@@ -100,6 +115,41 @@
   color: var(--ink-2);
 }
 
+.modelFoot,
+.recorded {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.modelFoot {
+  justify-content: space-between;
+  margin-block: var(--space-2);
+}
+
+.recorded {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--rule);
+}
+
+.recorded h3 {
+  color: var(--ink);
+}
+
+.archive > summary {
+  align-content: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--ink-2);
+  font-size: var(--text-small);
+  font-weight: 650;
+}
+
 .meta {
   margin-block-start: var(--space-2);
   font: 400 var(--text-mono) / 1.6 var(--font-mono);
@@ -109,7 +159,7 @@
   margin-block-start: var(--space-8);
 }
 
-.subsection h4 {
+.subsection h3 {
   margin-block-end: var(--space-4);
 }
 
@@ -175,7 +225,7 @@
   border: 1px solid var(--rule);
 }
 
-.receipt h5 {
+.receipt h4 {
   font-size: 1.1rem;
 }
 
@@ -197,7 +247,6 @@
 }
 
 @media (min-width: 640px) {
-  .timeRow,
   .decision {
     grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
     gap: var(--space-5);
@@ -205,5 +254,16 @@
 
   .legend {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .times[data-two-weeks] .amount {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .times[data-two-weeks] .legend {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

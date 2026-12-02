@@ -1,10 +1,10 @@
 import { COPY } from '../content/copy.ru';
-import type { RefObject } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 import styles from './Shell.module.css';
 
 type Props = {
   day?: number;
-  hours?: { left: number } | { minimum: number; budget: number };
+  hours?: { used: number; budget: number; estimate: boolean };
   menuOpen: boolean;
   onMenu: () => void;
   menuButtonRef: RefObject<HTMLButtonElement | null>;
@@ -13,14 +13,8 @@ type Props = {
 const hourFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
 
 export function TopBar({ day, hours, menuOpen, onMenu, menuButtonRef }: Props) {
-  const left = hours && 'left' in hours ? hours.left : undefined;
-  const overBudget = left !== undefined && left < 0;
-  const budgetLine =
-    hours && 'minimum' in hours
-      ? `С AI от ${hourFormat.format(hours.minimum)} / ${hours.budget} ч`
-      : left === undefined
-        ? null
-        : `${overBudget ? 'Перерасход' : 'Осталось'} ${hourFormat.format(Math.abs(left))} ч`;
+  const left = hours ? hours.budget - hours.used : 0;
+  const overBudget = left < 0;
 
   return (
     <header className={styles.topBar} data-journey-header={day || undefined}>
@@ -36,18 +30,39 @@ export function TopBar({ day, hours, menuOpen, onMenu, menuButtonRef }: Props) {
             </span>
             <span className={styles.progressTicks} aria-hidden="true">
               {[1, 2, 3, 4, 5].map((step) => (
-                <i key={step} data-progress={step <= day ? 'on' : 'off'} />
+                <i
+                  key={step}
+                  data-progress={
+                    step < day ? 'done' : step === day ? 'current' : 'next'
+                  }
+                />
               ))}
             </span>
           </div>
-          {budgetLine && (
-            <span
-              className={styles.hoursMeter}
+          {hours && (
+            <div
+              className={styles.budget}
               data-over-budget={overBudget || undefined}
-              aria-live="polite"
+              data-estimate={hours.estimate || undefined}
             >
-              {budgetLine}
-            </span>
+              <span className={styles.hoursMeter} role="status">
+                {hours.estimate
+                  ? `С AI от ${hourFormat.format(hours.used)} / ${hours.budget} ч`
+                  : `${overBudget ? 'Перерасход' : 'Осталось'} ${hourFormat.format(Math.abs(left))} ч`}
+              </span>
+              <span
+                aria-hidden="true"
+                className={styles.budgetRail}
+                data-model-budget-rail
+                style={
+                  {
+                    '--budget-used': Math.min(1, hours.used / hours.budget),
+                  } as CSSProperties
+                }
+              >
+                <i />
+              </span>
+            </div>
           )}
         </div>
       )}

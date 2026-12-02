@@ -1,16 +1,24 @@
-import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react';
 import { DeviceFrame } from '../preview/DeviceFrame';
 import { Preview } from '../preview/Preview';
-import { PREVIEW_COPY } from '../preview/previewCopy.ru';
 import { COPY } from '../content/copy.ru';
-import type { PreviewState } from '../engine/types';
+import type { PreviewState, RunState } from '../engine/types';
 import { Provenance } from '../components/Provenance';
+import { previewChange, previewStory } from './previewStory.ru';
 import styles from '../components/Shell.module.css';
 
 type Props = {
   state: PreviewState;
   onDeviceChange: (device: PreviewState['device']) => void;
 };
+
+type Story = ReturnType<typeof previewStory>;
 
 const desktopQuery = '(min-width: 768px)';
 const sheetChange = 'five-days-preview-sheet-change';
@@ -39,8 +47,9 @@ function closeSheet() {
 
 function PreviewDialog({
   trigger,
+  story,
   ...props
-}: Props & { trigger: RefObject<HTMLButtonElement | null> }) {
+}: Props & { trigger: RefObject<HTMLButtonElement | null>; story: Story }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
@@ -91,7 +100,7 @@ function PreviewDialog({
       <header className={styles.sheetHeader}>
         <div>
           <h2 id="preview-sheet-title">{COPY.preview}</h2>
-          <p>Посмотрите результат на разных экранах.</p>
+          <p>{story.detail}</p>
         </div>
         <button
           ref={closeButton}
@@ -103,12 +112,27 @@ function PreviewDialog({
           ×
         </button>
       </header>
-      <DeviceFrame {...props} />
+      <div className={styles.sheetProvenance}>
+        <Provenance kind="model" />
+        <p>Здесь видны последствия решений в симуляции.</p>
+      </div>
+      <DeviceFrame {...props} showSummary={false} />
     </dialog>
   );
 }
 
-export function JourneyPreview(props: Props) {
+export function JourneyPreview({
+  day,
+  edited,
+  run,
+  overBudget,
+  ...props
+}: Props & {
+  day: number;
+  edited: boolean;
+  run: RunState;
+  overBudget: boolean;
+}) {
   const trigger = useRef<HTMLButtonElement>(null);
   const wide = useSyncExternalStore(
     subscribeViewport,
@@ -120,7 +144,34 @@ export function JourneyPreview(props: Props) {
     hasSheetEntry,
     () => false,
   );
-  const status = PREVIEW_COPY.summary(props.state);
+  const { state } = props;
+  const story = previewStory(day, state, overBudget);
+  const visualKey = [
+    day,
+    state.blocks.join(','),
+    state.layers.join(','),
+    state.stage === 'assembled' ? state.defects.join(',') : '',
+  ].join('|');
+  const [snapshot, setSnapshot] = useState<{
+    run: RunState;
+    key: string;
+    day: number;
+    state: PreviewState;
+    change?: string;
+  }>({ run, key: visualKey, day, state });
+  if (snapshot.run !== run) {
+    setSnapshot({
+      run,
+      key: visualKey,
+      day,
+      state,
+      change:
+        edited && snapshot.day === day && snapshot.key !== visualKey
+          ? previewChange(snapshot.state, state)
+          : undefined,
+    });
+  }
+  const status = snapshot.change ?? story.short;
 
   function openPreview() {
     if (hasSheetEntry()) return;
@@ -147,8 +198,19 @@ export function JourneyPreview(props: Props) {
       {wide ? (
         <div className={styles.previewInner}>
           <div className={styles.previewHeading}>
-            <p className={styles.previewLabel}>{COPY.preview}</p>
+            <div>
+              <p className={styles.previewLabel}>{COPY.preview}</p>
+              <strong className={styles.previewStage}>{story.stage}</strong>
+            </div>
             <Provenance kind="model" />
+          </div>
+          <div className={styles.previewNarration}>
+            <p>{story.detail}</p>
+            <p className={styles.previewChange} role="status">
+              {snapshot.change && (
+                <span key={snapshot.key}>{snapshot.change}</span>
+              )}
+            </p>
           </div>
           <button
             type="button"
@@ -160,14 +222,24 @@ export function JourneyPreview(props: Props) {
           >
             Увеличить макет
           </button>
-          <DeviceFrame {...props} />
+          <div className={styles.previewProjection}>
+            <DeviceFrame {...props} showSummary={false} />
+            {snapshot.change && (
+              <span
+                key={snapshot.key}
+                className={styles.previewProofMark}
+                data-preview-proof
+                aria-hidden="true"
+              />
+            )}
+          </div>
         </div>
       ) : (
         <>
           <div className={styles.thumbnail} aria-hidden="true">
             <div className={styles.thumbnailCanvas}>
               <Preview
-                state={{ ...props.state, device: 'phone' }}
+                state={{ ...state, device: 'phone' }}
                 animate={false}
                 showSummary={false}
               />
@@ -178,7 +250,7 @@ export function JourneyPreview(props: Props) {
             ref={trigger}
             id="preview-trigger"
             className={styles.peekButton}
-            aria-label="Развернуть превью"
+            aria-labelledby="preview-peek-label"
             aria-describedby="preview-peek-status"
             {...popup}
             onClick={openPreview}
@@ -188,7 +260,9 @@ export function JourneyPreview(props: Props) {
               className={styles.peekPulse}
               aria-hidden="true"
             />
-            <span className={styles.previewLabel}>Открыть макет</span>
+            <span className={styles.previewLabel} id="preview-peek-label">
+              Открыть макет
+            </span>
             <span
               className={styles.peekStatus}
               id="preview-peek-status"
@@ -199,7 +273,7 @@ export function JourneyPreview(props: Props) {
           </button>
         </>
       )}
-      {expanded && <PreviewDialog {...props} trigger={trigger} />}
+      {expanded && <PreviewDialog {...props} story={story} trigger={trigger} />}
     </aside>
   );
 }

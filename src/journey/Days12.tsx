@@ -50,10 +50,6 @@ export function DayOneChoices({ state, dispatch }: ChoiceProps) {
 
   return (
     <div className={styles.choices}>
-      <p className={styles.hint}>
-        Выберите дополнительные функции для релиза. То, что требуется по
-        заданию, уже включено.
-      </p>
       <div
         className={styles.estimate}
         data-over-budget={aiMinimum > BUDGET_HOURS}
@@ -84,7 +80,7 @@ export function DayOneChoices({ state, dispatch }: ChoiceProps) {
         <div className={styles.sectionHead}>
           <h2 id="optional-scope">Дополнительные функции</h2>
           <span className={styles.hours}>
-            В релизе {retained} из {optionalFeatures.length}
+            Выбрано {retained} из {optionalFeatures.length}
           </span>
         </div>
         <p className={styles.feedback} role="status">
@@ -107,11 +103,10 @@ export function DayOneChoices({ state, dispatch }: ChoiceProps) {
                   aria-describedby={description}
                   aria-pressed={kept}
                   onClick={() => {
+                    const change = kept ? -1 : 1;
                     dispatch({ type: 'TOGGLE_FEATURE', feature: feature.id });
                     setFeedback(
-                      kept
-                        ? `Убрано: ${feature.title}. Вручную на ${hours(feature.hours.self)} меньше.`
-                        : `Добавлено: ${feature.title}. Вручную на ${hours(feature.hours.self)} больше.`,
+                      `${kept ? 'Убрано' : 'Добавлено'} «${feature.title}». Минимум с AI: ${hours(aiMinimum)} → ${hours(aiMinimum + change * feature.hours.ai)}.`,
                     );
                   }}
                 >
@@ -165,7 +160,8 @@ export function DayTwoChoices({ state, dispatch }: ChoiceProps) {
   const kept = FEATURES.filter(({ id }) => state.kept.includes(id));
   const assignedToAi = kept.filter(({ id }) => executorFor(state, id) === 'ai');
   const left = hoursLeft(state);
-  const saved = manualHours(state) - hoursBreakdown(state).build;
+  const build = hoursBreakdown(state).build;
+  const saved = manualHours(state) - build;
   const recommendation = kept
     .filter(({ id }) => executorFor(state, id) === 'self')
     .sort((a, b) => b.hours.self - b.hours.ai - (a.hours.self - a.hours.ai))
@@ -174,19 +170,15 @@ export function DayTwoChoices({ state, dispatch }: ChoiceProps) {
   function setAll(executor: Executor) {
     for (const { id } of kept)
       dispatch({ type: 'SET_EXECUTOR', feature: id, executor });
+    const newBuild =
+      executor === 'ai' ? minBuildHours(state) : manualHours(state);
     setFeedback(
-      executor === 'ai'
-        ? 'Все задачи поручены AI. Назначения можно поменять по одной. На следующем этапе проверьте результат.'
-        : 'Все задачи назначены вам. Чтобы сэкономить часы, переведите часть задач на AI.',
+      `${executor === 'ai' ? 'Все задачи поручены AI' : 'Все задачи назначены вам'}. Сборка: ${hours(build)} → ${hours(newBuild)}.`,
     );
   }
 
   return (
     <div className={styles.choices}>
-      <p className={styles.hint}>
-        Назначьте исполнителя каждой задаче. AI ускоряет сборку, а на следующем
-        этапе вы решите, что проверить.
-      </p>
       <div className={styles.estimate} data-over-budget={left < 0}>
         <p className={styles.estimateLine}>
           <strong>
@@ -195,9 +187,13 @@ export function DayTwoChoices({ state, dispatch }: ChoiceProps) {
           <Provenance kind="model" />
         </p>
         <p>
-          {left < 0
-            ? `Сверх бюджета на ${hours(-left)}.`
-            : `Осталось ${hours(left)}.`}{' '}
+          {left < 0 ? (
+            <strong className={styles.overBudget}>
+              Сверх бюджета на {hours(-left)}.
+            </strong>
+          ) : (
+            `Осталось ${hours(left)}.`
+          )}{' '}
           AI экономит {hours(saved)} на сборке.
         </p>
         {left < 0 && (
@@ -313,7 +309,8 @@ export function DayTwoChoices({ state, dispatch }: ChoiceProps) {
                   </label>
                 </div>
                 <p id={profileId} className={styles.profile}>
-                  {tool.profile} Экономия{' '}
+                  {tool.profile}{' '}
+                  {executor === 'ai' ? 'Освободилось' : 'Можно сэкономить'}{' '}
                   {hours(feature.hours.self - feature.hours.ai)}.
                 </p>
               </fieldset>

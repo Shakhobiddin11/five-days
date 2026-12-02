@@ -14,10 +14,12 @@ export function DeviceFrame({
   state,
   onDeviceChange,
   debug = false,
+  showSummary = true,
 }: {
   state: PreviewState;
   onDeviceChange?: (device: Device) => void;
   debug?: boolean;
+  showSummary?: boolean;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
@@ -95,9 +97,11 @@ export function DeviceFrame({
           </div>
         </div>
       </div>
-      <div className={styles.summary}>
-        <PreviewSummary state={state} debug={debug} />
-      </div>
+      {showSummary && (
+        <div className={styles.summary}>
+          <PreviewSummary state={state} debug={debug} />
+        </div>
+      )}
     </div>
   );
 }

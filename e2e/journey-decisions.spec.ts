@@ -2,10 +2,12 @@ import { expect, test } from '@playwright/test';
 import { withRunQuery } from '../src/app/runUrl';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
+import { FEATURED_CASE } from '../src/content/featuredCase.ru';
 import {
   ALL_AI_NO_REVIEW,
   BALANCED_CLEAN,
   createRun,
+  MAX_FEATURES,
 } from '../src/engine/presets';
 import { activeDefects, predictedFindings } from '../src/engine/selectors';
 import type { RunState } from '../src/engine/types';
@@ -17,6 +19,8 @@ test('scope estimates and bulk assignments reflect reversible visitor choices', 
   page,
 }) => {
   await page.goto(route(1, { ...createRun(), step: 'day1', furthest: 'day1' }));
+  await expect(page.getByText(/интерактивное портфолио для MOX/)).toBeVisible();
+  const handoff = page.getByRole('group', { name: 'Итог дня' });
   const mandatory = page.getByText(/^Обязательные функции/);
   await expect(page.getByText('41,5\u00a0ч', { exact: true })).toBeVisible();
   await expect(page.getByText('17\u00a0ч', { exact: true })).toBeVisible();
@@ -31,6 +35,10 @@ test('scope estimates and bulk assignments reflect reversible visitor choices', 
   await optional.click();
   await expect(optional).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByText('33,5\u00a0ч', { exact: true })).toBeVisible();
+  await expect(handoff).toContainText('Функций в плане: 11 из 12.');
+  await expect(handoff).toContainText(
+    'Дальше распределите сборку между собой и AI.',
+  );
   await optional.click();
   await expect(optional).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: COPY.next, exact: true }).click();
@@ -84,10 +92,35 @@ test('the real bug case offers a keyboard hint and focuses the result without co
     name: decisionCopy.hint,
     exact: true,
   });
+  const hotspots = FEATURED_CASE.hotspots ?? [];
+  const caseLines = FEATURED_CASE.code!.text.split('\n');
+  for (const { lines, label } of hotspots) {
+    const number = lines!.from;
+    const option = hunt.getByRole('button', {
+      name: decisionCopy.codeLine(number),
+      exact: true,
+    });
+    await expect(option).toHaveAccessibleDescription(
+      caseLines[number - 1]!.trim(),
+    );
+    await expect(
+      hunt.getByRole('button', {
+        name: `${label} · ${decisionCopy.codeLine(number)}`,
+      }),
+    ).toHaveCount(0);
+  }
   await hint.focus();
   await page.keyboard.press('Enter');
   await expect(hint).toHaveAttribute('aria-pressed', 'true');
-  const wrong = hunt.getByRole('button', { name: /Эффект при открытии/ });
+  await expect(
+    hunt.getByRole('status').filter({ hasText: decisionCopy.hintRegion }),
+  ).toBeVisible();
+  const wrong = hunt.getByRole('button', {
+    name: decisionCopy.codeLine(
+      hotspots.find(({ correct }) => !correct)!.lines!.from,
+    ),
+    exact: true,
+  });
   await page.keyboard.press('Tab');
   await expect(wrong).toBeFocused();
   await page.keyboard.press('Enter');
@@ -96,7 +129,12 @@ test('the real bug case offers a keyboard hint and focuses the result without co
       .getByRole('status')
       .filter({ hasText: /Запись в истории создаёт вызов/i }),
   ).toBeVisible();
-  const correct = hunt.getByRole('button', { name: /Автопереход на финал/ });
+  const correct = hunt.getByRole('button', {
+    name: decisionCopy.codeLine(
+      hotspots.find(({ correct }) => correct)!.lines!.from,
+    ),
+    exact: true,
+  });
   await page.keyboard.press('Tab');
   await expect(correct).toBeFocused();
   await page.keyboard.press('Enter');
@@ -115,12 +153,15 @@ test('quality controls update the actual preview and recover model budget', asyn
   const day4: RunState = { ...BALANCED_CLEAN, step: 'day4', furthest: 'day4' };
   await page.goto(route(4, day4));
   const mobile = page.getByRole('checkbox', { name: /^Мобильная адаптация/ });
+  const mobileCard = page.getByRole('article').filter({ has: mobile });
   const preview = page.locator('[data-preview]').first();
   await expect(mobile).toBeChecked();
+  await expect(mobileCard.getByText('Сейчас со слоем')).toBeVisible();
   await expect(preview).toHaveAttribute('data-layer-mobile', 'on');
   await mobile.focus();
   await page.keyboard.press('Space');
   await expect(mobile).not.toBeChecked();
+  await expect(mobileCard.getByText('Сейчас без слоя')).toBeVisible();
   await expect(preview).toHaveAttribute('data-layer-mobile', 'off');
   await expect(
     page.getByRole('status').filter({ hasText: /Освободилось 3/ }),
@@ -135,6 +176,15 @@ test('release labels both kinds of successful checks and explains unchecked rele
 }) => {
   await page.goto(route(5, BALANCED_CLEAN));
   const ship = page.getByRole('button', { name: COPY.ship, exact: true });
+  const forecast = page.getByRole('group', {
+    name: decisionCopy.forecastTitle,
+  });
+  await expect(
+    forecast.getByText(decisionCopy.forecastCountLabel, { exact: false }),
+  ).toBeVisible();
+  await expect(forecast.getByText(decisionCopy.measuredCountLabel)).toHaveCount(
+    0,
+  );
   await expect(ship).toHaveAccessibleDescription(
     /Выпуск без проверки использует прогноз модели/,
   );
@@ -226,39 +276,63 @@ test('returning to an unchecked Day 5 plan does not revive its earlier measureme
 test('accepting a measured finding preserves it while fixing reruns measurements', async ({
   page,
 }) => {
-  await page.goto(route(5, ALL_AI_NO_REVIEW));
+  await page.goto(route(5, MAX_FEATURES));
   await page
     .getByRole('button', { name: decisionCopy.run, exact: true })
     .click();
   const journey = page.locator('[data-finding-key="defect:journey"]');
   await expect(journey.locator('[data-provenance="measured"]')).toBeVisible();
+  const report = page.getByRole('group', { name: decisionCopy.report });
+  const count = (title: string) =>
+    report.getByText(title, { exact: true }).locator('..').locator('dd');
+  const expected = predictedFindings(MAX_FEATURES);
+  const expectedMeasured = expected.filter(
+    ({ detection }) => detection === 'dom',
+  ).length;
   await expect(
-    page.getByText(
-      `Дефектов функций в превью: ${activeDefects(ALL_AI_NO_REVIEW).length}`,
+    report.getByText(
+      `${decisionCopy.defectsCountLabel} · ${activeDefects(MAX_FEATURES).length}.`,
       { exact: true },
     ),
   ).toBeVisible();
-  await expect(
-    page.getByText(
-      `Находок всего: ${predictedFindings(ALL_AI_NO_REVIEW).length}`,
-      { exact: true },
-    ),
-  ).toBeVisible();
+  await expect(count(decisionCopy.totalLabel)).toHaveText(
+    String(expected.length),
+  );
+  await expect(count(decisionCopy.measuredCountLabel)).toHaveText(
+    String(expectedMeasured),
+  );
+  await expect(count(decisionCopy.ruleCountLabel)).toHaveText(
+    String(expected.length - expectedMeasured),
+  );
+  await expect(count(decisionCopy.openCountLabel)).toHaveText(
+    String(expected.length),
+  );
   await journey
     .getByRole('button', { name: decisionCopy.accept, exact: true })
     .click();
   await expect(
     journey.getByText(decisionCopy.accepted, { exact: true }),
   ).toBeFocused();
+  await expect(count(decisionCopy.totalLabel)).toHaveText(
+    String(expected.length),
+  );
+  await expect(count(decisionCopy.acceptedCountLabel)).toHaveText('1');
+  await expect(count(decisionCopy.openCountLabel)).toHaveText(
+    String(expected.length - 1),
+  );
   await journey.getByRole('button', { name: /^Исправить/ }).click();
   await expect(
     page.getByRole('heading', { name: decisionCopy.resultHeading }),
   ).toBeFocused();
   await expect(journey).toHaveCount(0);
   await expect(
-    page.getByText(
-      `Дефектов функций в превью: ${activeDefects(ALL_AI_NO_REVIEW).length - 1}`,
+    report.getByText(
+      `${decisionCopy.defectsCountLabel} · ${activeDefects(MAX_FEATURES).length - 1}.`,
       { exact: true },
     ),
   ).toBeVisible();
+  await expect(count(decisionCopy.measuredCountLabel)).toHaveText(
+    String(expectedMeasured - 1),
+  );
+  await expect(count(decisionCopy.acceptedCountLabel)).toHaveText('0');
 });
