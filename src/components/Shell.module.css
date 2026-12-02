@@ -304,6 +304,16 @@
     top: max(32px, calc((100dvh - 600px) / 2));
   }
 }
+.layoutFull {
+  grid-template-columns: minmax(0, 1fr);
+}
+.layoutFull .main {
+  padding-inline: 0;
+  padding-block: clamp(24px, 5vw, 64px);
+}
+.layoutFull .main > section {
+  max-width: none;
+}
 @keyframes slate-reveal {
   0% {
     opacity: 0;

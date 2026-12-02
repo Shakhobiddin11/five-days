@@ -16,11 +16,13 @@ export function Day({
   state,
   dispatch,
   deviceControls,
+  onRelease,
 }: {
   day: number;
   state: RunState;
   dispatch: Dispatch<Action>;
   deviceControls: ReactNode;
+  onRelease: () => void;
 }) {
   const gate = canAdvance(state, STEP_IDS[day]);
   const choices = { state, dispatch };
@@ -34,12 +36,7 @@ export function Day({
         {day === 2 && <DayTwoChoices {...choices} />}
         {day === 3 && <Day3Decisions {...choices} />}
         {day === 4 && <Day4Decisions {...choices} />}
-        {day === 5 && (
-          <Day5Decisions
-            {...choices}
-            onRelease={() => dispatch({ type: 'RELEASE' })}
-          />
-        )}
+        {day === 5 && <Day5Decisions {...choices} onRelease={onRelease} />}
       </div>
       {day < 5 && (
         <div className={styles.actions}>
