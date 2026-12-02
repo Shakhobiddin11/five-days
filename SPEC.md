@@ -2,6 +2,12 @@
 
 **Implementation specification · v1.1 · 2026-12-02**
 
+P7.1 updates the approved presentation after the acceptance review. The recruiter
+shortcut opens the evidence-led finale directly. The live preview belongs to
+Days 1–5, with a release projection and an expandable finale version. Workflow
+and Stack use the full content width. The simulation engine, URL format and
+preview measurement rules retain their existing contract.
+
 > **v1.1 changes** (from an independent ChatGPT review; applied by Claude Code; owner-approved; decisions D-011…D-020):
 > - development builds and strict submission validation are now separate;
 > - three kinds of hours are distinguished, and the checkpoints are now cumulative;
@@ -88,7 +94,7 @@ The finale's "My week" bar MUST use actual recorded time, never planned hours. S
 | R7 | An **AI Workflow** screen covering all 10 items required by the assignment (§5.6). |
 | R8 | A **Стек** screen: technologies, why each was chosen, and what was deliberately not used. |
 | R9 | AI Workflow, Стек and GitHub are reachable from every screen in ≤ 1 tap/click (global menu). |
-| R10 | A "skip" path from Intro: «Смотреть мою неделю» (Watch my week) loads the candidate's real-week preset and goes to Release → Finale. |
+| R10 | «Сразу к разбору проекта» opens the candidate's approved modeled week directly in the Finale. The full playable journey retains the Release transition. |
 | R11 | Run state is encoded in the URL. Reloading never loses progress. A finale URL is shareable. |
 | R12 | Every evidence item is marked **РЕАЛЬНО** (real) and every simulated element **МОДЕЛЬ** (model) (§3.6). `npm run validate:submission` fails if content claims to be real without linked evidence (§8.4). |
 | R13 | Russian is the only UI language for MVP. Copy is natural, not machine-translated. |
@@ -137,12 +143,12 @@ The finale's "My week" bar MUST use actual recorded time, never planned hours. S
 ### 2.1 Flow
 
 ```
-#/            Intro ──► «Начать неделю» ──► #/day/1 Scope
+#/            Intro ──► «Пройти симуляцию» ──► #/day/1 Scope
    │                                         #/day/2 Delegation
    │                                         #/day/3 Review
    │                                         #/day/4 Polish
    │                                         #/day/5 Pre-flight ──► «Выпустить» ──► #/release (animation) ──► #/finale
-   └──► «Смотреть мою неделю» ──► load MY_WEEK preset ──► #/release ──► #/finale
+   └──► «Сразу к разбору проекта» ──► load MY_WEEK preset ──► #/finale
 
 Global menu (every screen): Путь (journey) · AI Workflow · Стек · GitHub
 Direct routes: #/workflow, #/stack (state param preserved when navigating from a run)
@@ -185,19 +191,16 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
   - While a link is `null`, its menu item is hidden.
   - `validate:submission` fails if any link is still `null`.
 - **Main column:** the current step's single focal interaction, plus a primary button `Дальше →` / `Следующий день →` (Next / Next day). When Next is disabled, the reason is shown inline as text, not a tooltip.
-- **Preview:** a sticky right column on desktop, a bottom sheet on mobile (§7).
+- **Preview on Days 1–5:** a sticky right column with an expanded view on desktop, a bottom sheet on mobile (§7).
 - **Day transition:** a short slate animation (`ДЕНЬ 3` large type, ≤ 600 ms; fade only with reduced motion).
 - **Evening tint:** the page background shifts subtly warmer/darker as hours are spent, via the CSS variable `--progress` = hoursUsed / 30. Text contrast MUST stay ≥ 4.5:1 at `--progress: 1`.
 
 ### 3.1 Intro — `#/`
 
-- Small mono line: `02.12.2026 · ТЗ получено` (brief received).
-- Headline (display): **«Пять дней, чтобы создать продукт»** (Five days to build a product).
-- Lead: «У меня было 5 дней и 30 рабочих часов, чтобы сделать этот сайт. Теперь они у тебя.» (I had 5 days and 30 working hours to make this site. Now they're yours.)
-- A short paraphrase (not a verbatim copy) of the brief, 2–3 lines.
-- Honesty line: «Часы и последствия — модель. Промпты, ошибки и решения — настоящие.» (Hours and consequences are a model. Prompts, mistakes and decisions are real.)
-- Primary button: **«Начать неделю»** (Start the week). Secondary button: **«Смотреть мою неделю»** (Watch my week; skip path).
-- Preview: an empty device frame with a blinking cursor.
+- Identify the author and the MOX assignment. Explain why the author chose an interactive simulation and give the visitor the developer role.
+- Headline (display): **«Соберите релиз за пять дней»**. The introduction explicitly labels 30 hours as a model budget.
+- Primary button: **«Пройти симуляцию»**. Secondary button: **«Сразу к разбору проекта»** opens the conclusions directly.
+- Show a compact five-stage roadmap and an intentional illustration of the product that will take shape after the first decision.
 
 ### 3.2 Day 1 — Scope (`#/day/1`)
 
@@ -279,7 +282,7 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
 **Title:** «День 5. Проверка перед релизом» (Day 5. Pre-release check)
 
 - Button **«Запустить проверку»** (Run the check). It runs the real checks (§6.4) against hidden measurement instances of the preview at phone width (375) and desktop width (1280).
-- A staged reveal (≤ 1.5 s total, instant with reduced motion) lists each check as `проверено ✓` (checked) or a finding.
+- A staged reveal (≤ 1.5 s total, instant with reduced motion) groups the five browser measurements and the seven model rules. Results preserve that distinction on pass and finding rows. Browser measurements apply to the simulated preview.
 - **Each finding row shows:**
   - title;
   - user impact (one line);
@@ -291,7 +294,7 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
   - A **missing-layer** finding: the button reads `Добавить слой: +N ч` (Add layer: +N h) and dispatches `TOGGLE_LAYER`. It charges **only** the layer's hours, through the layers term of the formula. Nothing is added to `fixedDefects`.
 - Fixing re-runs the checks automatically.
 - **Line:** «Исправлять после релиза дороже, чем проверять до» (Fixing after release costs more than checking before) — reflected in the data: `fixHours > reviewHours` for every defect.
-- **Primary button:** **«Выпустить»** (Release). Always enabled.
+- **Release** remains available before pre-flight. The unchecked action and its confirmation identify the absence of measurements and present predicted risks as model results.
   - If there are unresolved, unaccepted findings, a confirm line appears inline: «Выпустить с N известными проблемами?» (Release with N known issues?) with buttons «Да, выпустить» (Yes, release) / «Назад» (Back).
   - Releasing marks remaining findings as accepted.
 
@@ -310,7 +313,13 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
 
 ### 3.8 Finale (`#/finale`)
 
-Sections, in order:
+Sections begin with the outcome, the evidence-backed hiring reasons and contact
+options. The released preview, comparison and detailed evidence follow. The
+recruiter shortcut uses a project overview and labels the approved week as a
+model. The full journey describes the visitor's choices. Both retain sharing
+and replay.
+
+Required content:
 
 1. **Header:** «Релиз.» (Release.) plus a one-sentence summary generated from state (templated, deterministic), e.g. «Ты выпустил 6 из 12 фич, отдал AI 5 задач, проверил 4 и закрыл все проблемы.» (You shipped 6 of 12 features, gave AI 5 tasks, reviewed 4 and closed all issues.) No judgement words.
 2. **«Что ушло в релиз»** (What went into the release): the final preview at full size, non-interactive, with a phone/desktop toggle. Plus a list of shipped features, applied layers and known issues (accepted risks).
@@ -816,7 +825,7 @@ The preview is **inert** (`inert` attribute plus `aria-hidden` on the visual ins
 
 **Bottom sheet (mobile):**
 
-- **Collapsed ("peek"):** 88 px high. It shows a mini thumbnail of the preview, the label «Превью» and a status line (e.g. «+ блок "Стек"»).
+- **Collapsed ("peek"):** 72 px high. It shows a mini thumbnail, «Открыть макет» and a status line describing the current preview.
 - **Change pulse:** when the preview state changes, the sheet pulses once (signal-coloured edge, 400 ms; none with reduced motion), and the status line updates. The text change is announced via `aria-live="polite"`.
 - **Expand/collapse:** tap the sheet or its handle. Expanded height is `85dvh`. **No drag required** (swipe MAY be added). It traps focus while open, Esc/back button closes it, and the background scroll is locked.
 - **Safe areas:** respects `env(safe-area-inset-bottom)`. Main content has bottom padding = peek height, so nothing is hidden behind the sheet.

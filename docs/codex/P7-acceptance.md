@@ -2,14 +2,14 @@
 
 Use the exact acceptance deployment linked in the review PR or handoff. Record its URL and commit before testing. All manual checks below are pending until an observer records a result. The standards are in [SPEC.md](../../SPEC.md), §§2.2, 8.6, 8.7, 9.4 and 12.
 
-The candidate passed strict submission validation and the local build, lint, formatting and secret scan. It passed 245 unit tests with one Windows symlink fixture skipped and 52 desktop/mobile Chromium cases. The runtime dependency audit found zero vulnerabilities. Evidence generation reported 32 sessions and 47 decisions with zero errors or warnings.
+The original PR #7 candidate passed strict submission validation and the local build, lint, formatting and secret scan. It passed 245 unit tests with one Windows symlink fixture skipped and 52 desktop/mobile Chromium cases. The runtime dependency audit found zero vulnerabilities. Evidence generation reported 32 sessions and 47 decisions with zero errors or warnings. See the [P7.1 report](P7.1-report.md) for the later candidate.
 
 ## Journeys
 
-- [ ] **Clean run.** At `/#/`, select «Начать неделю». Keep the six mandatory features on Day 1, select AI for all six on Day 2, find the history bug and review the other five on Day 3, then enable all five quality layers on Day 4. Check Day 5 with «Запустить проверку». The preview updates as choices change. The clean run reaches `/#/finale` with no unresolved findings and spends 25.5 model hours.
+- [ ] **Clean run.** At `/#/`, select «Пройти симуляцию». Keep the six mandatory features on Day 1, select AI for all six on Day 2, find the history bug and review the other five on Day 3, then enable all five quality layers on Day 4. Check Day 5 with «Запустить проверку». The preview updates as choices change. The clean run reaches `/#/finale` with no unresolved findings and spends 25.5 model hours.
 - [ ] **Run with risk.** Keep the six mandatory features, assign `core` and `journey` to AI, skip the featured review and leave mobile adaptation off. Check Day 5 for separate measured findings from the preview and the model-rule labels. Enable mobile adaptation from its finding and confirm the result refreshes and costs only 3 model hours. Release with a remaining issue and verify the confirmation and accepted risks in the finale.
 - [ ] **State and navigation.** Reload mid-run and on Day 5 after preflight. Use browser Back and Forward, then change an earlier choice and verify downstream state updates. Copy the finale URL and open it in a fresh tab. The same run and summary return. Check the selectable copy fallback where clipboard access is unavailable and verify «Пройти заново» starts a new run.
-- [ ] **Owner week.** From Intro, select «Смотреть мою неделю». The finalized run reaches the finale with six mandatory features, five quality layers and **25.5 hours labeled `МОДЕЛЬ`**. Recorded time and tool tokens match the journal. Missing values read «Нет данных» or equivalent unavailable copy. Planned phase hours remain separate.
+- [ ] **Recruiter shortcut and owner week.** From Intro, select «Сразу к разбору проекта». The first screen with conclusions includes the hiring reasons with evidence and then contact options. Open the release and comparison details to check six mandatory features, five quality layers and **25.5 hours labeled `МОДЕЛЬ`**. Recorded time and tool tokens match the journal. Missing values read «Нет данных» or equivalent unavailable copy. Planned phase hours remain separate.
 
 ## Evidence and presentation
 

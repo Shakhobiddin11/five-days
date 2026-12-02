@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
+import { AUTHOR } from '../src/content/author.ru';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
 import {
@@ -16,10 +17,12 @@ import {
 import { reducer } from '../src/engine/reducer';
 import { assembledFindings, hoursUsed } from '../src/engine/selectors';
 import type { RunState } from '../src/engine/types';
+import { finaleCopy as copy } from '../src/finale/finaleCopy.ru';
 
-const shareLabel = 'Скопировать ссылку на свою неделю';
-const comparisonTitle = 'Твоя неделя / Моя неделя';
-const reasoningTitle = 'Причины работать со мной';
+const comparisonTitle = 'Ваша неделя / Моя неделя';
+
+const details = (page: Page, heading: string) =>
+  page.locator('summary').filter({ hasText: heading });
 
 function runHash(path: 'release' | 'finale', state: RunState, query = '') {
   return '#/' + path + '?' + withRunQuery(query, state);
@@ -88,7 +91,7 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   const featured = page.getByRole('region', { name: decisionCopy.featured });
   await expect(featured.getByText('РЕАЛЬНО', { exact: true })).toBeVisible();
   const simulation = featured.getByRole('complementary', {
-    name: 'Симуляция в превью',
+    name: 'Последствия в симуляции',
   });
   await expect(simulation.getByText('МОДЕЛЬ', { exact: true })).toBeVisible();
   await expect(simulation).toContainText(FEATURED_CASE_SIMULATION_NOTE);
@@ -152,11 +155,9 @@ test('a clean journey made through the UI reaches a personalized finale', async 
 
   const summary = page.locator('[data-finale-summary]');
   await expect(summary).toContainText('8 из 12');
-  await expect(summary).toContainText(/AI\s+8/);
-  await expect(summary).toContainText(/проверил\s+8/);
-  await expect(
-    page.getByRole('heading', { name: 'Что ушло в релиз' }),
-  ).toBeVisible();
+  await expect(summary).toContainText(/AI\s+—\s+8/);
+  await expect(summary).toContainText(/проверено\s+8/);
+  await details(page, copy.shipped).click();
   const shipped = page.getByRole('list', { name: 'Функции', exact: true });
   await expect(shipped.getByRole('listitem')).toHaveCount(released.kept.length);
   for (const { id, title } of FEATURES) {
@@ -172,6 +173,7 @@ test('a clean journey made through the UI reaches a personalized finale', async 
     name: comparisonTitle,
     exact: true,
   });
+  await details(page, copy.compare).click();
   await expect(comparison).toBeVisible();
   await expect(
     comparison
@@ -180,21 +182,26 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   ).toBeVisible();
   await expect(comparison.locator('[data-week="recorded"]')).toBeVisible();
   const reasons = page.getByRole('region', {
-    name: reasoningTitle,
+    name: copy.reasons,
     exact: true,
   });
   await expect(reasons).toBeVisible();
-  for (const name of [
-    'Мыслю продуктом',
-    'Руковожу работой AI и проверяю результат',
-    'Отвечаю за качество',
-  ]) {
-    const reason = page.getByRole('heading', { name, exact: true });
+  for (const { title, sources } of copy.reasonsList) {
+    const reason = page.getByRole('heading', { name: title, exact: true });
     await expect(reason).toBeVisible();
-    await expect(
-      reasons.getByRole('article').filter({ has: reason }).getByRole('link'),
-    ).toBeVisible();
+    const card = reasons.getByRole('article').filter({ has: reason });
+    await card.locator('summary').click();
+    for (const [label, url] of sources) {
+      expect(url).not.toBeNull();
+      await expect(card.getByRole('link', { name: label })).toHaveAttribute(
+        'href',
+        url!,
+      );
+    }
   }
+  await expect(reasons).toContainText(
+    'Вы также предусмотрели проверку каждой задачи AI.',
+  );
   await expect(
     page.getByRole('link', {
       name: 'AI Workflow — как это было на самом деле',
@@ -216,16 +223,17 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   );
   expect(await worklog.getAttribute('href')).toContain(`${LINKS.github}/blob/`);
   await expect(
-    page.getByRole('button', { name: shareLabel, exact: true }),
+    page.getByRole('button', { name: copy.shareRun, exact: true }),
   ).toBeEnabled();
   await expect(
     page.getByRole('button', { name: 'Пройти заново', exact: true }),
   ).toBeEnabled();
 });
 
-test('the MY_WEEK draft keeps documented scope through skip and sharing', async ({
+test('the shortcut reaches hiring evidence directly and shares the canonical project', async ({
   page,
 }) => {
+  await observeReleaseAnimation(page);
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -237,20 +245,84 @@ test('the MY_WEEK draft keeps documented scope through skip and sharing', async 
   await expect(page).toHaveURL(
     (url) => url.hash === runHash('finale', MY_WEEK),
   );
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    copy.projectHeading,
+  );
+  await expect(page.locator('html[data-last-release-animation]')).toHaveCount(
+    0,
+  );
+  const reasons = page.getByRole('region', { name: copy.reasons });
+  await expect(reasons.getByText('РЕАЛЬНО', { exact: true })).toBeVisible();
+  for (const { title, description } of copy.reasonsList) {
+    await expect(
+      reasons.getByRole('heading', { name: title }),
+    ).toBeInViewport();
+    await expect(
+      reasons.getByText(description, { exact: true }),
+    ).toBeInViewport({
+      ratio: 1,
+    });
+  }
+  await expect(reasons).toContainText('Samsung с Android');
+  await expect(reasons).toContainText('Claude Code сверил 832');
+  const contacts = page.getByRole('list', { name: 'Контакты автора' });
+  await expect(contacts.getByRole('link', { name: 'Почта' })).toHaveAttribute(
+    'href',
+    `mailto:${AUTHOR.email}`,
+  );
+  await expect(
+    contacts.getByRole('link', { name: 'Telegram' }),
+  ).toHaveAttribute('href', AUTHOR.telegram);
+  await expect(contacts.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+    'href',
+    AUTHOR.github,
+  );
+
   const shipped = page.getByRole('list', { name: 'Функции', exact: true });
+  await expect(shipped).toBeHidden();
+  await details(page, copy.shipped).click();
   await expect(shipped.getByRole('listitem')).toHaveCount(MY_WEEK.kept.length);
   await expect(page.locator('[data-finale-summary]')).toContainText('6 из 12');
   await expect(
     page.getByText('Черновик: моя неделя ещё не заполнена'),
   ).toHaveCount(0);
 
-  await page.getByRole('button', { name: shareLabel, exact: true }).click();
-  const fallback = page.getByRole('textbox', { name: 'Ссылка на свою неделю' });
+  await page
+    .getByRole('button', { name: copy.shareProject, exact: true })
+    .click();
+  const fallback = page.getByRole('textbox', { name: copy.shareProjectField });
   await expect(fallback).toBeFocused();
   const url = await fallback.inputValue();
+  expect(new URL(url).hash).toBe('#/finale');
   await page.goto(url);
-  expect(readRun(page)).toEqual({ invalid: false, state: MY_WEEK });
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    copy.projectHeading,
+  );
+  await details(page, copy.shipped).click();
   await expect(shipped.getByRole('listitem')).toHaveCount(6);
+  await details(page, copy.shipped).click();
+  await details(page, copy.compare).click();
+  const comparison = page.getByRole('region', {
+    name: 'Моя неделя в модели и в журнале',
+  });
+  await expect(comparison.locator('[data-week="model"]')).toContainText('25,5');
+  await expect(comparison.locator('[data-week="recorded"]')).toContainText(
+    'Нет доступных записей о длительности.',
+  );
+  const scope = comparison.getByRole('region', { name: 'Что вошло в релиз' });
+  await expect(scope.getByRole('listitem')).toHaveCount(6);
+  await expect(scope.getByText('Я: вырезал', { exact: false })).toHaveCount(0);
+  await expect(scope).toContainText(
+    '3D-сцена предусмотрена только внутри симуляции.',
+  );
+  await expect(scope.getByRole('link', { name: /^D-04[0-3]/ })).toHaveCount(4);
+  const mistakes = comparison.getByRole('region', {
+    name: 'Ошибки, которые нашли и исправили',
+  });
+  await expect(
+    mistakes.getByRole('link', { name: 'Запись в журнале' }),
+  ).toHaveCount(3);
 });
 
 test('copies a canonical result link and offers a selected fallback when clipboard access fails', async ({
@@ -274,14 +346,16 @@ test('copies a canonical result link and offers a selected fallback when clipboa
   await page.goto('/' + tagged);
   const summary = page.locator('[data-finale-summary]');
   await expect(summary).toContainText('6 из 12');
-  await expect(summary).toContainText(/AI\s+6/);
+  await expect(summary).toContainText(/AI\s+—\s+6/);
+  await expect(page.getByText(copy.unchecked, { exact: true })).toBeVisible();
+  await details(page, copy.shipped).click();
   const risks = page.getByRole('region', { name: 'Принятые риски' });
   for (const { title, status } of assembledFindings(state)) {
     if (status === 'accepted')
       await expect(risks.getByText(title, { exact: true })).toBeVisible();
   }
   const originalSummary = await summary.innerText();
-  const share = page.getByRole('button', { name: shareLabel, exact: true });
+  const share = page.getByRole('button', { name: copy.shareRun, exact: true });
   const url = new URL('/' + runHash('finale', state), page.url()).href;
   await share.click();
   await expect(page.locator('html')).toHaveAttribute(
@@ -291,7 +365,7 @@ test('copies a canonical result link and offers a selected fallback when clipboa
   await expect(
     page.getByText('Ссылка скопирована.', { exact: true }),
   ).toBeVisible();
-  const fallback = page.getByRole('textbox', { name: 'Ссылка на свою неделю' });
+  const fallback = page.getByRole('textbox', { name: copy.shareRunField });
   await expect(fallback).toHaveCount(0);
 
   await share.click();
@@ -311,12 +385,13 @@ test('copies a canonical result link and offers a selected fallback when clipboa
     (address) => address.hash === '#/?source=p5&other=%2f',
   );
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.headline,
+    COPY.introHeadline,
   );
 
   await page.goto(url);
   await expect(summary).toHaveText(originalSummary);
   expect(readRun(page)).toEqual({ invalid: false, state });
+  await details(page, copy.shipped).click();
   await page.getByRole('button', { name: 'Телефон', exact: true }).click();
   await expect(
     page.locator('[data-preview-frame="phone"] [data-preview]'),
@@ -350,6 +425,33 @@ test('a direct reduced-motion release crossfades and replaces its history entry'
   await page.goBack();
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.headline,
+    COPY.introHeadline,
   );
+});
+
+test('recruiter evidence, comparison and both preview sizes fit supported widths', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.goto('/#/finale');
+  const shipped = details(page, copy.shipped);
+  await shipped.click();
+  await details(page, copy.compare).click();
+  for (const width of [320, 375, 768, 1024, 1366, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const name of ['Телефон', 'Компьютер']) {
+      const control = page.getByRole('button', { name, exact: true });
+      await control.click();
+      await expect(control).toHaveAttribute('aria-pressed', 'true');
+      await expect
+        .poll(
+          () =>
+            page.evaluate(
+              () => document.documentElement.scrollWidth - window.innerWidth,
+            ),
+          { message: `No page overflow at ${width}px with ${name} preview` },
+        )
+        .toBeLessThanOrEqual(1);
+    }
+  }
 });

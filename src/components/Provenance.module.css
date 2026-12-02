@@ -1,0 +1,38 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  width: fit-content;
+  padding: 3px 7px;
+  border: 1px solid var(--ink);
+  font: 400 var(--text-mono) / 1.4 var(--font-mono);
+  letter-spacing: 0.045em;
+  overflow-wrap: anywhere;
+}
+
+.real {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.real::before,
+.measured::before {
+  flex: 0 0 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  content: '';
+}
+
+.real::before {
+  background: #75c69d;
+}
+
+.model {
+  border-style: dashed;
+}
+
+.measured {
+  border-color: var(--ok);
+}

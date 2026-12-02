@@ -80,7 +80,7 @@ function Playground() {
               <h2>{stageLabel[preview.stage]}</h2>
               <span className={styles.badge}>МОДЕЛЬ</span>
             </header>
-            <DeviceFrame state={preview} onDeviceChange={setDevice} />
+            <DeviceFrame state={preview} onDeviceChange={setDevice} debug />
           </section>
           <section aria-label="Управление запуском" className={styles.controls}>
             <div className={styles.bar}>
