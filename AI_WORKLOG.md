@@ -43,6 +43,8 @@
 
 Codex проверил чистую установку, типы, линтер, поиск секретов, сборку, CSP и браузерные сценарии Chromium. После исправлений локально и в GitHub Actions прошли 46 модульных и 18 браузерных тестов. Отдельная проверка `validate:submission` вернула код 1 с шестью ожидаемыми причинами. Независимый итоговый вердикт Claude Code записан со слов владельца. [GitHub Actions на `916ac13`](https://github.com/Shakhobiddin11/five-days/actions/runs/46896799903) · [Сообщение владельца](docs/prompts/s-2026-12-02-10.md)
 
+Владелец подтвердил развёртывание Phase 0 на Vercel. На своём телефоне Samsung с Android он проверил отображение главной, дней 1–5, AI Workflow и «Стек». На этих экранах он не увидел наложений. [Продакшен Phase 0](https://five-days-rho.vercel.app) · [Сообщение владельца](docs/prompts/s-2026-12-02-11.md)
+
 ## 8. Что улучшил бы дальше
 
 Сохранять входные промпты, логи и фактическую длительность независимых проверок сразу после сессии. Для Phase 0 фактическая длительность и расход токенов недоступны.
@@ -304,6 +306,29 @@ key: true
 outcome: "Consolidated the implementation, independent review, corrections and final verification records. Archived the owner's approval and linked the Phase 0 decision records to their evidence."
 aiErrors: []
 myChanges: ["The owner authorized merging after local and hosted verification of the documentation updates."]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-11
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: release
+actor: me
+model: null
+extensions: []
+task: "Deploy Phase 0 to production and manually inspect the screens on a Samsung Android phone"
+context: "The owner reported the deployment and the scope of the real-phone check in docs/prompts/s-2026-12-02-11.md."
+prompt: null
+promptFile: null
+key: false
+outcome: "The owner reported a successful Phase 0 production deployment at https://five-days-rho.vercel.app. On their Samsung Android phone, the homepage, Days 1–5, AI Workflow and Stack rendered correctly, with no visible layout overlap."
+aiErrors: []
+myChanges: ["The owner deployed Phase 0 and performed the manual checks described above."]
+verification: ["owner report of real-device visual inspection of the deployed Phase 0 screens"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: []
 provenance: real
