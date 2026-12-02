@@ -274,3 +274,13 @@ reason: "Report verified external state rather than treating a restricted-networ
 alternatives: []
 evidence: []
 ```
+
+```decision
+id: D-028
+date: 2026-12-02
+title: "Repository status update (supersedes the repository-status parts of D-024 and D-027)"
+decision: "The remote origin is the GitHub repository Shakhobiddin11/five-days. Phase 0 is delivered on branch p0-foundation through PR #1 into main; commits were recreated with the GitHub no-reply address before the first push (same trees, messages and timestamps). The repository is currently private."
+reason: "D-024 stated that no remote existed and D-027 that a repository URL was still needed; both are no longer true. Recording verified state keeps the decision log accurate."
+alternatives: []
+evidence: []
+```
