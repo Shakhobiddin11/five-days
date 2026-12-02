@@ -4,7 +4,7 @@
 
 «Пройти симуляцию» открывает День 1. «Сразу к разбору проекта» открывает три причины работать с автором, доказательства и контакты. В сравнении доступна подтверждённая модель недели на 25,5 часа. Фактическое время и токены берутся из журнала, где данные доступны. Реальная ошибка перехода и моделируемый дефект в макете показаны отдельно.
 
-[Production site](https://five-days-rho.vercel.app) · [Manual acceptance checklist](docs/codex/P7-acceptance.md)
+[Production site](https://five-days-rho.vercel.app) · [Combined P7.1 manual acceptance](docs/codex/P7.1-manual-acceptance.md) · [Submission checks](docs/codex/P7-acceptance.md)
 
 ## Run
 
