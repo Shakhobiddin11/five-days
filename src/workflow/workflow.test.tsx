@@ -319,10 +319,84 @@ describe('Workflow overview (P7.1)', () => {
     const mine = container.querySelector('#my-changes')!.closest('section')!;
     expect(mine.textContent).toContain('Выложил Phase 0 в продакшн');
     expect(mine.textContent).toContain('original owner entry');
-    expect(mine.querySelector('[lang="en"]')?.textContent).toContain(
+    const entriesList = Array.from(mine.querySelectorAll('ul')).at(-1)!;
+    expect(entriesList.querySelector('[lang="en"]')?.textContent).toContain(
       'original owner entry',
     );
     expect(mine.textContent).toContain('а не правки кода');
+  });
+
+  it('separates the owner who decided from the session that recorded it', () => {
+    const list = [
+      session('s-2026-12-02-07', {
+        actor: 'claude-code',
+        myChanges: ['The owner approved the four-item scope.'],
+      }),
+      session('s-own', {
+        actor: 'me',
+        task: 'Проверить сайт на телефоне.',
+        outcome: 'Владелец проверил экраны вручную.',
+      }),
+    ];
+    const { container } = render(<Workflow evidence={evidence(list)} />);
+    const mine = container.querySelector('#my-changes')!.closest('section')!;
+    const metas = Array.from(
+      mine.querySelectorAll('li > span:first-child'),
+    ).map((m) => m.textContent);
+    expect(metas).toContain('Я · s-own · моя сессия');
+    expect(metas).toContain(
+      'Я · s-2026-12-02-07 · запись в сессии Claude Code',
+    );
+    // A Russian original is shown as recorded and marked Russian, not English.
+    const own = Array.from(mine.querySelectorAll('li')).find((li) =>
+      li.textContent?.includes('s-own'),
+    )!;
+    expect(own.textContent).toContain('Проверить сайт на телефоне.');
+    expect(own.querySelector('[lang="ru"]')?.textContent).toBe(
+      'Владелец проверил экраны вручную.',
+    );
+    expect(own.textContent).not.toContain('Оригинал');
+  });
+
+  it('marks a Russian-original session as Russian, with no "original" row', () => {
+    const list = [
+      session('s-ru', {
+        actor: 'codex',
+        task: 'Переработать вход по утверждённому направлению P7.1.',
+        outcome: 'Добавили два явно обозначенных пути.',
+      }),
+    ];
+    const { container } = render(<Workflow evidence={evidence(list)} />);
+    const card = container.querySelector('#tasks')!.closest('section')!;
+    expect(card.querySelector('summary')?.textContent).toContain(
+      'Переработать вход по утверждённому направлению P7.1.',
+    );
+    expect(card.textContent).not.toContain('Оригинал');
+    expect(card.querySelector('[lang="en"]')).toBeNull();
+    expect(card.querySelector('[lang="ru"]')?.textContent).toContain(
+      'Добавили два явно обозначенных пути.',
+    );
+  });
+
+  it('uses the shared provenance badge for real and measured evidence', () => {
+    const list = [
+      ['s-2026-12-02-07', 'claude-code'],
+      ['s-2026-12-02-08', 'codex'],
+      ['s-2026-12-02-09', 'claude-code'],
+      ['s-2026-12-02-18', 'claude-code'],
+    ].map(([id, actor]) =>
+      session(id!, { actor: actor as PublicSession['actor'] }),
+    );
+    const { container } = render(<Workflow evidence={evidence(list)} />);
+    const overview = container.querySelector(
+      'section[aria-labelledby="overview"]',
+    )!;
+    expect(
+      overview.querySelector('article [data-provenance="real"]')?.textContent,
+    ).toBe('РЕАЛЬНО');
+    expect(
+      overview.querySelector('dl [data-provenance="measured"]')?.textContent,
+    ).toBe('ИЗМЕРЕНО В DOM');
   });
 
   it('merges spellings of the same model and extension', () => {

@@ -622,22 +622,9 @@
   padding-top: var(--space-3);
   border-top: 1px solid var(--rule);
 }
-.realBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px;
-  background: var(--ink);
-  color: var(--paper);
-  font: 400 var(--text-mono) / 1.5 var(--font-mono);
-  letter-spacing: var(--tracking-mono);
-}
-.realBadge::before {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ok);
-  content: '';
+/* РЕАЛЬНО / ИЗМЕРЕНО В DOM come from the shared Provenance component. */
+.factBadge {
+  margin-bottom: var(--space-1);
 }
 
 /* Time. */

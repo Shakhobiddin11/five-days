@@ -1,4 +1,4 @@
-import { decisionCopy } from '../content/decisionsCopy.ru';
+import { Provenance } from '../components/Provenance';
 import { LINKS } from '../content/links';
 import type { PublicEvidence } from '../evidence/public';
 import { ACTOR_LABEL } from './copy.ru';
@@ -99,9 +99,7 @@ export function Overview({ evidence }: { evidence: PublicEvidence }) {
                     <p className={styles.storyNote}>{story.note}</p>
                   ) : null}
                   <footer className={styles.receiptFooter}>
-                    <span className={styles.realBadge}>
-                      {decisionCopy.real}
-                    </span>
+                    <Provenance kind="real" />
                     {LINKS.github
                       ? commits.map((sha) => (
                           <a
@@ -143,7 +141,10 @@ export function Overview({ evidence }: { evidence: PublicEvidence }) {
         ))}
         {measured ? (
           <div className={`${styles.fact} ${styles.factWide}`}>
-            <dt>{MEASURED.label}</dt>
+            <dt>
+              <Provenance kind="measured" className={styles.factBadge} />{' '}
+              {MEASURED.label}
+            </dt>
             <dd>{MEASURED.value}</dd>
           </div>
         ) : null}

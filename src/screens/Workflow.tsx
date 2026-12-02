@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
+import { Provenance } from '../components/Provenance';
 import { COPY } from '../content/copy.ru';
-import { decisionCopy } from '../content/decisionsCopy.ru';
 import { EVIDENCE, evidenceSourceUrl } from '../content/evidence';
 import { LINKS } from '../content/links';
 import type { PublicEvidence, PublicSession } from '../evidence/public';
@@ -30,6 +30,7 @@ import {
   ownerEntry,
   planCell,
   sessionTitle,
+  textLang,
   uniqueModels,
 } from '../workflow/display';
 import { Overview } from '../workflow/Overview';
@@ -101,10 +102,13 @@ function Narrative({ block }: { block: NarrativeBlock | undefined }) {
 function EntryList({
   items,
   translate,
+  meta = (session) => `${session.id} · ${ACTOR_LABEL[session.actor]}`,
 }: {
   items: readonly Entry[];
   /** Russian summary for an entry; the original stays beside it. */
   translate?: (entry: Entry, index: number) => string | undefined;
+  /** Who and where, above each entry. */
+  meta?: (session: PublicSession) => string;
 }) {
   if (!items.length) return <p className={styles.muted}>{WF.noneRecorded}</p>;
   return (
@@ -114,13 +118,11 @@ function EntryList({
         const ru = translate?.(entry, i);
         return (
           <li key={i}>
-            <span className={styles.entryMeta}>
-              {session.id} · {ACTOR_LABEL[session.actor]}
-            </span>
+            <span className={styles.entryMeta}>{meta(session)}</span>
             {ru ? <span>{ru}</span> : null}
             <span
               className={ru ? styles.original : undefined}
-              lang={ru ? 'en' : undefined}
+              lang={textLang(text)}
             >
               {ru ? (
                 <span className={styles.originalLabel}>{WF.original} </span>
@@ -163,19 +165,21 @@ function Receipt({ session }: { session: PublicSession }) {
       {sessionTitle(session) !== session.task ? (
         <p className={styles.receiptLine}>
           <span>{WF.field.taskOriginal}</span>
-          <span lang="en">{session.task}</span>
+          <span lang={textLang(session.task)}>{session.task}</span>
         </p>
       ) : null}
       {session.context ? (
         <p className={styles.receiptLine}>
           <span>{WF.field.context}</span>
-          <Rich text={session.context} />
+          <span lang={textLang(session.context)}>
+            <Rich text={session.context} />
+          </span>
         </p>
       ) : null}
       <p className={styles.receiptLine}>
         <span>{WF.field.prompt}</span>
         {session.prompt ? (
-          <span lang="en">
+          <span lang={textLang(session.prompt)}>
             <Rich text={session.prompt} />
           </span>
         ) : (
@@ -190,12 +194,12 @@ function Receipt({ session }: { session: PublicSession }) {
       ) : null}
       <p className={styles.receiptLine}>
         <span>{WF.field.outcome}</span>
-        <span lang="en">
+        <span lang={textLang(session.outcome)}>
           <Rich text={session.outcome} />
         </span>
       </p>
       <footer className={styles.receiptFooter}>
-        <span className={styles.realBadge}>{decisionCopy.real}</span>
+        <Provenance kind="real" />
         {commit && LINKS.github ? (
           <a
             className={styles.linkTarget}
@@ -230,6 +234,7 @@ export function Workflow({
   const tokensKnown = agg.tokens.reportingSessions > 0;
 
   const models = uniqueModels(sessions);
+  const ownSessions = sessions.filter((s) => s.actor === 'me');
   const extensions = extensionUsage(sessions).reduce<
     { name: string; sessions: PublicSession[] }[]
   >((list, { name, sessions: used }) => {
@@ -246,7 +251,7 @@ export function Workflow({
       <h1 tabIndex={-1}>{COPY.workflowTitle}</h1>
       <p className={styles.lead}>{WF.lead}</p>
       <p className={styles.provenance}>
-        <span className={styles.realBadge}>{decisionCopy.real}</span>
+        <Provenance kind="real" />
         <span>{WF.provenance}</span>
       </p>
       {evidence ? null : (
@@ -333,7 +338,7 @@ export function Workflow({
               <li key={name}>
                 <span>{EXTENSION_RU[name] ?? name}</span>
                 {EXTENSION_RU[name] ? (
-                  <span className={styles.original} lang="en">
+                  <span className={styles.original} lang={textLang(name)}>
                     <span className={styles.originalLabel}>
                       {WF.recordedAs}{' '}
                     </span>
@@ -415,11 +420,36 @@ export function Workflow({
 
       <Section id="my-changes" index={8}>
         <p className={styles.prose}>{WF.myChangesNote}</p>
+        {ownSessions.length ? (
+          <>
+            <h3 className={styles.h3}>{WF.ownSessions(ownSessions.length)}</h3>
+            <ul className={styles.entries}>
+              {ownSessions.map((s) => (
+                <li key={s.id}>
+                  <span className={styles.entryMeta}>
+                    {WF.ownerMeta(s.id, null)}
+                  </span>
+                  <span>{sessionTitle(s)}</span>
+                  <span className={styles.original} lang={textLang(s.outcome)}>
+                    <Rich text={s.outcome} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
         <h3 className={styles.h3}>{WF.myChangesList(agg.myChangeCount)}</h3>
+        <p className={styles.muted}>{WF.myChangesRecorded}</p>
         <EntryList
           items={entries(sessions, 'myChanges')}
           translate={({ session, text }) =>
             ownerEntry(session, session.myChanges.indexOf(text))
+          }
+          meta={(session) =>
+            WF.ownerMeta(
+              session.id,
+              session.actor === 'me' ? null : ACTOR_LABEL[session.actor],
+            )
           }
         />
       </Section>

@@ -8,17 +8,31 @@ import {
   PHASE_LABEL,
   WF,
 } from './copy.ru';
-import { displayExtension, displayModel, sessionTitle } from './display';
+import {
+  displayExtension,
+  displayModel,
+  sessionTitle,
+  textLang,
+} from './display';
 import { Rich, resolveHref } from './Inline';
 import styles from './Workflow.module.css';
 
 const COMMIT = /^[0-9a-f]{7,40}$/;
 
+/** A recorded text, verbatim, marked with the language it was written in. */
+function Recorded({ text }: { text: string }) {
+  return (
+    <span lang={textLang(text)}>
+      <Rich text={text} />
+    </span>
+  );
+}
+
 function List({ items }: { items: readonly string[] }) {
   return (
     <ul className={styles.plain}>
       {items.map((item, index) => (
-        <li key={index}>
+        <li key={index} lang={textLang(item)}>
           <Rich text={item} />
         </li>
       ))}
@@ -47,22 +61,16 @@ export function SessionCard({ session }: { session: PublicSession }) {
   const rows: [string, ReactNode][] = [
     ...(title !== s.task
       ? [
-          [WF.field.taskOriginal, <span lang="en">{s.task}</span>] as [
+          [WF.field.taskOriginal, <Recorded text={s.task} />] as [
             string,
             ReactNode,
           ],
         ]
       : []),
-    [WF.field.context, s.context ? <Rich text={s.context} /> : NO_DATA],
+    [WF.field.context, s.context ? <Recorded text={s.context} /> : NO_DATA],
     [
       WF.field.prompt,
-      s.prompt ? (
-        <span lang="en">
-          <Rich text={s.prompt} />
-        </span>
-      ) : (
-        WF.promptMissing
-      ),
+      s.prompt ? <Recorded text={s.prompt} /> : WF.promptMissing,
     ],
     ...(promptHref
       ? [
@@ -79,12 +87,7 @@ export function SessionCard({ session }: { session: PublicSession }) {
           ] as [string, ReactNode],
         ]
       : []),
-    [
-      WF.field.outcome,
-      <span lang="en">
-        <Rich text={s.outcome} />
-      </span>,
-    ],
+    [WF.field.outcome, <Recorded text={s.outcome} />],
     [WF.field.aiErrors, s.aiErrors.length ? <List items={s.aiErrors} /> : '—'],
     [
       WF.field.myChanges,

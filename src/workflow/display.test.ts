@@ -1,13 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseEvidence } from '../evidence';
+import type { PublicSession } from '../evidence/public';
 import {
   EXTENSION_ALIAS,
   EXTENSION_RU,
   MODEL_ALIAS,
+  needsTitle,
   OWNER_ENTRY_RU,
+  ownerEntry,
   planCell,
   SESSION_TITLE_RU,
+  sessionTitle,
+  textLang,
 } from './display';
 import { MEASURED, ROLES, STORIES } from './overview.ru';
 
@@ -23,18 +28,38 @@ const worklog = read('AI_WORKLOG.md').text;
 
 describe('Russian summaries match the real AI_WORKLOG.md', () => {
   it('has a Russian title for every recorded session, and no stale ones', () => {
-    expect(parsed.sessions.filter((s) => !(s.id in SESSION_TITLE_RU))).toEqual(
-      [],
-    );
+    // An English task needs a summary; a task recorded in Russian is its own
+    // title. Either way, every session ends up with a Russian title.
+    const missing = parsed.sessions
+      .filter((s) => needsTitle(s) && !(s.id in SESSION_TITLE_RU))
+      .map((s) => s.id);
+    expect(missing).toEqual([]);
     expect(Object.keys(SESSION_TITLE_RU).filter((id) => !byId.has(id))).toEqual(
       [],
     );
   });
 
-  it('translates every owner entry one-to-one, in order', () => {
+  it('never replaces a task that was already recorded in Russian', () => {
+    const redundant = parsed.sessions
+      .filter((s) => !needsTitle(s) && s.id in SESSION_TITLE_RU)
+      .map((s) => s.id);
+    expect(redundant).toEqual([]);
+  });
+
+  it('accepts Russian-original sessions through the same title path', () => {
+    const russian = parsed.sessions.filter((s) => !needsTitle(s));
+    for (const s of russian) {
+      expect(textLang(s.task), s.id).toBe('ru');
+      expect(sessionTitle(s as never), s.id).toBe(s.task);
+    }
+  });
+
+  it('translates every English owner entry one-to-one, in order', () => {
     for (const s of parsed.sessions) {
       const own = s.myChanges ?? [];
-      if (own.length === 0) {
+      const english = own.filter((text) => textLang(text) === 'en');
+      if (english.length === 0) {
+        // Nothing to translate: Russian entries are shown as recorded.
         expect(OWNER_ENTRY_RU[s.id], s.id).toBeUndefined();
         continue;
       }
@@ -107,5 +132,47 @@ describe('normalized names refer to the same verified identity', () => {
       .flat()
       .filter((cell) => /[A-Za-z]/.test(cell) && planCell(cell) === cell);
     expect(untranslated).toEqual([]);
+  });
+});
+
+describe('language of recorded text', () => {
+  it('reads the majority script, not the first Latin word', () => {
+    expect(
+      textLang('Переработать вход по утверждённому направлению P7.1.'),
+    ).toBe('ru');
+    expect(
+      textLang(
+        'Chromium: 288 состояний и 832 совпавших измерения, без расхождений',
+      ),
+    ).toBe('ru');
+    expect(textLang('Review Phase 1 and 2 independently')).toBe('en');
+    expect(textLang('Fixed the РЕАЛЬНО badge on every receipt card')).toBe(
+      'en',
+    );
+    expect(textLang('832 / 288')).toBe('en');
+  });
+
+  it('shows a Russian owner entry as recorded, an English one translated', () => {
+    const base: Omit<PublicSession, 'myChanges'> = {
+      id: 's-2026-12-02-11',
+      date: '2026-01-01',
+      phase: 'release',
+      actor: 'me',
+      task: 't',
+      outcome: 'o',
+      provenance: 'real',
+      durationMin: null,
+      aiErrors: [],
+      verification: [],
+      extensions: [],
+      commits: [],
+      promptFileExists: false,
+    };
+    expect(
+      ownerEntry({ ...base, myChanges: ['Проверил сайт на телефоне.'] }, 0),
+    ).toBeUndefined();
+    expect(
+      ownerEntry({ ...base, myChanges: ['The owner deployed Phase 0.'] }, 0),
+    ).toBe(OWNER_ENTRY_RU['s-2026-12-02-11']![0]);
   });
 });

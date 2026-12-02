@@ -55,7 +55,14 @@ export const WF = {
   original: 'Оригинал:',
   recordedAs: 'В журнале:',
   originalLanguage:
-    'Записи приводятся на языке оригинала (английском) — дословно из журнала.',
+    'Записи приводятся дословно из журнала, на языке оригинала.',
+  ownSessions: (n: number) => `Мои сессии в журнале (${n})`,
+  myChangesRecorded:
+    'Мои решения и проверки, записанные в сессиях AI-инструментов: решал я, запись вёл инструмент этой сессии.',
+  ownerMeta: (id: string, recordedBy: string | null) =>
+    recordedBy
+      ? `Я · ${id} · запись в сессии ${recordedBy}`
+      : `Я · ${id} · моя сессия`,
   modelsSummary: (models: readonly string[]) =>
     models.length
       ? `Записанные модели: ${models.join(', ')}. Модель ChatGPT и часть моделей Codex в журнале не указаны — они не угадываются.`

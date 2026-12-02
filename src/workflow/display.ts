@@ -93,9 +93,26 @@ export const SESSION_TITLE_RU: Readonly<Record<string, string>> = {
   's-2026-12-02-58': 'Итоговая неделя и кандидат на приёмку P7',
 };
 
+const CYRILLIC = /[А-Яа-яЁё]/g;
+const LATIN = /[A-Za-z]/g;
+
+/**
+ * Language of a recorded text, for `lang` and for deciding whether it needs a
+ * Russian summary. Russian records keep technical names (PR, Chromium), so the
+ * majority script decides, not the presence of a Latin word.
+ */
+export function textLang(text: string): 'ru' | 'en' {
+  const cyrillic = text.match(CYRILLIC)?.length ?? 0;
+  const latin = text.match(LATIN)?.length ?? 0;
+  return cyrillic > 0 && cyrillic >= latin ? 'ru' : 'en';
+}
+
+/** An English task needs a Russian summary; a Russian one is shown as is. */
+export const needsTitle = (s: Pick<PublicSession, 'task'>) =>
+  textLang(s.task) === 'en';
+
 export const sessionTitle = (s: PublicSession) =>
   SESSION_TITLE_RU[s.id] ?? s.task;
-export const hasRussianTitle = (s: PublicSession) => s.id in SESSION_TITLE_RU;
 
 /**
  * Russian, first person, for the owner's own entries (`myChanges`), in the
@@ -132,7 +149,13 @@ export const OWNER_ENTRY_RU: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
+/**
+ * Russian version of an owner entry, or undefined when the entry is already
+ * Russian (it is then shown as recorded) or has no verified translation.
+ */
 export function ownerEntry(session: PublicSession, index: number) {
+  const text = session.myChanges[index];
+  if (text === undefined || textLang(text) === 'ru') return undefined;
   const ru = OWNER_ENTRY_RU[session.id];
   return ru && ru.length === session.myChanges.length ? ru[index] : undefined;
 }
