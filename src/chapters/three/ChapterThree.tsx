@@ -18,8 +18,9 @@ import { Day3Decisions } from './ReviewDecisions';
 
 export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const analysis = useRef<HTMLDetailsElement>(null);
-  const summary = useRef<HTMLElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  const outcome = useRef<HTMLParagraphElement>(null);
+  const proof = useRef<HTMLHeadingElement>(null);
   const [phase, setPhase] = useState<ReplayPhase>('ready');
   const featuredReview = needsFeaturedReview(state);
   const [showPlan, setShowPlan] = useState(() =>
@@ -40,8 +41,21 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
   const gate = canAdvance(state, 'day3');
 
   useLayoutEffect(() => {
-    heading.current?.focus({ preventScroll: !changedBeat.current });
-  }, [showPlan]);
+    if (!changedBeat.current) {
+      heading.current?.focus({ preventScroll: true });
+      return;
+    }
+    changedBeat.current = false;
+    if (showPlan) heading.current?.focus();
+    else if (phase === 'ready' || phase === 'corrected') back.current?.focus();
+    else if (phase === 'record') proof.current?.focus();
+    else outcome.current?.focus();
+  }, [phase, showPlan]);
+
+  function changePhase(next: ReplayPhase) {
+    changedBeat.current = true;
+    setPhase(next);
+  }
 
   function changeBeat(next: boolean) {
     changedBeat.current = true;
@@ -49,12 +63,7 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
     setShowPlan(next);
   }
 
-  function inspectCause() {
-    if (analysis.current) analysis.current.open = true;
-    summary.current?.focus();
-  }
-
-  return (
+  const layout = (
     <ChapterLayout
       kicker="Глава 3 из 5 · Ошибка"
       pinned={showPlan}
@@ -104,12 +113,13 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
               {phase === 'ready' && <Situation {...threeStory.situation} />}
               <BackReplay
                 phase={phase}
-                onPhaseChange={setPhase}
-                onInspect={inspectCause}
+                onPhaseChange={changePhase}
                 onContinue={() => changeBeat(true)}
+                outcomeRef={outcome}
+                proofRef={proof}
                 code={
-                  <details className={styles.disclosure} ref={analysis}>
-                    <summary ref={summary}>Разобрать причину в коде</summary>
+                  <details className={styles.disclosure}>
+                    <summary>Разобрать причину в коде</summary>
                     <FlawHunt
                       state={state}
                       dispatch={dispatch}
@@ -126,7 +136,7 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
         showPlan ? (
           <Stage
             preview={previewState({ ...state, step: 'day4' }, device)}
-            label="Как решения о ревью отразятся в макете Дня 4"
+            label="Как решения о ревью отразятся в макете четвёртой главы"
             caption="Модель · Предпросмотр последствий"
             onDeviceChange={setDevice}
             fresh={usesAI ? feature.previewBlock : undefined}
@@ -147,9 +157,15 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
             }
           />
         ) : (
-          <BackReplayProduct phase={phase} />
+          <BackReplayProduct
+            phase={phase}
+            backRef={back}
+            onPhaseChange={changePhase}
+            onSkip={() => changeBeat(true)}
+          />
         )
       }
     />
   );
+  return <div data-back-replay={showPlan ? undefined : phase}>{layout}</div>;
 }

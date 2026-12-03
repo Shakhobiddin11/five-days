@@ -550,7 +550,11 @@ test('a reduced-motion release shows the result once after rapid activation', as
   const day = '#/day/5?' + withRunQuery('', BALANCED_CLEAN);
   await page.goto('/' + day);
   const length = await page.evaluate(() => history.length);
-  await page.getByRole('button', { name: COPY.ship, exact: true }).dblclick();
+  await button(page, COPY.ship).click();
+  await expect(
+    page.locator('[data-release-confirmation="unchecked"]'),
+  ).toBeVisible();
+  await button(page, decisionCopy.confirmShip).dblclick();
   const released = reducer(BALANCED_CLEAN, { type: 'RELEASE' });
   const finale = runHash('finale', released);
   await expect(page).toHaveURL((url) => url.hash === finale);

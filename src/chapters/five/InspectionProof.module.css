@@ -36,6 +36,18 @@
   overflow-wrap: anywhere;
 }
 
+.compare {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.compare button[aria-pressed='true'] {
+  color: var(--paper);
+  background-color: var(--ink);
+}
+
 .close {
   display: grid;
   place-items: center;
@@ -67,6 +79,13 @@
   outline-offset: -3px;
 }
 
-.frame :global([data-inspection-target='layer:mobile']) {
+.frame
+  :global(
+    [data-inspection-target='layer:mobile'][data-inspection-target-state='open']
+  ) {
   outline-style: dashed;
+}
+
+.frame :global([data-inspection-target-state='repaired']) {
+  outline-color: var(--ok);
 }

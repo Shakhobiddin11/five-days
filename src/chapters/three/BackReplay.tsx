@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { Provenance } from '../../components/Provenance';
 import { evidenceSourceUrl } from '../../content/evidence';
 import { FEATURED_CASE } from '../../content/featuredCase.ru';
@@ -6,7 +6,8 @@ import { Reveal } from '../kit';
 import { threeStory } from '../story/three.ru';
 import styles from './BackReplay.module.css';
 
-export type ReplayPhase = 'ready' | 'loop' | 'fixed';
+export type ReplayPhase =
+  'ready' | 'loop' | 'cause' | 'corrected' | 'fixed' | 'record';
 
 const originalSource = evidenceSourceUrl(
   'src/screens/Release.tsx#L4-L8',
@@ -32,41 +33,80 @@ const paths = {
   ],
 } as const;
 
-const outcomes = {
-  ready: 'Финал в пробном выпуске. Попробуйте вернуться к проверке.',
-  loop: 'Кнопка «Назад» вернула вас в тот же финал.',
-  fixed: 'Кнопка «Назад» вернула вас на экран проверки.',
-} as const;
-
-export function BackReplayProduct({ phase }: { phase: ReplayPhase }) {
-  const path = paths[phase];
+export function BackReplayProduct({
+  phase,
+  backRef,
+  onPhaseChange,
+  onSkip,
+}: {
+  phase: ReplayPhase;
+  backRef: Ref<HTMLButtonElement>;
+  onPhaseChange: (phase: ReplayPhase) => void;
+  onSkip: () => void;
+}) {
+  const verified = phase === 'fixed' || phase === 'record';
+  const loop = phase === 'loop' || phase === 'cause';
+  const screen = verified ? 'fixed' : loop ? 'loop' : 'ready';
+  const path = paths[screen];
   const current = path.at(-1)!;
+  const canGoBack = phase === 'ready' || phase === 'corrected';
   return (
     <figure
       className={styles.browser}
       aria-label="Реконструкция переходов в интерфейсе"
-      data-replay-product={phase}
-      data-back-replay-screen={phase === 'fixed' ? 'day5' : 'finale'}
+      data-replay-product={screen}
+      data-correction-applied={phase === 'corrected' || undefined}
+      data-back-replay-screen={verified ? 'day5' : 'finale'}
     >
       <div className={styles.browserBar}>
-        <span>Пробный запуск</span>
-        <code>{current.route}</code>
+        {canGoBack && (
+          <button
+            ref={backRef}
+            type="button"
+            className={`button ${styles.back}`}
+            aria-controls="replay-screen"
+            aria-label={
+              phase === 'ready'
+                ? 'Назад в реконструкции'
+                : 'Назад после исправления'
+            }
+            onClick={() => onPhaseChange(phase === 'ready' ? 'loop' : 'fixed')}
+          >
+            <span aria-hidden="true">←</span> Назад
+          </button>
+        )}
+        <div className={styles.location}>
+          <span>Пробный запуск</span>
+          <code>{current.route}</code>
+        </div>
       </div>
-      <div className={styles.paper} key={phase}>
+      <div className={styles.paper} id="replay-screen" key={screen}>
         <p>ПЯТЬ ДНЕЙ</p>
         <strong className={styles.screenTitle}>
-          {phase === 'fixed' ? 'Проверка перед выпуском' : 'Финал'}
+          {verified ? 'Проверка перед выпуском' : 'Финал'}
         </strong>
-        <p>
-          {phase === 'fixed' ? 'Можно снова проверить план.' : 'Итог выпуска'}
-        </p>
+        <p>{verified ? 'Можно снова проверить план.' : 'Итог выпуска'}</p>
       </div>
       <figcaption className={styles.caption}>
-        {phase === 'ready' ? (
-          'Открытый экран'
+        {screen === 'ready' ? (
+          phase === 'corrected' ? (
+            <div className={styles.historyPatch}>
+              <p>
+                <del>Экран выпуска</del> заменён на <strong>финал</strong>
+              </p>
+              <p>Переход ещё не проверен</p>
+            </div>
+          ) : (
+            <>
+              <span>Открытый экран</span>
+              <button type="button" className={styles.skip} onClick={onSkip}>
+                Пропустить реконструкцию
+              </button>
+            </>
+          )
         ) : (
           <ol
-            key={phase}
+            key={screen}
             className={styles.trace}
             aria-label="Путь после нажатия «Назад»"
           >
@@ -92,109 +132,95 @@ export function BackReplayProduct({ phase }: { phase: ReplayPhase }) {
 export function BackReplay({
   phase,
   onPhaseChange,
-  onInspect,
   onContinue,
   code,
+  outcomeRef,
+  proofRef,
 }: {
   phase: ReplayPhase;
   onPhaseChange: (phase: ReplayPhase) => void;
-  onInspect: () => void;
   onContinue: () => void;
   code: ReactNode;
+  outcomeRef: Ref<HTMLParagraphElement>;
+  proofRef: Ref<HTMLHeadingElement>;
 }) {
-  const primary = useRef<HTMLButtonElement>(null);
-  const discovered = phase !== 'ready';
+  const { replay } = threeStory;
+  const beat = phase === 'ready' ? undefined : replay[phase];
+  const detail = beat && 'detail' in beat ? beat.detail : undefined;
+  const showCode = phase !== 'ready' && phase !== 'loop';
+  const action = {
+    ready: undefined,
+    loop: () => onPhaseChange('cause'),
+    cause: () => onPhaseChange('corrected'),
+    corrected: undefined,
+    fixed: () => onPhaseChange('record'),
+    record: onContinue,
+  }[phase];
   return (
     <section
       className={styles.case}
       aria-label="Пробный выпуск"
-      data-back-replay={phase}
+      data-phase={phase}
     >
-      <p className={styles.outcome} role="status" aria-atomic="true">
-        {outcomes[phase]}
+      <p
+        className={styles.outcome}
+        ref={outcomeRef}
+        role="status"
+        aria-atomic="true"
+        tabIndex={-1}
+      >
+        {beat?.outcome ?? replay.ready}
       </p>
-      {discovered && (
-        <div className={styles.discovery} key={phase}>
-          <div className={styles.meta}>
-            <p>Кейс ревью · PR №1</p>
-            <Provenance kind="real" />
+      {detail && <p className={styles.discovery}>{detail}</p>}
+      {phase === 'record' && (
+        <>
+          <Reveal
+            {...threeStory.proof}
+            verdict="Сценарий повторной проверки стал частью автотестов."
+            ref={proofRef}
+          />
+          <div className={styles.discovery}>
+            <div className={styles.meta}>
+              <p>Кейс ревью · PR №1</p>
+              <Provenance kind="real" />
+            </div>
+            <ul className={styles.sources} aria-label="Источники кейса">
+              {sources.map(
+                ({ title, href }) =>
+                  href && (
+                    <li key={title}>
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        {title}
+                      </a>
+                    </li>
+                  ),
+              )}
+            </ul>
           </div>
-          <p>
-            {phase === 'fixed'
-              ? 'После исправления финал занимает место экрана выпуска в истории. Предыдущей страницей снова стала проверка.'
-              : 'Кнопка «Назад» открыла экран выпуска. Этот экран автоматически снова добавил финал в историю. Повторное нажатие запускает тот же переход.'}
-          </p>
-          <ul className={styles.sources} aria-label="Источники кейса">
-            {sources.map(
-              ({ title, href }) =>
-                href && (
-                  <li key={title}>
-                    <a href={href} target="_blank" rel="noopener noreferrer">
-                      {title}
-                    </a>
-                  </li>
-                ),
-            )}
-          </ul>
+        </>
+      )}
+      {action && beat && 'action' in beat && (
+        <div className={styles.actions}>
+          <button type="button" className="button" onClick={action}>
+            {beat.action}
+          </button>
+          {phase === 'loop' && (
+            <button type="button" className={styles.skip} onClick={onContinue}>
+              Пропустить реконструкцию
+            </button>
+          )}
+          {phase === 'record' && (
+            <button
+              type="button"
+              className={styles.skip}
+              onClick={() => onPhaseChange('ready')}
+            >
+              Пройти реконструкцию снова
+            </button>
+          )}
         </div>
       )}
-      <div className={styles.actions}>
-        <button
-          ref={primary}
-          type="button"
-          className="button"
-          onClick={() =>
-            phase === 'fixed'
-              ? onContinue()
-              : onPhaseChange(phase === 'ready' ? 'loop' : 'fixed')
-          }
-          aria-label={phase === 'ready' ? 'Назад в реконструкции' : undefined}
-        >
-          {phase === 'ready' && <span aria-hidden="true">← </span>}
-          {phase === 'ready'
-            ? 'Назад'
-            : phase === 'loop'
-              ? 'Показать после исправления'
-              : 'К плану ревью'}
-        </button>
-        {phase === 'fixed' && (
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={() => {
-              primary.current?.focus();
-              onPhaseChange('loop');
-            }}
-          >
-            Снова увидеть петлю
-          </button>
-        )}
-        {discovered && (
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={onInspect}
-          >
-            Разобрать код
-          </button>
-        )}
-        {phase !== 'fixed' && (
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={onContinue}
-          >
-            {phase === 'ready' ? 'Пропустить реконструкцию' : 'К плану ревью'}
-          </button>
-        )}
-      </div>
-      {discovered && code}
-      {phase === 'fixed' && (
-        <Reveal
-          {...threeStory.proof}
-          verdict="Сценарий повторной проверки стал частью автотестов."
-        />
-      )}
+      {showCode && code}
     </section>
   );
 }

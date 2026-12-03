@@ -63,7 +63,8 @@ function Journey() {
   const [device, setDevice] = useState<PreviewState['device']>(() =>
     getDefaultPreviewDevice(window.innerWidth),
   );
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuHash, setMenuHash] = useState<string>();
+  const menuOpen = menuHash === hash;
   const [menuJourney, setMenuJourney] = useState('#/');
   const [releaseCueRun, setReleaseCueRun] = useState<string>();
   const [releaseReport, setReleaseReport] = useState<{
@@ -84,6 +85,14 @@ function Journey() {
   }, [route, params.day, query]);
 
   useLayoutEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => {
+      window.history.scrollRestoration = previous;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
     if (route !== 'workflow' && route !== 'stack') {
       main.current
         ?.querySelector<HTMLHeadingElement>('h1')
@@ -93,7 +102,10 @@ function Journey() {
   }, [route, params.day]);
 
   useEffect(() => {
-    const reset = () => setReleaseCueRun(undefined);
+    const reset = () => {
+      setReleaseCueRun(undefined);
+      setMenuHash(undefined);
+    };
     window.addEventListener('popstate', reset);
     return () => window.removeEventListener('popstate', reset);
   }, []);
@@ -104,14 +116,17 @@ function Journey() {
   const progress = Math.min(1, used / BUDGET_HOURS);
   const returning = state.mode === 'play' && state.step !== 'intro';
   const entering =
-    edited && STEP_IDS.indexOf(state.furthest) <= STEP_IDS.indexOf(state.step);
+    day !== undefined &&
+    state.step === STEP_IDS[day] &&
+    edited &&
+    state.furthest === state.step;
 
   function openMenu() {
     const current = routeForStep(state.step);
     setMenuJourney(
       journey.current ?? buildHash(current.route, current.params, query),
     );
-    setMenuOpen(true);
+    setMenuHash(hash);
   }
 
   let screen;
@@ -331,7 +346,7 @@ function Journey() {
               LINKS.worklog &&
               (evidenceSourceUrl('AI_WORKLOG.md') ?? LINKS.worklog),
           }}
-          onClose={() => setMenuOpen(false)}
+          onClose={() => setMenuHash(undefined)}
           returnFocusRef={menuButton}
         />
       )}

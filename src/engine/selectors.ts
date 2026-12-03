@@ -101,7 +101,7 @@ export function canAdvance(state: RunState, step: StepId = state.step): Gate {
     const excess = String(-hoursLeft(state)).replace('.', ',');
     return {
       allowed: false,
-      reason: `Перебор на ${excess}\u00a0ч. Отдай больше AI или вернись в День 1.`,
+      reason: `Перебор на ${excess}\u00a0ч. Передайте больше задач AI или вернитесь к первой главе.`,
     };
   }
   if (

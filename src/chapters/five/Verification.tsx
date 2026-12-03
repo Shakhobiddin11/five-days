@@ -25,7 +25,10 @@ import parts from '../parts.module.css';
 import { fiveStory } from '../story/five.ru';
 import type { ChapterProps } from '../types';
 import { InspectionProof } from './InspectionProof';
-import type { TaggedMeasuredFinding } from './inspectionTargets';
+import {
+  measuresDevice,
+  type TaggedMeasuredFinding,
+} from './inspectionTargets';
 import proofStyles from './Verification.module.css';
 import { VerificationStage, type InspectionPass } from './VerificationStage';
 
@@ -118,6 +121,7 @@ function FindingRow({
   finding,
   left,
   accepted,
+  active,
   accept,
   onFix,
   onInspect,
@@ -125,6 +129,7 @@ function FindingRow({
   finding: PreflightFinding;
   left: number;
   accepted: boolean;
+  active: boolean;
   accept: () => void;
   onFix: (action: Action, finding: PreflightFinding) => void;
   onInspect: (
@@ -165,10 +170,15 @@ function FindingRow({
 
   return (
     <article
-      className={styles.finding}
+      className={
+        active
+          ? `${styles.finding} ${proofStyles.activeFinding}`
+          : styles.finding
+      }
       data-finding-key={finding.key}
       data-finding-detection={finding.detection}
       data-finding-state={accepted ? 'accepted' : 'open'}
+      data-finding-active={active || undefined}
     >
       <div className={styles.row}>
         <strong>{finding.title}</strong>
@@ -247,14 +257,14 @@ const CHECK_GROUPS: readonly {
   {
     id: 'measured',
     title: copy.measuredTitle,
-    guide: copy.measuredGuide,
+    guide: control.measuredGuide,
     label: copy.measured,
     checks: DOM_CHECK_IDS,
   },
   {
     id: 'model',
     title: copy.modelTitle,
-    guide: copy.modelGuide,
+    guide: control.modelGuide,
     label: copy.modelRule,
     checks: CHECK_IDS.filter(
       (check) => !DOM_CHECK_IDS.some((id) => id === check),
@@ -270,10 +280,12 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
   const [inspection, setInspection] = useState<{
     key: string;
     trigger: HTMLButtonElement;
+    compare?: boolean;
   } | null>(null);
   const [lastFix, setLastFix] = useState<{
     finding: PreflightFinding;
     plan: string;
+    before: RunState;
   }>();
   const [stageFocus, setStageFocus] = useState<string>();
   const [confirmation, setConfirmation] = useState(false);
@@ -289,8 +301,9 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     keys: string[];
   }>();
   const findings = preflight.result?.findings ?? undefined;
-  const currentFix =
-    lastFix?.plan === measurementKey(state) ? lastFix.finding : undefined;
+  const currentRepair =
+    lastFix?.plan === measurementKey(state) ? lastFix : undefined;
+  const currentFix = currentRepair?.finding;
   const resolvedFix =
     findings &&
     currentFix &&
@@ -301,12 +314,15 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     )
       ? currentFix
       : undefined;
-  const inspectedFinding =
-    inspection &&
-    findings?.find(
-      (finding): finding is TaggedMeasuredFinding =>
-        finding.detection === 'dom' && finding.key === inspection.key,
-    );
+  const repairedFinding =
+    resolvedFix?.detection === 'dom' ? resolvedFix : undefined;
+  const inspectedFinding = inspection?.compare
+    ? repairedFinding
+    : inspection &&
+      findings?.find(
+        (finding): finding is TaggedMeasuredFinding =>
+          finding.detection === 'dom' && finding.key === inspection.key,
+      );
   const localAccepted =
     unexpectedAccepted?.snapshotId === preflight.snapshotId
       ? unexpectedAccepted.keys
@@ -330,7 +346,8 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
       Boolean(budgetReason(finding.fixHours, left)),
   );
 
-  const isConfirming = confirmation && unresolved > 0;
+  const withoutMeasurements = findings === undefined;
+  const isConfirming = confirmation && (withoutMeasurements || unresolved > 0);
   const phase: InspectionPass = preflight.pending
     ? 'scanning'
     : findings
@@ -349,6 +366,19 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
       finding,
       status: isAccepted(finding) ? ('accepted' as const) : ('open' as const),
     }));
+  const recheckingFinding =
+    rechecking && currentFix?.detection === 'dom' ? currentFix : undefined;
+  const deviceFindings = measuredFindings.filter(({ finding }) =>
+    measuresDevice(finding, device),
+  );
+  const activeFinding =
+    recheckingFinding ??
+    measuredFindings.find(({ finding }) => finding.key === stageFocus)
+      ?.finding ??
+    repairedFinding ??
+    deviceFindings.find(({ status }) => status === 'open')?.finding ??
+    deviceFindings[0]?.finding;
+  const activeFindingKey = activeFinding?.key;
   useLayoutEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, []);
@@ -369,8 +399,19 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
   }, [preflight.pending, preflight.result]);
 
   function release() {
-    if (unresolved > 0) setConfirmation(true);
+    if (withoutMeasurements || unresolved > 0) setConfirmation(true);
     else ship();
+  }
+
+  function startCheck() {
+    focusResults.current = true;
+    setConfirmation(false);
+    setInspection(null);
+    if (phase !== 'failed') {
+      setLastFix(undefined);
+      setStageFocus(undefined);
+    }
+    preflight.run();
   }
 
   function ship() {
@@ -395,7 +436,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     if (updated === state) return;
     focusResults.current = true;
     setInspection(null);
-    setLastFix({ finding, plan: measurementKey(updated) });
+    setLastFix({ finding, plan: measurementKey(updated), before: state });
     setStageFocus(finding.key);
     preflight.run(updated);
     dispatch(action);
@@ -478,13 +519,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
             type="button"
             className={findings ? 'button button-secondary' : 'button'}
             disabled={preflight.pending}
-            onClick={() => {
-              focusResults.current = true;
-              setInspection(null);
-              setLastFix(undefined);
-              setStageFocus(undefined);
-              preflight.run();
-            }}
+            onClick={startCheck}
           >
             {findings ? copy.rerun : copy.run}
           </button>
@@ -510,6 +545,12 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
           <li>Изображения</li>
           <li>Названия кнопок</li>
         </ul>
+        <p className={proofStyles.budget} data-verification-budget="">
+          <strong>
+            {control.budget} {copy.hours(left)}.
+          </strong>{' '}
+          {control.budgetHint}
+        </p>
       </section>
       {preflight.result?.findings === null && (
         <p
@@ -528,18 +569,37 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
             {copy.resultHeading}
           </h2>
           {resolvedFix && (
-            <p
+            <div
               className={proofStyles.resolved}
               data-resolved-finding={resolvedFix.key}
-              role="status"
             >
-              <Provenance
-                kind={resolvedFix.detection === 'rule' ? 'model' : 'measured'}
-              />
-              <span>
-                <strong>{control.resolved}</strong> {resolvedFix.title}.
-              </span>
-            </p>
+              <p role="status">
+                <Provenance
+                  kind={resolvedFix.detection === 'rule' ? 'model' : 'measured'}
+                />
+                <span>
+                  <strong>{control.resolved}</strong> {resolvedFix.title}.
+                </span>
+              </p>
+              {repairedFinding && (
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  aria-haspopup="dialog"
+                  data-repair-before-after=""
+                  onClick={(event) => {
+                    setStageFocus(repairedFinding.key);
+                    setInspection({
+                      key: repairedFinding.key,
+                      trigger: event.currentTarget,
+                      compare: true,
+                    });
+                  }}
+                >
+                  {control.compareRepair}
+                </button>
+              )}
+            </div>
           )}
           {summary}
           {CHECK_GROUPS.map(({ id, title, guide, label, checks }) => (
@@ -580,6 +640,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
                               finding={finding}
                               left={left}
                               accepted={isAccepted(finding)}
+                              active={finding.key === activeFindingKey}
                               accept={() => accept(finding)}
                               onFix={fix}
                               onInspect={(measured, trigger) => {
@@ -622,17 +683,42 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
         />
       )}
       {isConfirming ? (
-        <div className={styles.card}>
+        <div
+          className={`${styles.card} ${proofStyles.releaseConfirmation}`}
+          data-release-confirmation={
+            withoutMeasurements ? 'unchecked' : 'risks'
+          }
+        >
+          <h2>
+            {withoutMeasurements
+              ? control.confirmWithoutMeasurements
+              : control.confirmWithRisks}
+          </h2>
           <p role="status">
-            {findings
-              ? copy.confirm(unresolved)
-              : copy.confirmUnchecked(unresolved)}
+            {withoutMeasurements
+              ? unresolved > 0
+                ? copy.confirmUnchecked(unresolved)
+                : control.noForecastRisks
+              : copy.confirm(unresolved)}
           </p>
+          {withoutMeasurements && <p>{control.uncheckedConsequence}</p>}
           <div className={styles.actions}>
+            {withoutMeasurements && (
+              <button
+                type="button"
+                className="button"
+                ref={confirmButton}
+                onClick={startCheck}
+              >
+                {control.checkFromConfirmation}
+              </button>
+            )}
             <button
               type="button"
-              className="button"
-              ref={confirmButton}
+              className={
+                withoutMeasurements ? 'button button-secondary' : 'button'
+              }
+              ref={withoutMeasurements ? undefined : confirmButton}
               onClick={ship}
             >
               {copy.confirmShip}
@@ -650,9 +736,12 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
         <div className={styles.actions}>
           <button
             type="button"
-            className="button"
+            className={
+              withoutMeasurements ? 'button button-secondary' : 'button'
+            }
             ref={releaseButton}
             aria-describedby="release-summary"
+            disabled={preflight.pending}
             onClick={release}
           >
             {COPY.ship}
@@ -662,6 +751,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
       <InspectionProof
         finding={inspectedFinding ?? null}
         state={state}
+        beforeRepair={inspection?.compare ? currentRepair?.before : undefined}
         trigger={inspection?.trigger}
         onClose={() => setInspection(null)}
       />
@@ -677,13 +767,8 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
           preview={previewState(state, device)}
           phase={phase}
           findings={measuredFindings}
-          repaired={resolvedFix?.detection === 'dom' ? resolvedFix : undefined}
-          recheckingFinding={
-            rechecking && currentFix?.detection === 'dom'
-              ? currentFix
-              : undefined
-          }
-          focusKey={stageFocus}
+          repaired={repairedFinding}
+          activeFinding={activeFinding}
           rechecking={rechecking}
           onDeviceChange={setDevice}
         />

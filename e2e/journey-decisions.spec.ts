@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
+import { fiveStory } from '../src/chapters/story/five.ru';
 import { LAYER_BY_ID } from '../src/content/scenario.ru';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
@@ -21,16 +22,94 @@ import { JOURNAL, RULER } from '../src/p73/story.ru';
 import {
   confirmAssignments,
   continueAfterScope,
+  chapterHeadings,
   layerToggle,
   nextAfterReview,
   openReviewPlan,
   replayBackCase,
+  submitLayers,
 } from './productionJourney';
 
 const route = (day: number, state: RunState) =>
   `/#/day/${day}?${withRunQuery('', state)}`;
 const runAt = (page: Page) =>
   decodeRunQuery(new URL(page.url()).hash.split('?')[1] ?? '').state;
+
+test('budget segments preserve their width and expose exact short values', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const day2: RunState = {
+    ...ALL_AI_NO_REVIEW,
+    step: 'day2',
+    furthest: 'day2',
+  };
+  await page.goto(route(2, day2));
+  const ruler = page
+    .getByRole('figure')
+    .filter({ hasText: 'Модельные часы сборки' });
+  await expect(ruler).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+
+  for (const width of [320, 375, 1366]) {
+    await page.setViewportSize({ width, height: 812 });
+    await expect
+      .poll(() =>
+        ruler.evaluate((figure) => {
+          const track =
+            figure.querySelector<HTMLElement>('[data-ruler-track]')!;
+          const segments = [
+            ...track.querySelectorAll<HTMLElement>('[data-ruler-segment]'),
+          ];
+          const proportionate = segments.every((segment) => {
+            const proportionalWidth =
+              (Number(segment.dataset.hours) / 42) * track.clientWidth;
+            return (
+              Math.abs(
+                segment.getBoundingClientRect().width - proportionalWidth,
+              ) < 1
+            );
+          });
+          let visible = 0;
+          const cropped = segments.filter((segment) => {
+            const value = segment.querySelector<HTMLElement>(
+              '[data-ruler-number]',
+            )!;
+            if (getComputedStyle(value).display === 'none') return false;
+            visible += 1;
+            const text = document.createRange();
+            text.selectNodeContents(value);
+            return text.getBoundingClientRect().width > segment.clientWidth - 1;
+          });
+          return {
+            segments: segments.length,
+            proportionate,
+            cropped: cropped.length,
+            hasInlineAndFallback: visible > 0 && visible < segments.length,
+          };
+        }),
+      )
+      .toEqual({
+        segments: day2.kept.length,
+        proportionate: true,
+        cropped: 0,
+        hasInlineAndFallback: true,
+      });
+    const breakdown = ruler.getByRole('button', { name: 'Расчёт часов' });
+    await breakdown.press('Enter');
+    const details = page.getByRole('dialog', { name: 'Расчёт часов' });
+    await expect(
+      details.getByText('0,5 ч', { exact: true }).first(),
+    ).toBeVisible();
+    await expect(
+      details.getByText('1,5 ч', { exact: true }).first(),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(details).toBeHidden();
+    await expect(breakdown).toBeFocused();
+  }
+  expect(runAt(page)).toEqual(day2);
+});
 
 test('scope estimates and bulk assignments reflect reversible visitor choices', async ({
   page,
@@ -188,24 +267,27 @@ test('the real bug case offers a keyboard hint and focuses the result without co
   const original = page.url();
   const replay = page.locator('[data-back-replay]');
   const hunt = page.getByRole('region', { name: decisionCopy.featured });
+  const projectProof = page.getByRole('heading', {
+    name: 'Как проверили переход в проекте',
+  });
   await expect(hunt).toBeHidden();
-  await replay.getByRole('button', { name: 'Назад в реконструкции' }).click();
+  await expect(projectProof).toHaveCount(0);
+  await replay
+    .getByRole('button', { name: 'Назад в реконструкции' })
+    .press('Enter');
   await expect(replay).toHaveAttribute('data-back-replay', 'loop');
   const reconstructedScreen = page.locator('[data-back-replay-screen]');
   await expect(reconstructedScreen).toHaveAttribute(
     'data-back-replay-screen',
     'finale',
   );
-  await replay
-    .getByRole('button', { name: 'Показать после исправления' })
-    .click();
-  await expect(replay).toHaveAttribute('data-back-replay', 'fixed');
-  await expect(reconstructedScreen).toHaveAttribute(
-    'data-back-replay-screen',
-    'day5',
-  );
+  await replay.getByRole('button', { name: 'Найти причину' }).click();
+  await expect(replay).toHaveAttribute('data-back-replay', 'cause');
   await expect(page).toHaveURL(original);
-  await replay.getByRole('button', { name: 'Разобрать код' }).click();
+  await replay
+    .locator('summary')
+    .filter({ hasText: 'Разобрать причину в коде' })
+    .click();
   await expect(hunt.locator('[data-provenance="real"]')).toBeVisible();
   const hint = hunt.getByRole('button', {
     name: decisionCopy.hint,
@@ -261,6 +343,28 @@ test('the real bug case offers a keyboard hint and focuses the result without co
     hunt.getByRole('status').filter({ hasText: 'Причина найдена.' }),
   ).toBeFocused();
   await expect(hunt.getByText(/replace: true/)).toBeVisible();
+  await expect(page).toHaveURL(original);
+  await replay
+    .getByRole('button', { name: 'Применить исправление в реконструкции' })
+    .click();
+  await expect(replay).toHaveAttribute('data-back-replay', 'corrected');
+  await expect(reconstructedScreen).toHaveAttribute(
+    'data-back-replay-screen',
+    'finale',
+  );
+  const verifyBack = replay.getByRole('button', {
+    name: 'Назад после исправления',
+  });
+  await expect(verifyBack).toBeFocused();
+  await verifyBack.press('Enter');
+  await expect(replay).toHaveAttribute('data-back-replay', 'fixed');
+  await expect(reconstructedScreen).toHaveAttribute(
+    'data-back-replay-screen',
+    'day5',
+  );
+  await expect(projectProof).toHaveCount(0);
+  await replay.getByRole('button', { name: 'Как было в проекте' }).click();
+  await expect(projectProof).toBeFocused();
   await expect(page).toHaveURL(original);
   await openReviewPlan(page);
   const plan = page.getByRole('region', { name: 'Ревью в вашем плане' });
@@ -409,11 +513,11 @@ test('release labels both kinds of successful checks and explains unchecked rele
 
   await page.goto(route(5, ALL_AI_NO_REVIEW));
   await ship.click();
-  const confirm = page.getByRole('button', {
-    name: decisionCopy.confirmShip,
+  const checkFirst = page.getByRole('button', {
+    name: fiveStory.control.checkFromConfirmation,
     exact: true,
   });
-  await expect(confirm).toBeFocused();
+  await expect(checkFirst).toBeFocused();
   await expect(
     page.getByText(
       decisionCopy.confirmUnchecked(predictedFindings(ALL_AI_NO_REVIEW).length),
@@ -423,6 +527,29 @@ test('release labels both kinds of successful checks and explains unchecked rele
     .getByRole('button', { name: decisionCopy.return, exact: true })
     .click();
   await expect(ship).toBeFocused();
+});
+
+test('Back restores the chapter at its focused heading after a long proof', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const day4: RunState = { ...ALL_SELF_MIN, step: 'day4', furthest: 'day4' };
+  const saved = route(4, day4);
+  await page.goto(saved);
+  await submitLayers(page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    chapterHeadings[4],
+  );
+  await page.goBack();
+  await expect(page).toHaveURL(saved);
+  const heading = page.getByRole('heading', {
+    name: chapterHeadings[3],
+    level: 1,
+  });
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  expect(runAt(page)).toEqual(day4);
 });
 
 test('opening the unchecked link for the same Day 5 plan clears its results', async ({
@@ -528,6 +655,22 @@ test('accepting a measured finding preserves it while fixing reruns measurements
   const resolved = page.locator('[data-resolved-finding="defect:journey"]');
   await expect(resolved).toContainText('Устранено после повторной проверки.');
   await expect(resolved.locator('[data-provenance="measured"]')).toBeVisible();
+  const compare = resolved.getByRole('button', { name: 'Сравнить до и после' });
+  await compare.click();
+  const comparison = page.locator('[data-inspection-mode="repair"]');
+  await expect(comparison).toHaveAttribute('data-inspection-view', 'after');
+  await expect(
+    comparison.locator('[data-inspection-target-state="repaired"]'),
+  ).toHaveAttribute('data-inspection-target', 'defect:journey');
+  await comparison.getByRole('button', { name: 'До исправления' }).click();
+  await expect(comparison).toHaveAttribute('data-inspection-view', 'before');
+  await expect(
+    comparison.locator('[data-inspection-target-state="open"]'),
+  ).toHaveAttribute('data-inspection-target', 'defect:journey');
+  await comparison.getByRole('button', { name: 'После исправления' }).click();
+  await expect(comparison).toHaveAttribute('data-inspection-view', 'after');
+  await page.keyboard.press('Escape');
+  await expect(compare).toBeFocused();
   await expect(
     report.getByText(
       `${decisionCopy.defectsCountLabel} · ${activeDefects(MAX_FEATURES).length - 1}.`,

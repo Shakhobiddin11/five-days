@@ -167,12 +167,16 @@ for (const [label, query] of [
     const heading = page.getByRole('heading', { level: 1 });
     await page.goto('/' + day);
     await page.getByRole('button', { name: COPY.ship, exact: true }).click();
+    await button(page, decisionCopy.confirmShip).click();
     await expect(page).toHaveURL((url) => url.hash === finale);
     await expectFinaleOutcome(page, 'unchecked');
 
     await page.goBack();
     await expect(page).toHaveURL((url) => url.hash === day);
     await expect(heading).toHaveText(chapterHeadings[4]);
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 
     await page.goForward();
     await expect(page).toHaveURL((url) => url.hash === finale);
@@ -207,6 +211,24 @@ test('menu opens by keyboard, traps focus, closes with Escape and returns focus'
   await expect(dialog).not.toBeVisible();
   await expect(trigger).toBeFocused();
   expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+});
+
+test('browser Back closes an open menu and focuses the chapter it returns to', async ({
+  page,
+}) => {
+  const day2: RunState = { ...ALL_SELF_MIN, step: 'day2', furthest: 'day2' };
+  const chapter = saved('/day/2', day2);
+  await page.goto('/' + chapter);
+  await page.goto('/' + saved('/workflow', day2));
+  await button(page, COPY.menu).click();
+  const menu = page.getByRole('dialog', { name: COPY.menu });
+  await expect(menu).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL((url) => url.hash === chapter);
+  await expect(menu).toBeHidden();
+  await expect(
+    page.getByRole('heading', { name: chapterHeadings[1], level: 1 }),
+  ).toBeFocused();
 });
 
 const journeyRoutes = [

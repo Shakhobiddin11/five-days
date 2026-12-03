@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   BUDGET_HOURS,
   FEATURE_BY_ID,
@@ -46,11 +46,20 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
   const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
   const heading = useRef<HTMLHeadingElement>(null);
   const revealHeading = useRef<HTMLHeadingElement>(null);
+  const handoffFocus = useRef<FeatureId | null>(null);
 
   const plan = ORDER.filter((id) => state.kept.includes(id));
   const ai = plan.filter((id) => executorFor(state, id) === 'ai');
   const self = plan.filter((id) => executorFor(state, id) === 'self');
   const lanes = useFlip<HTMLDivElement>(ai.join());
+  useLayoutEffect(() => {
+    const feature = handoffFocus.current;
+    if (!feature) return;
+    handoffFocus.current = null;
+    lanes.current
+      ?.querySelector<HTMLButtonElement>(`[data-flip="${feature}"] button`)
+      ?.focus();
+  }, [lanes, state.executors]);
   const left = hoursLeft(state);
   const pending = unreviewedDefectFeatures(state);
   const owed = pending.reduce(
@@ -163,7 +172,11 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
           type="button"
           className={styles.taskAction}
           data-guide={!isAi && id === biggest && ai.length === 0}
-          onClick={() => assign(id, isAi ? 'self' : 'ai')}
+          onClick={(event) => {
+            if (event.currentTarget.matches(':focus-visible'))
+              handoffFocus.current = id;
+            assign(id, isAi ? 'self' : 'ai');
+          }}
         >
           {isAi ? TEAM.takeBack : TEAM.give(toolOf(id), hours(f.hours.ai))}
         </button>

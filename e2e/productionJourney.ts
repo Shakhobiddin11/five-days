@@ -86,7 +86,10 @@ export const nextAfterReview = (page: Page) =>
 
 export async function replayBackCase(page: Page) {
   await button(page, 'Назад в реконструкции').click();
-  await button(page, 'Показать после исправления').click();
+  await button(page, 'Найти причину').click();
+  await button(page, 'Применить исправление в реконструкции').click();
+  await button(page, 'Назад после исправления').click();
+  await button(page, 'Как было в проекте').click();
 }
 
 export const openReviewPlan = (page: Page) =>

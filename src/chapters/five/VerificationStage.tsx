@@ -45,8 +45,7 @@ export function VerificationStage({
   phase,
   findings,
   repaired,
-  recheckingFinding,
-  focusKey,
+  activeFinding,
   rechecking,
   onDeviceChange,
 }: {
@@ -54,8 +53,7 @@ export function VerificationStage({
   phase: InspectionPass;
   findings: readonly (StageFinding & { status: 'open' | 'accepted' })[];
   repaired?: TaggedMeasuredFinding;
-  recheckingFinding?: TaggedMeasuredFinding;
-  focusKey?: string;
+  activeFinding?: TaggedMeasuredFinding;
   rechecking: boolean;
   onDeviceChange: (device: PreviewState['device']) => void;
 }) {
@@ -66,10 +64,12 @@ export function VerificationStage({
   if (repaired && measuresDevice(repaired, preview.device)) {
     visible.unshift({ finding: repaired, status: 'repaired' });
   }
+  const activeOnDevice =
+    activeFinding && measuresDevice(activeFinding, preview.device);
   const focus =
-    recheckingFinding && measuresDevice(recheckingFinding, preview.device)
-      ? { finding: recheckingFinding, status: 'rechecking' as const }
-      : (visible.find(({ finding }) => finding.key === focusKey) ?? visible[0]);
+    rechecking && activeOnDevice
+      ? { finding: activeFinding, status: 'rechecking' as const }
+      : visible.find(({ finding }) => finding.key === activeFinding?.key);
   const notes = focus ? [stageNote(focus)] : [];
 
   useLayoutEffect(() => {
@@ -85,6 +85,8 @@ export function VerificationStage({
       // These annotations describe the visible product, never the measuring fixture.
       target.dataset.stageFinding = finding.key;
       target.dataset.stageFindingState = status;
+      if (finding.key === focus?.finding.key)
+        target.dataset.stageFindingActive = '';
       marked.push(target);
     }
 
@@ -92,21 +94,29 @@ export function VerificationStage({
       for (const target of marked) {
         delete target.dataset.stageFinding;
         delete target.dataset.stageFindingState;
+        delete target.dataset.stageFindingActive;
       }
     };
-  }, [visible]);
+  }, [focus?.finding.key, visible]);
+
+  const caption = rechecking
+    ? control.stageRechecking
+    : activeFinding && !activeOnDevice
+      ? control.stagePhoneFinding
+      : control.stage[phase];
 
   return (
     <div
       className={styles.stageProof}
       ref={frame}
       data-release-stage=""
+      data-stage-active-finding={focus?.finding.key}
       data-inspection-pass={phase}
     >
       <Stage
         preview={preview}
         label={control.stageLabel}
-        caption={rechecking ? control.stageRechecking : control.stage[phase]}
+        caption={caption}
         notes={notes}
         onDeviceChange={onDeviceChange}
       />

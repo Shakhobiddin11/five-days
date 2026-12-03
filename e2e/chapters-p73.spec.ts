@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { withRunQuery } from '../src/app/runUrl';
+import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
+import { fiveStory } from '../src/chapters/story/five.ru';
 import { TEAM } from '../src/chapters/story/two.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
 import { COPY } from '../src/content/copy.ru';
@@ -10,10 +11,13 @@ import {
   beginWeek,
   button,
   chapterHeadings,
+  expectFinaleOutcome,
   layerToggle,
   nextAfterReview,
+  openReviewPlan,
   openTitle,
   openingHeading,
+  replayBackCase,
   submitAssignments,
   submitLayers,
   submitScope,
@@ -53,6 +57,39 @@ test('opening keeps both paths available during assembly and replays the origina
   await expect(replay).toHaveCount(0);
   await expect(share).toHaveCount(1, { timeout: 8000 });
   await expect(replay).toBeVisible();
+});
+
+test('a first run can pass on every quality layer and choose an unchecked release', async ({
+  page,
+}) => {
+  await beginWeek(page);
+  await submitScope(page);
+  await submitAssignments(page);
+  await button(page, 'Пропустить реконструкцию').click();
+  await expect(nextAfterReview(page)).toBeEnabled();
+  await nextAfterReview(page).click();
+  await openTitle(page, 4, chapterHeadings[3]);
+  expect(
+    decodeRunQuery(new URL(page.url()).hash.split('?')[1]!).state.layers,
+  ).toEqual([]);
+  await submitLayers(page);
+
+  await expect(button(page, decisionCopy.run)).toBeEnabled();
+  await button(page, COPY.ship).click();
+  const confirmation = page.locator('[data-release-confirmation="unchecked"]');
+  await expect(confirmation).toBeVisible();
+  await expect(
+    button(page, fiveStory.control.checkFromConfirmation),
+  ).toBeFocused();
+  await button(page, decisionCopy.confirmShip).click();
+  await expectFinaleOutcome(page, 'unchecked');
+  await expect(page.locator('[data-result="forecast"]')).toBeVisible();
+  await expect(page.locator('[data-result="measured"]')).toHaveCount(0);
+  const released = decodeRunQuery(
+    new URL(page.url()).hash.split('?')[1]!,
+  ).state;
+  expect(released.layers).toEqual([]);
+  expect(released.preflightRun).toBe(false);
 });
 
 test('chapter 1: the brief builds the page and the reveal cites records', async ({
@@ -131,6 +168,23 @@ test('chapter 2: handing work to AI moves the card and marks the block', async (
   await expect(page.locator('main [data-draft]')).toHaveCount(0);
 });
 
+test('chapter 2 keeps keyboard focus on a task as it moves in both directions', async ({
+  page,
+}) => {
+  await beginWeek(page);
+  await submitScope(page);
+  const task = page.locator('[data-flip="core"]');
+  const delegate = task.getByRole('button', { name: /^Поручить Codex/ });
+  await delegate.focus();
+  await page.keyboard.press('Enter');
+  await expect(task).toHaveAttribute('data-executor', 'ai');
+  const takeBack = task.getByRole('button', { name: TEAM.takeBack });
+  await expect(takeBack).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(task).toHaveAttribute('data-executor', 'self');
+  await expect(delegate).toBeFocused();
+});
+
 test('the whole week reaches the recap without horizontal scroll', async ({
   page,
 }) => {
@@ -139,9 +193,8 @@ test('the whole week reaches the recap without horizontal scroll', async ({
   await noHorizontalScroll(page);
   await button(page, TEAM.allAi).click();
   await submitAssignments(page);
-  await button(page, 'Назад в реконструкции').click();
-  await button(page, 'Показать после исправления').click();
-  await button(page, 'К плану ревью').click();
+  await replayBackCase(page);
+  await openReviewPlan(page);
   await button(page, decisionCopy.skipReview).click();
   await nextAfterReview(page).click();
   await openTitle(page, 4, chapterHeadings[3]);

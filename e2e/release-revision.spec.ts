@@ -22,7 +22,7 @@ test('a revised release loses its old result and can ship a newly checked plan',
   await expect(
     page.getByRole('heading', { name: decisionCopy.resultHeading }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'К предыдущему дню' }).click();
+  await page.getByRole('button', { name: 'К предыдущей главе' }).click();
   await expect(page).toHaveURL(/#\/day\/4\?/);
   await openTitle(page, 4, chapterHeadings[3]);
   const mobile = layerToggle(page, 'mobile', 'Убрать');

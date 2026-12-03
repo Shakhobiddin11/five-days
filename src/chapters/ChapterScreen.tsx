@@ -62,7 +62,7 @@ export function ChapterScreen({
               props.dispatch({ type: 'GO_TO_STEP', step: previous })
             }
           >
-            К предыдущему дню
+            К предыдущей главе
           </button>
         </nav>
       )}

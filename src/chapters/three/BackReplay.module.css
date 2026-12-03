@@ -16,7 +16,8 @@
   background: var(--paper-2);
 }
 
-.case[data-back-replay='fixed'] .discovery {
+.case[data-phase='fixed'] .discovery,
+.case[data-phase='record'] .discovery {
   border-inline-start-color: var(--ok);
 }
 
@@ -55,12 +56,29 @@
 .browserBar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
+  min-block-size: calc(44px + 2 * var(--space-2));
   gap: var(--space-1) var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--ink);
   background: var(--paper-2);
+}
+
+.back {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: var(--space-2) var(--space-3);
+  gap: var(--space-1);
+}
+
+.location {
+  display: flex;
+  flex: 1 1 10rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  gap: var(--space-1) var(--space-2);
 }
 
 .browserBar code,
@@ -90,6 +108,10 @@
   animation: arrive var(--motion-standard) var(--ease);
 }
 
+.browser[data-correction-applied] .paper {
+  border-inline-start-color: var(--ink-2);
+}
+
 .screenTitle {
   display: block;
   overflow-wrap: anywhere;
@@ -99,8 +121,37 @@
 }
 
 .caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--rule);
+}
+
+.historyPatch {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.historyPatch strong {
+  color: var(--ink);
+}
+
+.skip {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 500 1rem/1.35 var(--font-sans);
+  letter-spacing: normal;
+  text-align: start;
+  text-decoration: underline;
+  text-transform: none;
+  cursor: pointer;
 }
 
 .trace {

@@ -18,6 +18,15 @@
   max-inline-size: 47rem;
 }
 
+.budget {
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.budget strong {
+  color: var(--ink);
+}
+
 .scanStrip {
   position: relative;
   display: flex;
@@ -62,14 +71,29 @@
 }
 
 .resolved {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
+  display: grid;
+  justify-items: start;
   gap: var(--space-2);
   padding: var(--space-3);
   border-inline-start: 2px solid var(--ok);
   background-color: var(--paper-2);
   color: var(--ink);
+}
+
+.resolved p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.activeFinding {
+  border-inline-start: 2px solid var(--signal-ink);
+  padding-inline-start: var(--space-2);
+}
+
+.releaseConfirmation {
+  border-inline-start: 2px solid var(--signal-ink);
 }
 
 .stageProof {
@@ -115,6 +139,11 @@
 .stageProof :global([data-stage-finding]) {
   outline: 2px solid var(--signal-ink);
   outline-offset: -2px;
+}
+
+.stageProof :global([data-stage-finding-active]) {
+  outline-width: 3px;
+  outline-offset: -3px;
 }
 
 .stageProof :global([data-stage-finding][data-source='layer:mobile']) {
