@@ -1,0 +1,978 @@
+/* P7.3 prototype — the existing editorial identity, brought to life.
+   Same tokens, type and palette; new compositions and meaningful motion. */
+
+.shell {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  padding: var(--space-4) clamp(16px, 4vw, 56px);
+  border-bottom: 1px solid var(--ink);
+}
+
+.wordmark {
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.badge,
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0;
+}
+
+.badge {
+  border: 1px dashed var(--ink-2);
+  padding: 2px 6px;
+}
+
+.topLink {
+  margin-left: auto;
+  color: var(--ink);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.chapters {
+  display: flex;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-2);
+}
+
+.chapters li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-bottom: 2px solid var(--rule);
+}
+
+.chapters li[aria-current='step'] {
+  color: var(--ink);
+  border-color: var(--signal);
+}
+
+@media (max-width: 899px) {
+  .chapterName {
+    display: none;
+  }
+  .chapters li[aria-current='step'] .chapterName {
+    display: inline;
+  }
+}
+
+@media (max-width: 599px) {
+  .badge,
+  .chapters {
+    display: none;
+  }
+}
+
+.main {
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  padding: 0 clamp(16px, 4vw, 56px) var(--space-16);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block: var(--space-6);
+}
+
+.linkButton {
+  font: inherit;
+  color: var(--signal-ink);
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.small {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+/* ---------- Opening ---------- */
+
+.opening {
+  display: grid;
+  gap: var(--space-10);
+  padding-top: var(--space-10);
+}
+
+@media (min-width: 1024px) {
+  .opening {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    align-items: start;
+    padding-top: var(--space-8);
+  }
+}
+
+.context {
+  margin: var(--space-1) 0 var(--space-4);
+  color: var(--ink-2);
+}
+
+.coldOpen {
+  font-size: clamp(1.875rem, 2.4vw + 0.75rem, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+  font-weight: 750;
+  margin: 0;
+  max-width: 22ch;
+}
+
+.coldOpen:focus {
+  outline: none;
+}
+
+.coldLine {
+  display: block;
+  animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.coldLine[data-line='0'] {
+  animation-delay: 100ms;
+}
+.coldLine[data-line='1'] {
+  animation-delay: 700ms;
+  color: var(--ink-2);
+}
+
+/* The promise lands last and is underlined by hand. */
+.coldLine[data-line='2'] {
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 94% / 0
+    0.12em;
+  animation:
+    fade 600ms ease-out 1300ms both,
+    underline 700ms ease-out 1900ms forwards;
+}
+
+.lead {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  max-width: 56ch;
+  margin: var(--space-4) 0 0;
+  animation: fade 600ms ease-out 1900ms both;
+}
+
+.how {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-4) 0 0;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  animation: fade 600ms ease-out 2500ms both;
+}
+
+.how li {
+  display: grid;
+  gap: 2px;
+  border-top: 2px solid var(--ink);
+  padding-top: var(--space-2);
+}
+
+.how span:last-child {
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.howN {
+  font-family: var(--font-mono);
+  color: var(--signal-ink);
+}
+
+.opening .actions {
+  margin-block: var(--space-6) var(--space-4);
+  animation: fade 600ms ease-out 2200ms both;
+}
+
+.honesty {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+  max-width: 60ch;
+  margin-top: var(--space-6);
+}
+
+.demo {
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .demo {
+    position: sticky;
+    top: var(--space-6);
+  }
+}
+
+.demoCaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: var(--space-3);
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+/* ---------- Stage (the product) ---------- */
+
+.stage {
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.stageScroll {
+  max-height: var(--stage-max, 68vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+  scrollbar-width: thin;
+}
+
+.demo .stageScroll {
+  --stage-max: 66vh;
+}
+
+:global(.p73-fresh) {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+  animation: arrive 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* ---------- Chapter title card ---------- */
+
+.titleCard {
+  position: relative;
+  min-height: calc(100vh - 90px);
+  display: grid;
+  align-content: center;
+  gap: var(--space-4);
+  overflow: hidden;
+  padding-block: var(--space-12);
+}
+
+.titleCard::before {
+  content: '01';
+  position: absolute;
+  right: -0.06em;
+  bottom: -0.2em;
+  font-size: clamp(12rem, 38vw, 34rem);
+  font-weight: 800;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--rule);
+  pointer-events: none;
+  animation: fade 1200ms ease-out both;
+}
+
+.chapterTitle {
+  position: relative;
+  font-size: clamp(3.5rem, 11vw, 9.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  margin: 0;
+  animation: rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both;
+}
+
+.chapterTitle:focus,
+.h1:focus {
+  outline: none;
+}
+
+.chapterLine {
+  position: relative;
+  font-size: clamp(1.125rem, 1.4vw + 0.6rem, 1.6rem);
+  max-width: 34ch;
+  margin: 0;
+  animation: rise 700ms ease-out both;
+}
+
+.chapterLine[data-line='0'] {
+  animation-delay: 800ms;
+}
+.chapterLine[data-line='1'] {
+  animation-delay: 1400ms;
+  color: var(--ink-2);
+}
+
+.titleCta {
+  justify-self: start;
+  margin-top: var(--space-6);
+  animation: fade 500ms ease-out 2000ms both;
+}
+
+/* ---------- Chapter layout ---------- */
+
+/* The product is always in view while the visitor decides: beside the
+   story on wide screens, pinned above it on phones. */
+.chapter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-top: var(--space-4);
+}
+
+.side {
+  order: -1;
+  display: grid;
+  gap: var(--space-3);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--paper);
+  margin-inline: calc(-1 * clamp(16px, 4vw, 56px));
+  padding: var(--space-2) clamp(16px, 4vw, 56px) var(--space-3);
+  border-bottom: 1px solid var(--ink);
+}
+
+.side > .stage {
+  --stage-max: 28vh;
+}
+
+.side > .journal {
+  display: none;
+}
+
+.chapter[data-phase='proof'] .side {
+  position: static;
+}
+
+.chapter[data-phase='proof'] .side > .stage {
+  --stage-max: 46vh;
+}
+
+.rulers {
+  display: grid;
+  gap: var(--space-2);
+}
+
+@media (min-width: 1024px) {
+  .chapter {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: var(--space-10);
+    padding-top: var(--space-8);
+  }
+  .side,
+  .chapter[data-phase='proof'] .side {
+    order: 0;
+    position: sticky;
+    top: var(--space-4);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    gap: var(--space-4);
+  }
+  .side > .stage,
+  .chapter[data-phase='proof'] .side > .stage {
+    --stage-max: calc(100vh - 300px);
+  }
+  .side > .journal {
+    display: block;
+  }
+  .side > .journal li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+.h1 {
+  font-size: var(--text-h1);
+  line-height: var(--leading-h1);
+  letter-spacing: var(--tracking-display);
+  margin: var(--space-3) 0 var(--space-3);
+  animation: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.explain {
+  max-width: 52ch;
+  margin: 0 0 var(--space-6);
+  animation: fade 500ms ease-out 200ms both;
+}
+
+/* Brief: a requirement is a line on paper that becomes part of the page. */
+.brief {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border-bottom: 1px solid var(--ink);
+}
+
+.requirement {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 2px var(--space-3);
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--ink);
+  padding: var(--space-3) var(--space-2);
+  cursor: pointer;
+  transition:
+    background var(--motion-micro),
+    box-shadow var(--motion-standard);
+}
+
+.requirement:hover {
+  background: var(--paper-2);
+}
+
+.requirement[aria-pressed='true'] {
+  box-shadow: inset 4px 0 0 var(--signal);
+}
+
+.reqSource {
+  grid-row: span 2;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-mono);
+  color: var(--ink-2);
+  padding-top: 3px;
+}
+
+.reqAsk {
+  font-weight: 600;
+}
+
+.reqBecomes {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-2);
+}
+
+.requirement[aria-pressed='true'] .reqBecomes {
+  color: var(--signal-ink);
+}
+
+.milestone {
+  border-left: 4px solid var(--ink);
+  padding: var(--space-2) 0 var(--space-2) var(--space-4);
+  animation: rise 500ms ease-out both;
+}
+
+.milestone p {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0 0 var(--space-4);
+}
+
+/* Ideas: pinned notes that tempt. Pressed, they lie flat in the plan. */
+.ideas {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+}
+
+.idea {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  align-content: start;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  padding: var(--space-4);
+  cursor: pointer;
+  box-shadow: 0 6px 14px -10px rgb(20 20 20 / 0.45);
+  transform: rotate(-0.8deg);
+  transition:
+    transform var(--motion-standard) cubic-bezier(0.2, 0.7, 0.2, 1),
+    background var(--motion-standard),
+    color var(--motion-standard),
+    box-shadow var(--motion-standard);
+}
+
+.ideas li:nth-child(even) .idea {
+  transform: rotate(0.9deg);
+}
+
+.idea:hover {
+  transform: rotate(0deg) translateY(-2px);
+}
+
+.idea[aria-pressed='true'] {
+  transform: none;
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  box-shadow: none;
+}
+
+.ideaGlyph::before {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.idea[data-idea='chat'] .ideaGlyph::before {
+  content: '?';
+}
+.idea[data-idea='scene3d'] .ideaGlyph::before {
+  content: '3D';
+}
+.idea[data-idea='darkTheme'] .ideaGlyph::before {
+  content: '◐';
+}
+.idea[data-idea='english'] .ideaGlyph::before {
+  content: 'EN';
+}
+.idea[data-idea='sound'] .ideaGlyph::before {
+  content: '♪';
+}
+.idea[data-idea='onboarding'] .ideaGlyph::before {
+  content: '▶';
+}
+
+.ideaHours {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--signal-ink);
+}
+
+.idea[aria-pressed='true'] .ideaHours {
+  color: var(--signal);
+}
+
+.ideaText {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.idea[aria-pressed='true'] .ideaText {
+  color: var(--evening);
+}
+
+.ideaState {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-mono);
+}
+
+.consequence {
+  min-height: 3em;
+  font-weight: 600;
+  margin: var(--space-4) 0;
+}
+
+/* ---------- Hour ruler ---------- */
+
+.ruler {
+  margin: 0;
+}
+
+.rulerHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  align-items: baseline;
+  margin-bottom: var(--space-4);
+}
+
+.overText {
+  color: var(--signal-ink);
+}
+
+.track {
+  position: relative;
+  height: 34px;
+  margin-block: 18px 22px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--rule) 0 1px,
+      transparent 1px calc(100% / 42)
+    ),
+    var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.segments {
+  display: flex;
+  height: 100%;
+}
+
+.segment {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  border-right: 2px solid var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  transform-origin: left center;
+  transition: flex-basis var(--motion-standard);
+}
+
+.segment[data-optional] {
+  background: var(--signal-ink);
+}
+
+.segment[data-fresh] {
+  animation: grow 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.spill {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--signal) 0 5px,
+    transparent 5px 10px
+  );
+  mix-blend-mode: multiply;
+  animation: fade 300ms ease-out both;
+}
+
+.ruler[data-over='true'] .track {
+  animation: nudge 420ms ease-in-out;
+}
+
+.budgetMark,
+.aiMark {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  pointer-events: none;
+}
+
+.budgetMark {
+  width: 2px;
+  background: var(--ink);
+}
+
+.budgetMark span,
+.aiMark span {
+  position: absolute;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+.budgetMark span {
+  bottom: 100%;
+  right: 4px;
+}
+
+.aiMark {
+  border-left: 2px dashed var(--signal-ink);
+  transition: left var(--motion-standard);
+}
+
+.aiMark span {
+  top: 100%;
+  left: 4px;
+  color: var(--signal-ink);
+}
+
+/* ---------- Journal ---------- */
+
+.journal {
+  border-top: 1px solid var(--ink);
+  padding-top: var(--space-2);
+}
+
+.journalList {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  display: grid;
+  gap: 4px;
+}
+
+.journalList li {
+  animation: slide 360ms ease-out both;
+}
+
+.journalList li:not(:first-child) {
+  color: var(--ink-2);
+}
+
+.journalList li[data-optional] {
+  color: var(--signal-ink);
+}
+
+/* ---------- End of chapter ---------- */
+
+.proofSheet {
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+  padding: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.proofLine {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.revealButton {
+  animation: fade 400ms ease-out 300ms both;
+}
+
+.reveal {
+  position: relative;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  padding: var(--space-6);
+  animation: stamp 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.reveal h2 {
+  font-size: var(--text-h2);
+  line-height: 1.1;
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+.reveal h2:focus {
+  outline: none;
+}
+
+.revealMeta {
+  margin: 0;
+}
+
+.mine {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mine li {
+  border-left: 2px solid var(--signal);
+  padding-left: var(--space-4);
+}
+
+.mine li p {
+  margin: 0;
+}
+
+.refs {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-2);
+  margin-top: 4px !important;
+}
+
+.ref {
+  color: var(--signal-ink);
+  display: inline-block;
+  min-height: 24px;
+}
+
+.modelWeek {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-small);
+}
+
+.verdict {
+  font-size: 1.125rem;
+  font-weight: 650;
+  margin: var(--space-6) 0;
+}
+
+.reason {
+  background: var(--ink);
+  color: var(--paper);
+  padding: var(--space-4) var(--space-6);
+}
+
+.reason .mono {
+  color: var(--signal);
+}
+
+.reasonText {
+  font-size: clamp(1.25rem, 1.4vw + 0.7rem, 1.75rem);
+  line-height: 1.15;
+  font-weight: 700;
+  margin: var(--space-2) 0 0;
+}
+
+.chronology {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+  margin: var(--space-4) 0 0;
+}
+
+.next {
+  margin-top: var(--space-10);
+  border-top: 2px solid var(--ink);
+  padding-top: var(--space-4);
+  animation: fade 500ms ease-out 600ms both;
+}
+
+.nextTitle {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: var(--space-2) 0;
+}
+
+/* ---------- Motion vocabulary ---------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes underline {
+  to {
+    background-size: 100% 0.12em;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0.2;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes nudge {
+  30% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.04) rotate(-1deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell *,
+  .shell *::before,
+  :global(.p73-fresh) {
+    animation: none !important;
+    transition: none !important;
+  }
+  .coldLine[data-line='2'] {
+    background-size: 100% 0.12em;
+  }
+}
+
+/* ---------- Your plan beside mine ---------- */
+
+.ruler[data-real='true'] .segment {
+  background: var(--ink-2);
+}
+
+.compare {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.compare .mono {
+  margin-right: var(--space-2);
+}
+
+.compare button {
+  font: inherit;
+  min-height: 44px;
+  min-width: 72px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.compare button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
