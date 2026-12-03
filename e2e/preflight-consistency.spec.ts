@@ -31,6 +31,39 @@ test('Day 5 reconciles actual DOM measurements by source and identifies model ru
 
   await page.goto('/#/day/5?' + withRunQuery('', state));
   await page.evaluate(() => document.fonts.ready);
+  const stage = page.getByRole('region', { name: 'Предрелизный макет' });
+  await expect(stage.locator('[data-preview]')).toHaveAttribute(
+    'data-device',
+    'phone',
+  );
+  await stage.getByRole('button', { name: 'Компьютер', exact: true }).click();
+  await expect(stage.locator('[data-preview]')).toHaveAttribute(
+    'data-device',
+    'desktop',
+  );
+
+  // Capture the short-lived fixtures as the real browser check mounts them.
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const host = document.querySelector('[data-preflight-measurement]');
+      const fixtures = host?.querySelectorAll<HTMLElement>(
+        '[data-preflight-device] > [data-preview]',
+      );
+      if (!host || fixtures?.length !== 2) return;
+      document.documentElement.dataset.preflightFixtures = JSON.stringify({
+        hidden: host.getAttribute('aria-hidden'),
+        fixtures: Array.from(fixtures, (fixture) => ({
+          device: fixture.dataset.device,
+          layoutWidth: fixture.clientWidth,
+          renderedWidth: fixture.getBoundingClientRect().width,
+          offscreen: fixture.getBoundingClientRect().right < 0,
+        })),
+      });
+      observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+
   const inspectLabel = 'Показать в макете';
   await expect(page.getByRole('button', { name: inspectLabel })).toHaveCount(0);
   await page.getByRole('button', { name: copy.run, exact: true }).click();
@@ -39,6 +72,28 @@ test('Day 5 reconciles actual DOM measurements by source and identifies model ru
   const ruleRows = results.locator('[data-finding-detection="rule"]');
   const unexpected = results.locator('[data-finding-detection="unexpected"]');
   await expect(results).toBeVisible();
+  expect(
+    JSON.parse(
+      (await page.locator('html').getAttribute('data-preflight-fixtures')) ??
+        'null',
+    ),
+  ).toEqual({
+    hidden: 'true',
+    fixtures: [
+      {
+        device: 'phone',
+        layoutWidth: 375,
+        renderedWidth: 375,
+        offscreen: true,
+      },
+      {
+        device: 'desktop',
+        layoutWidth: 1280,
+        renderedWidth: 1280,
+        offscreen: true,
+      },
+    ],
+  });
   await expect.poll(() => rowKeys(domRows)).toEqual(domKeys);
   await expect.poll(() => rowKeys(ruleRows)).toEqual(ruleKeys);
   await expect(unexpected).toHaveCount(0);
@@ -60,7 +115,7 @@ test('Day 5 reconciles actual DOM measurements by source and identifies model ru
   for (const [key, source] of [
     ['defect:core', 'defect:core'],
     ['missingLayer:mobile', 'layer:mobile'],
-  ]) {
+  ] as const) {
     const trigger = results
       .locator(`[data-finding-key="${key}"]`)
       .getByRole('button', { name: inspectLabel });
@@ -68,8 +123,15 @@ test('Day 5 reconciles actual DOM measurements by source and identifies model ru
     await expect(inspection).toBeVisible();
     await expect(inspection.locator('[data-inspection-target]')).toHaveCount(1);
     await expect(
-      inspection.locator('[data-inspection-target]'),
-    ).toHaveAttribute('data-inspection-target', source!);
+      inspection.locator(
+        '[data-frame-viewport="phone"] [data-inspection-target]',
+      ),
+    ).toHaveAttribute('data-inspection-target', source);
+    await expect(stage.locator('[data-preview]')).toHaveAttribute(
+      'data-device',
+      'desktop',
+    );
+    await expect(stage.locator('[data-inspection-target]')).toHaveCount(0);
     await expect(
       page.locator('[data-preflight-measurement] [data-inspection-target]'),
     ).toHaveCount(0);

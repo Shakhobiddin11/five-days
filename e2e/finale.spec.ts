@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { runHashChange } from '../src/app/router';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
+import { OPENING } from '../src/chapters/story/opening.ru';
+import { TEAM } from '../src/chapters/story/two.ru';
 import { AUTHOR } from '../src/content/author.ru';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
@@ -19,6 +21,18 @@ import { reducer } from '../src/engine/reducer';
 import { assembledFindings, hoursUsed } from '../src/engine/selectors';
 import type { RunState } from '../src/engine/types';
 import { finaleCopy as copy } from '../src/finale/finaleCopy.ru';
+import {
+  beginWeek,
+  button,
+  chapterHeadings,
+  layerToggle,
+  nextAfterReview,
+  openTitle,
+  openingHeading,
+  submitAssignments,
+  submitLayers,
+  submitScope,
+} from './productionJourney';
 
 const comparisonTitle = 'Ваша неделя / Моя неделя';
 
@@ -86,25 +100,21 @@ test('a clean journey made through the UI reaches a personalized finale', async 
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await observeRelease(page);
-  await page.goto('/#/');
-  await page.getByRole('button', { name: COPY.start, exact: true }).click();
-  const next = page.getByRole('button', { name: COPY.next, exact: true });
+  await beginWeek(page);
   const heading = page.getByRole('heading', { level: 1 });
-  await expect(heading).toHaveText(COPY.dayTitles[0]);
   const additions = FEATURES.filter(
     ({ id, mandatory }) => !mandatory && BALANCED_CLEAN.kept.includes(id),
   );
-  for (const { title } of additions) {
-    await page.getByRole('button', { name: title, exact: true }).click();
+  for (const { id } of additions) {
+    await page.locator(`[data-idea="${id}"]`).click();
   }
-  await next.click();
-  await expect(heading).toHaveText(COPY.dayTitles[1]);
-  const delegate = page.getByRole('radio', { name: /^AI/ });
+  await submitScope(page);
+  const delegate = button(page, /^Поручить .+ · /);
   await expect(delegate).toHaveCount(BALANCED_CLEAN.kept.length);
-  for (const choice of await delegate.all()) await choice.check();
-  await next.click();
+  await button(page, TEAM.allAi).click();
+  await submitAssignments(page);
 
-  await expect(heading).toHaveText(COPY.dayTitles[2]);
+  await expect(heading).toHaveText(chapterHeadings[2]);
   await details(page, 'Разобрать причину в коде').click();
   const featured = page.getByRole('region', { name: decisionCopy.featured });
   await expect(featured.getByText('РЕАЛЬНО', { exact: true })).toBeVisible();
@@ -138,14 +148,17 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   await details(page, decisionCopy.reviewSection).click();
   await expect(reviews).toHaveCount(BALANCED_CLEAN.reviewed.length);
   for (const review of await reviews.all()) await review.check();
-  await next.click();
-  await expect(heading).toHaveText(COPY.dayTitles[3]);
-  const layers = page.getByRole('checkbox');
-  await expect(layers).toHaveCount(BALANCED_CLEAN.layers.length);
-  for (const layer of await layers.all()) await layer.check();
-  await next.click();
+  await nextAfterReview(page).click();
+  await openTitle(page, 4, chapterHeadings[3]);
+  await expect(button(page, /: Добавить · /)).toHaveCount(
+    BALANCED_CLEAN.layers.length,
+  );
+  for (const layer of BALANCED_CLEAN.layers) {
+    await layerToggle(page, layer, 'Добавить').click();
+  }
+  await submitLayers(page);
 
-  await expect(heading).toHaveText(COPY.dayTitles[4]);
+  await expect(heading).toHaveText(chapterHeadings[4]);
   await page
     .getByRole('button', { name: decisionCopy.run, exact: true })
     .click();
@@ -315,7 +328,7 @@ test('the shortcut reaches hiring evidence directly and shares the canonical pro
     });
   });
   await page.goto('/#/');
-  await page.getByRole('button', { name: COPY.watch, exact: true }).click();
+  await button(page, OPENING.recruiter).click();
   await expect(page).toHaveURL(
     (url) => url.hash === runHash('finale', MY_WEEK),
   );
@@ -471,7 +484,7 @@ test('copies a canonical result link and offers a selected fallback when clipboa
     (address) => address.hash === '#/?source=p5&other=%2f',
   );
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.introHeadline,
+    openingHeading,
   );
 
   await page.goto(url);
@@ -508,7 +521,7 @@ test('a legacy release link opens the finale and replaces its history entry', as
   await page.goBack();
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.introHeadline,
+    openingHeading,
   );
   await page.goForward();
   await expect(page).toHaveURL((url) => url.hash === finale);
@@ -534,7 +547,7 @@ test('a reduced-motion release shows the result once after rapid activation', as
   await page.goBack();
   await expect(page).toHaveURL((url) => url.hash === day);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.dayTitles[4],
+    chapterHeadings[4],
   );
   await page.goForward();
   await expect(page).toHaveURL((url) => url.hash === finale);

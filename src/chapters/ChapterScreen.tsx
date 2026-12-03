@@ -1,39 +1,52 @@
-import type { ComponentType } from 'react';
-import { ChapterTitle, useSeen } from './kit';
-import { LegacyChapter } from './LegacyChapter';
+import { useEffect, useState, type ComponentType } from 'react';
+import { ChapterFive } from './five/Verification';
+import { ChapterTitle } from './kit';
 import { ChapterOne } from './one/ChapterOne';
 import { ChapterTwo } from './two/ChapterTwo';
+import { ChapterThree } from './three/ChapterThree';
 import { ChapterFour } from './four/ChapterFour';
 import { CHAPTER_TITLES, type ChapterNumber } from './story/chapters.ru';
 import type { ChapterProps } from './types';
 
-// Codex replaces 3 and 5 with src/chapters/{three,five} (CREATIVE-SPEC §7).
 const BODIES: Record<ChapterNumber, ComponentType<ChapterProps>> = {
   1: ChapterOne,
   2: ChapterTwo,
-  3: (props) => <LegacyChapter day={3} {...props} />,
+  3: ChapterThree,
   4: ChapterFour,
-  5: (props) => <LegacyChapter day={5} {...props} />,
+  5: ChapterFive,
 };
+
+const seenTitles = new Set<ChapterNumber>();
 
 /** Drop-in for <Day>: a once-only title card, then the chapter body. */
 export function ChapterScreen({
   day,
+  entering = false,
   ...props
-}: ChapterProps & { day: number }) {
+}: ChapterProps & { day: number; entering?: boolean }) {
   const n = (day >= 1 && day <= 5 ? day : 1) as ChapterNumber;
-  const [seen, markSeen] = useSeen(`chapter-${n}`);
+  const [restored] = useState(!entering);
+  const [showTitle, setShowTitle] = useState(
+    () =>
+      entering &&
+      !seenTitles.has(n) &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  useEffect(() => {
+    seenTitles.add(n);
+  }, [n]);
   const t = CHAPTER_TITLES[n];
-  if (!seen)
+  if (showTitle)
     return (
       <ChapterTitle
         n={n}
         title={t.title}
         lines={t.lines}
         cta={t.cta}
-        onOpen={markSeen}
+        onOpen={() => setShowTitle(false)}
       />
     );
   const Body = BODIES[n];
-  return <Body {...props} />;
+  const bodyProps = { ...props, restored };
+  return <Body {...bodyProps} />;
 }

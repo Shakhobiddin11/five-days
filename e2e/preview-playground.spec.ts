@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COPY } from '../src/content/copy.ru';
+import { OPENING } from '../src/chapters/story/opening.ru';
 import { FEATURE_IDS, LAYER_IDS } from '../src/engine/types';
 
 const devPort = Number(process.env.FIVE_DAYS_E2E_DEV_PORT ?? 4174);
@@ -219,7 +219,11 @@ test('production does not expose the development playground route', async ({
 }) => {
   await page.goto('/#/dev/preview');
   await expect(
-    page.getByRole('heading', { name: COPY.introHeadline }),
+    page.getByRole('heading', {
+      level: 1,
+      name: OPENING.lines.join(' '),
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Сборка превью' }),

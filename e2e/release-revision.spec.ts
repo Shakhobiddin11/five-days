@@ -6,6 +6,7 @@ import { decisionCopy } from '../src/content/decisionsCopy.ru';
 import { BALANCED_CLEAN } from '../src/engine/presets';
 import { reducer } from '../src/engine/reducer';
 import { finaleCopy } from '../src/finale/finaleCopy.ru';
+import { chapterHeadings, layerToggle, openTitle } from './productionJourney';
 
 test('a revised release loses its old result and can ship a newly checked plan', async ({
   page,
@@ -23,9 +24,10 @@ test('a revised release loses its old result and can ship a newly checked plan',
   ).toBeVisible();
   await page.getByRole('button', { name: 'К предыдущему дню' }).click();
   await expect(page).toHaveURL(/#\/day\/4\?/);
-  const mobile = page.getByRole('checkbox', { name: /^Мобильная адаптация/ });
-  await expect(mobile).toBeChecked();
-  await mobile.uncheck();
+  await openTitle(page, 4, chapterHeadings[3]);
+  const mobile = layerToggle(page, 'mobile', 'Убрать');
+  await expect(mobile).toHaveAttribute('aria-pressed', 'true');
+  await mobile.click();
   await expect
     .poll(() => restore().state)
     .toMatchObject({

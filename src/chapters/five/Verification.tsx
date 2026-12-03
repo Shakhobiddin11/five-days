@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Provenance } from '../../components/Provenance';
 import { COPY } from '../../content/copy.ru';
 import { decisionCopy as copy } from '../../content/decisionsCopy.ru';
@@ -9,6 +9,7 @@ import {
   activeDefects,
   hoursLeft,
   predictedFindings,
+  previewState,
 } from '../../engine/selectors';
 import {
   CHECK_IDS,
@@ -19,10 +20,12 @@ import {
 import { budgetReason } from '../../journey/FlawHunt';
 import styles from '../../journey/Days345.module.css';
 import { runPreflight, type PreflightFinding } from '../../qa/runPreflight';
+import { ChapterLayout, Reveal, Situation, Stage } from '../kit';
+import parts from '../parts.module.css';
+import { fiveStory } from '../story/five.ru';
+import type { ChapterProps } from '../types';
 import { InspectionProof, type TaggedMeasuredFinding } from './InspectionProof';
 import proofStyles from './Verification.module.css';
-
-type DecisionsProps = { state: RunState; dispatch: Dispatch<Action> };
 
 type MeasurementRequest = {
   planKey: string;
@@ -44,7 +47,7 @@ function measurementKey(state: RunState) {
   ]);
 }
 
-function usePreflightResult({ state, dispatch }: DecisionsProps) {
+function usePreflightResult({ state, dispatch }: ChapterProps) {
   const planKey = measurementKey(state);
   const checked = state.preflightRun;
   const [snapshot, setSnapshot] = useState({ planKey, checked, id: 0 });
@@ -247,13 +250,9 @@ const CHECK_GROUPS: readonly {
   },
 ];
 
-export function Day5Decisions({
-  state,
-  dispatch,
-  onRelease,
-}: DecisionsProps & {
-  onRelease: (findings?: readonly PreflightFinding[]) => void;
-}) {
+export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
   const preflight = usePreflightResult({ state, dispatch });
   const left = hoursLeft(state);
   const [inspection, setInspection] = useState<{
@@ -317,6 +316,14 @@ export function Day5Decisions({
   );
 
   const isConfirming = confirmation && unresolved > 0;
+  const phase = preflight.pending
+    ? 'scanning'
+    : findings
+      ? 'recorded'
+      : 'ready';
+  useLayoutEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, []);
   useEffect(() => {
     if (isConfirming) confirmButton.current?.focus();
     else if (wasConfirming.current) releaseButton.current?.focus();
@@ -335,7 +342,12 @@ export function Day5Decisions({
 
   function release() {
     if (unresolved > 0) setConfirmation(true);
-    else onRelease(findings);
+    else ship();
+  }
+
+  function ship() {
+    if (onRelease) onRelease(findings);
+    else dispatch({ type: 'RELEASE' });
   }
 
   function accept(finding: PreflightFinding) {
@@ -418,14 +430,16 @@ export function Day5Decisions({
     </div>
   );
 
-  return (
+  const story = (
     <div className={styles.group}>
+      <h1 tabIndex={-1} ref={heading} className={parts.h1}>
+        Можно ли выпускать?
+      </h1>
+      <Situation {...fiveStory.situation} />
       <section
         className={proofStyles.inspectionIntro}
         aria-labelledby="inspection-intro-title"
-        data-inspection-pass={
-          preflight.pending ? 'scanning' : findings ? 'recorded' : 'ready'
-        }
+        data-inspection-pass={phase}
       >
         <p className={proofStyles.eyebrow}>Перед выпуском</p>
         <h2 id="inspection-intro-title">
@@ -568,6 +582,12 @@ export function Day5Decisions({
           </div>
         </div>
       )}
+      {findings && (
+        <Reveal
+          {...fiveStory.proof}
+          verdict={copy.resultStatus(unresolved, acceptedTotal)}
+        />
+      )}
       {isConfirming ? (
         <div className={styles.card}>
           <p role="status">
@@ -580,7 +600,7 @@ export function Day5Decisions({
               type="button"
               className="button"
               ref={confirmButton}
-              onClick={() => onRelease(findings)}
+              onClick={ship}
             >
               {copy.confirmShip}
             </button>
@@ -613,5 +633,23 @@ export function Day5Decisions({
         onClose={() => setInspection(null)}
       />
     </div>
+  );
+
+  return (
+    <ChapterLayout
+      kicker="Глава 5 из 5 · Выпуск"
+      story={story}
+      product={
+        <div className={proofStyles.stageProof} data-inspection-pass={phase}>
+          <Stage
+            preview={previewState(state, device)}
+            label="Предрелизный макет"
+            caption="Модель · Макет перед выпуском"
+            onDeviceChange={setDevice}
+          />
+          <span className={proofStyles.stageTrace} aria-hidden="true" />
+        </div>
+      }
+    />
   );
 }

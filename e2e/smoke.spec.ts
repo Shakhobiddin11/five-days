@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { withRunQuery } from '../src/app/runUrl';
+import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
+import { OPENING } from '../src/chapters/story/opening.ru';
+import { TEAM } from '../src/chapters/story/two.ru';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
 import { FEATURES } from '../src/content/scenario.ru';
@@ -11,68 +13,79 @@ import {
   createRun,
 } from '../src/engine/presets';
 import { reducer } from '../src/engine/reducer';
-import { minBuildHours } from '../src/engine/selectors';
+import { hoursUsed } from '../src/engine/selectors';
 import { STEP_IDS, type RunState } from '../src/engine/types';
+import {
+  beginWeek,
+  button,
+  chapterHeadings,
+  confirmAssignments,
+  layerToggle,
+  nextAfterReview,
+  openTitle,
+  openingHeading,
+  submitAssignments,
+  submitLayers,
+  submitScope,
+} from './productionJourney';
 
 const saved = (path: string, state: RunState, query = '') =>
   '#' + path + '?' + withRunQuery(query, state);
 const opaqueQuery = 'x=%2f&x=a%20b&debug=%25%zz';
 const cleanRelease = reducer(BALANCED_CLEAN, { type: 'RELEASE' });
 
-const nextButton = (page: Page) =>
-  page.getByRole('button', { name: COPY.next, exact: true });
-
 test('Intro → five days → Finale with choice gates and browser history', async ({
   page,
 }) => {
-  await page.goto('/#/');
+  await beginWeek(page);
   const heading = page.getByRole('heading', { level: 1 });
-  await expect(heading).toHaveText(COPY.introHeadline);
-  await page.getByRole('button', { name: COPY.start, exact: true }).click();
 
   await expect(page).toHaveURL(/#\/day\/1\?run=v1\./);
-  await expect(heading).toHaveText(COPY.dayTitles[0]);
-  const chat = page.getByRole('button', {
-    name: 'AI-чат с посетителем',
-    exact: true,
-  });
+  const chat = page.locator('[data-idea="chat"]');
   await expect(chat).toHaveAttribute('aria-pressed', 'false');
-  for (const { title } of FEATURES.filter(({ mandatory }) => !mandatory)) {
-    await page.getByRole('button', { name: title, exact: true }).click();
+  for (const { id } of FEATURES.filter(({ mandatory }) => !mandatory)) {
+    await page.locator(`[data-idea="${id}"]`).click();
   }
   await expect(chat).toHaveAttribute('aria-pressed', 'true');
   await chat.click();
   await expect(chat).toHaveAttribute('aria-pressed', 'false');
-  await nextButton(page).click();
+  await submitScope(page);
 
   await expect(page).toHaveURL(/#\/day\/2\?run=v1\./);
-  await expect(heading).toHaveText(COPY.dayTitles[1]);
-  await expect(nextButton(page)).toBeDisabled();
+  await expect(heading).toHaveText(chapterHeadings[1]);
+  await expect(confirmAssignments(page)).toBeDisabled();
   await expect(
-    page.getByRole('banner').getByText(/^Перерасход /),
+    page.getByRole('status').filter({ hasText: /Сверх бюджета на/ }),
   ).toBeVisible();
 
-  const ai = page.getByRole('radio', { name: /^AI/ });
+  const ai = button(page, /^Поручить .+ · /);
   await expect(ai).toHaveCount(11);
-  await ai.first().check();
+  await ai.first().click();
+  const assigned = decodeRunQuery(
+    new URL(page.url()).hash.split('?')[1]!,
+  ).state;
+  expect(Object.values(assigned.executors)).toContain('ai');
   await page.goBack();
   await expect(page).toHaveURL(/#\/day\/1\?run=v1\./);
   await expect(chat).toHaveAttribute('aria-pressed', 'false');
   await page.goForward();
   await expect(page).toHaveURL(/#\/day\/2\?run=v1\./);
-  await expect(ai.first()).toBeChecked();
-  for (const option of await ai.all()) await option.check();
-  await nextButton(page).click();
+  await expect(ai).toHaveCount(10);
+  expect(decodeRunQuery(new URL(page.url()).hash.split('?')[1]!).state).toEqual(
+    assigned,
+  );
+  await button(page, TEAM.allAi).click();
+  await submitAssignments(page);
 
-  await expect(heading).toHaveText(COPY.dayTitles[2]);
-  await expect(nextButton(page)).toBeDisabled();
+  await expect(heading).toHaveText(chapterHeadings[2]);
+  await expect(nextAfterReview(page)).toBeDisabled();
   await page.getByRole('button', { name: decisionCopy.skipReview }).click();
-  await expect(nextButton(page)).toBeEnabled();
-  await nextButton(page).click();
+  await expect(nextAfterReview(page)).toBeEnabled();
+  await nextAfterReview(page).click();
 
-  await expect(heading).toHaveText(COPY.dayTitles[3]);
-  await nextButton(page).click();
-  await expect(heading).toHaveText(COPY.dayTitles[4]);
+  await openTitle(page, 4, chapterHeadings[3]);
+  await submitLayers(page);
+  await expect(heading).toHaveText(chapterHeadings[4]);
   await page
     .getByRole('button', { name: decisionCopy.run, exact: true })
     .click();
@@ -87,7 +100,7 @@ test('Intro → five days → Finale with choice gates and browser history', asy
 
 test('skip path lands on Finale', async ({ page }) => {
   await page.goto('/#/');
-  await page.getByRole('button', { name: COPY.watch, exact: true }).click();
+  await button(page, OPENING.recruiter).click();
   await expect(page).toHaveURL(/#\/finale(?:\?|$)/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Разбор проекта',
@@ -153,7 +166,7 @@ for (const [label, query] of [
 
     await page.goBack();
     await expect(page).toHaveURL((url) => url.hash === day);
-    await expect(heading).toHaveText(COPY.dayTitles[4]);
+    await expect(heading).toHaveText(chapterHeadings[4]);
 
     await page.goForward();
     await expect(page).toHaveURL((url) => url.hash === finale);
@@ -191,8 +204,8 @@ test('menu opens by keyboard, traps focus, closes with Escape and returns focus'
 });
 
 const journeyRoutes = [
-  ['#/', COPY.introHeadline],
-  ...COPY.dayTitles.map((heading, index) => {
+  ['#/', openingHeading],
+  ...chapterHeadings.map((heading, index) => {
     const day = index + 1;
     return [
       saved('/day/' + day, { ...ALL_AI_NO_REVIEW, step: STEP_IDS[day]! }),
@@ -264,40 +277,33 @@ for (const width of [320, 375]) {
   }
 }
 
-test('mobile preview sheet traps focus and closes with Escape and browser Back', async ({
+test('mobile Stage expands inline by keyboard without adding a history entry', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/#/');
   const hash = saved('/day/1', { ...ALL_SELF_MIN, step: 'day1' });
   await page.goto('/' + hash);
-  const trigger = page.getByRole('button', {
-    name: 'Открыть макет',
-    exact: true,
-  });
-  const dialog = page.getByRole('dialog', { name: COPY.preview });
-  const close = dialog.getByRole('button', { name: 'Свернуть превью' });
-  const desktopOption = dialog.getByRole('button', { name: 'Компьютер' });
-  await trigger.click();
-  await expect(dialog).toBeVisible();
-  await expect(close).toBeFocused();
-  expect(await page.evaluate(() => document.body.style.overflow)).toBe(
-    'hidden',
-  );
-  await page.keyboard.press('Shift+Tab');
-  await expect(desktopOption).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(close).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(dialog).not.toBeVisible();
-  await expect(trigger).toBeFocused();
+  const stage = page.getByRole('region', { name: 'Ваш продукт' });
+  const expand = stage.getByRole('button', { name: 'Вся страница' });
+  const pageWindow = stage.locator('[data-expanded]');
+  await expand.focus();
+  await page.keyboard.press('Enter');
+  const collapse = stage.getByRole('button', { name: 'Свернуть' });
+  await expect(pageWindow).toBeVisible();
+  await expect(collapse).toBeFocused();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
-
-  await trigger.click();
-  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(pageWindow).toHaveCount(0);
+  await expect(expand).toBeFocused();
+  await expand.click();
   await page.goBack();
-  await expect(dialog).not.toBeVisible();
-  await expect(trigger).toBeFocused();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(pageWindow).toHaveCount(0);
+  await page.goForward();
   await expect(page).toHaveURL((url) => url.hash === hash);
+  await expect(expand).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('budget and preview show the effect of a scope decision', async ({
@@ -306,23 +312,24 @@ test('budget and preview show the effect of a scope decision', async ({
   await page.setViewportSize({ width: 1366, height: 768 });
   const state: RunState = { ...createRun(), step: 'day1', furthest: 'day1' };
   await page.goto('/' + saved('/day/1', state));
-  const rail = page.locator('[data-model-budget-rail]');
-  const fill = () =>
-    rail.evaluate((element) =>
-      Number(element.style.getPropertyValue('--budget-used')),
-    );
-  await expect.poll(fill).toBeCloseTo(minBuildHours(state) / 30);
-  const dock = page.getByRole('complementary', { name: COPY.preview });
-  await expect(dock.locator('[data-preview-block="chat"]')).toHaveCount(1);
-  const scopeChoice = page.getByRole('button', {
-    name: 'AI-чат с посетителем',
-    exact: true,
-  });
-  await scopeChoice.click();
+  const hours = page
+    .getByRole('figure')
+    .filter({ hasText: 'Часы недели · вручную' });
+  await expect(hours).toContainText(
+    new RegExp(`\\b${hoursUsed(state)}\\s*ч из 30\\s*ч`),
+  );
+  const stage = page.getByRole('region', { name: 'Ваш продукт' });
+  await expect(stage.locator('[data-preview-block="chat"]')).toHaveCount(1);
+  const chat = page.locator('[data-idea="chat"]');
+  await chat.click();
   const changed = reducer(state, { type: 'TOGGLE_FEATURE', feature: 'chat' });
-  await expect.poll(fill).toBeCloseTo(minBuildHours(changed) / 30);
-  await expect(dock.getByRole('status')).toHaveText('Убран блок «AI-чат»');
-  await expect(dock.locator('[data-preview-block="chat"]')).toHaveCount(0);
+  await expect(hours).toContainText(
+    new RegExp(`\\b${hoursUsed(changed)}\\s*ч из 30\\s*ч`),
+  );
+  await expect(page.getByRole('status')).toContainText(
+    'AI-чат с посетителем» убран',
+  );
+  await expect(stage.locator('[data-preview-block="chat"]')).toHaveCount(0);
 
   await page.evaluate(
     (hash) => {
@@ -330,91 +337,96 @@ test('budget and preview show the effect of a scope decision', async ({
     },
     saved('/day/1', state),
   );
-  await expect(dock.locator('[data-preview-block="chat"]')).toHaveCount(1);
-  await expect(dock.getByRole('status')).toBeEmpty();
+  await expect(stage.locator('[data-preview-block="chat"]')).toHaveCount(1);
+  await expect(hours).toContainText(
+    new RegExp(`\\b${hoursUsed(state)}\\s*ч из 30\\s*ч`),
+  );
 });
 
-test('mobile preview gives current budget and model-based styling context', async ({
+test('mobile budget and quality controls explain their effect on the product', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const day2: RunState = { ...createRun(), step: 'day2', furthest: 'day2' };
   await page.goto('/' + saved('/day/2', day2));
-  const peek = page.getByRole('button', { name: 'Открыть макет', exact: true });
-  await expect(peek).toHaveAccessibleDescription('План пока выходит за бюджет');
-  await page
-    .getByRole('button', { name: 'Поручить всё AI', exact: true })
-    .click();
-  await expect(peek).toHaveAccessibleDescription('Структура сайта собрана');
+  const budget = page
+    .getByRole('status')
+    .filter({ hasText: /Долг на проверку|Проверять нечего/ });
+  await expect(budget).toContainText('Сверх бюджета');
+  await button(page, TEAM.allAi).click();
+  await expect(budget).toContainText('Долг на проверку: 12');
+  await expect(confirmAssignments(page)).toBeEnabled();
 
   await page.goto('/' + saved('/day/4', { ...ALL_AI_NO_REVIEW, step: 'day4' }));
-  await expect(peek).toHaveAccessibleDescription(
-    'Черновой стиль · без дизайн-системы',
-  );
-  await peek.click();
-  const dialog = page.getByRole('dialog', { name: COPY.preview });
   await expect(
-    dialog.getByText(/В модели ещё не включена дизайн-система/),
+    page.getByText(
+      'Слева блоки как будто из разных сайтов, справа — одна система.',
+    ),
   ).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await page.getByRole('checkbox', { name: /^Дизайн-система/ }).check();
-  await expect(peek).toHaveAccessibleDescription(
-    'Добавлен слой «Дизайн-система»',
-  );
-  await expect(page.locator('[data-preview-proof]')).toBeHidden();
-  await peek.click();
-  await expect(dialog.getByText(/Функции и оформление собраны/)).toBeVisible();
-  await expect(dialog.locator('[data-preview]')).toHaveAttribute(
+  const comparison = page.getByRole('slider', { name: 'Граница до и после' });
+  await comparison.focus();
+  await page.keyboard.press('Home');
+  await expect(comparison).toHaveValue('0');
+  await expect(page.locator('[data-after] [data-preview]')).toHaveAttribute(
     'data-layer-design',
     'on',
   );
+  await expect(
+    page.locator('[data-preview][data-layer-design="off"]'),
+  ).toHaveCount(1);
+  const addDesign = layerToggle(page, 'design', 'Добавить');
+  await expect(addDesign).toHaveAttribute('aria-pressed', 'false');
+  await addDesign.click();
+  await expect(layerToggle(page, 'design', 'Убрать')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('status')).toContainText(
+    'Дизайн-система» в релизе',
+  );
 });
 
-test('expanded desktop preview is readable and preserves the logical viewport', async ({
+test('expanded Stage is readable and preserves the logical viewport', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  const hash = saved('/day/4', { ...BALANCED_CLEAN, step: 'day4' });
+  const hash = saved('/day/5', BALANCED_CLEAN);
   await page.goto('/' + hash);
-  const trigger = page.getByRole('button', { name: 'Увеличить макет' });
-  const dock = page.locator('[data-frame-viewport="desktop"]');
-  const dockWidth = (await dock.boundingBox())!.width;
-  await trigger.click();
-  const dialog = page.getByRole('dialog', { name: COPY.preview });
-  const expanded = dialog.locator('[data-frame-viewport="desktop"]');
+  const stage = page.getByRole('region', { name: 'Предрелизный макет' });
+  await stage.getByRole('button', { name: 'Компьютер' }).click();
+  const desktop = stage.locator('[data-frame-viewport="desktop"]');
+  const expand = stage.getByRole('button', { name: 'Вся страница' });
+  const expanded = stage.locator('[data-expanded]');
+  await expect(desktop).toBeVisible();
+  const closedHeight = desktop.locator('xpath=ancestor::section').first();
+  const initialHeight = (await closedHeight.boundingBox())!.height;
+  await expand.click();
   await expect(expanded).toBeVisible();
   await expect
-    .poll(async () => (await expanded.boundingBox())?.width)
-    .toBeGreaterThan(900);
-  expect((await expanded.boundingBox())!.width).toBeGreaterThan(dockWidth * 2);
+    .poll(async () => (await closedHeight.boundingBox())?.height)
+    .toBeGreaterThan(initialHeight);
   expect(
-    await expanded.evaluate((element) => (element as HTMLElement).offsetWidth),
+    await desktop.evaluate((element) => (element as HTMLElement).offsetWidth),
   ).toBe(1280);
-  await expect(expanded.locator('[data-preview]')).toHaveAttribute('inert', '');
-  await page.keyboard.press('Escape');
-  await expect(trigger).toBeFocused();
-  await trigger.click();
+  await expect(desktop.locator('[data-preview]')).toHaveAttribute('inert', '');
   await page.setViewportSize({ width: 375, height: 812 });
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(
-    page.getByRole('button', { name: 'Открыть макет', exact: true }),
-  ).toBeFocused();
+  await expect(expanded).toBeVisible();
+  expect(
+    await desktop.evaluate((element) => (element as HTMLElement).offsetWidth),
+  ).toBe(1280);
+  await stage.getByRole('button', { name: 'Свернуть' }).click();
+  await expect(expand).toBeFocused();
   await expect(page).toHaveURL((url) => url.hash === hash);
 });
 
-test('mobile keyboard focus clears the sticky header and preview dock', async ({
+test('mobile keyboard focus clears the sticky header while navigating ideas', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/' + saved('/day/1', { ...ALL_SELF_MIN, step: 'day1' }));
-  const scene = page.getByRole('button', {
-    name: '3D-сцена на главной',
-    exact: true,
-  });
-  const theme = page.getByRole('button', { name: 'Тёмная тема', exact: true });
+  const scene = page.locator('[data-idea="scene3d"]');
+  const theme = page.locator('[data-idea="darkTheme"]');
   await scene.focus();
   await page.keyboard.press('Tab');
   await expect(theme).toBeFocused();
@@ -425,9 +437,7 @@ test('mobile keyboard focus clears the sticky header and preview dock', async ({
     );
   };
   expect(await theme.evaluate(focusedCenterIsVisible)).toBe(true);
-  await page
-    .getByRole('button', { name: 'Английская версия', exact: true })
-    .scrollIntoViewIfNeeded();
+  await page.locator('[data-idea="english"]').scrollIntoViewIfNeeded();
   await page.keyboard.press('Shift+Tab');
   await expect(scene).toBeFocused();
   expect(await scene.evaluate(focusedCenterIsVisible)).toBe(true);
@@ -440,12 +450,12 @@ test('opaque query survives navigation, menu, reload and release; unknown routes
   const day3 = reducer(day2, { type: 'ADVANCE' });
   const heading = page.getByRole('heading', { level: 1 });
   await page.goto('/' + saved('/day/2', day2, opaqueQuery));
-  await nextButton(page).click();
+  await submitAssignments(page);
   await expect(page).toHaveURL(
     (url) => url.hash === saved('/day/3', day3, opaqueQuery),
   );
   await page.reload();
-  await expect(heading).toHaveText(COPY.dayTitles[2]);
+  await expect(heading).toHaveText(chapterHeadings[2]);
   await page.getByRole('button', { name: COPY.menu, exact: true }).click();
   await page.getByRole('link', { name: COPY.workflow, exact: true }).click();
   await expect(page).toHaveURL(
@@ -462,7 +472,7 @@ test('opaque query survives navigation, menu, reload and release; unknown routes
     (url) => url.hash === saved('/finale', cleanRelease, opaqueQuery),
   );
   await page.goto('/#/day/99');
-  await expect(heading).toHaveText(COPY.introHeadline);
+  await expect(heading).toHaveText(openingHeading);
 });
 
 test('route guards redirect a day beyond the unlocked step and release without a run', async ({
@@ -472,16 +482,16 @@ test('route guards redirect a day beyond the unlocked step and release without a
   await page.goto('/' + saved('/day/5', day2));
   await expect(page).toHaveURL((url) => url.hash === saved('/day/2', day2));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.dayTitles[1],
+    chapterHeadings[1],
   );
   await page.goto('/#/release');
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.introHeadline,
+    openingHeading,
   );
   await page.goto('/#/day/5?run=v1.invalid');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.introHeadline,
+    openingHeading,
   );
   await expect(
     page.getByText('Ссылка устарела. Можно начать новую симуляцию.'),
