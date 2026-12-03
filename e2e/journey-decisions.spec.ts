@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
 import { fiveStory } from '../src/chapters/story/five.ru';
+import { POLISH } from '../src/chapters/story/four.ru';
 import { LAYER_BY_ID } from '../src/content/scenario.ru';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
@@ -160,6 +161,7 @@ test('scope estimates and bulk assignments reflect reversible visitor choices', 
   const assigned = page.locator('[data-flip][data-executor="ai"]');
   const manual = page.locator('[data-flip][data-executor="self"]');
   await expect(confirm).toBeDisabled();
+  await expect(confirm).toHaveAccessibleDescription(/Сверх бюджета на 11,5/);
   await expect(
     page.getByRole('status').filter({ hasText: /Сверх бюджета на 11,5/ }),
   ).toBeVisible();
@@ -380,9 +382,7 @@ test('quality controls compare preview geometry and recover the same model budge
   const day4: RunState = { ...BALANCED_CLEAN, step: 'day4', furthest: 'day4' };
   await page.goto(route(4, day4));
   await page.getByRole('button', { name: /^Мобильная адаптация(?!:)/ }).click();
-  await expect(
-    page.getByText('Демонстрация слоя: Мобильная адаптация'),
-  ).toBeVisible();
+  await expect(page.getByText('Сравнение · Мобильная адаптация')).toBeVisible();
   const comparison = page.locator('figure[data-mode="side"]');
   const switcher = comparison.getByRole('group', { name: 'Показать страницу' });
   const before = comparison.locator(
@@ -445,6 +445,50 @@ test('quality controls compare preview geometry and recover the same model budge
   await expect(remove).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => hoursUsed(runAt(page))).toBe(28);
   await expect.poll(() => runAt(page).layers.includes('mobile')).toBe(true);
+});
+
+test('an unaffordable layer leaves the release unchanged and explains how to continue', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const day4: RunState = {
+    ...ALL_SELF_MIN,
+    kept: [...ALL_SELF_MIN.kept, 'chat', 'darkTheme', 'sound'],
+    step: 'day4',
+    furthest: 'day4',
+  };
+  expect(hoursUsed(day4)).toBe(30);
+  await page.goto(route(4, day4));
+  await page.getByRole('button', { name: /^Мобильная адаптация(?!:)/ }).click();
+  const comparison = page.locator('figure[data-mode="side"]');
+  await expect(comparison).toHaveAttribute('data-current', 'before');
+  const add = layerToggle(page, 'mobile', 'Добавить');
+  await add.scrollIntoViewIfNeeded();
+  if (await add.isEnabled()) await add.press('Enter');
+  const reason = page
+    .getByText(
+      /столько уже не осталось|не хватает часов|не помещается в бюджет|превысит бюджет|не укладывается в бюджет/i,
+    )
+    .first();
+  await expect(reason).toBeInViewport();
+  await expect
+    .poll(() =>
+      reason.evaluate((element) => element.getBoundingClientRect().height),
+    )
+    .toBeGreaterThan(10);
+  await expect(add).toHaveAttribute('aria-pressed', 'false');
+  await expect(comparison).toHaveAttribute('data-current', 'before');
+  const switcher = comparison.getByRole('group', { name: POLISH.switch });
+  await switcher.getByRole('button', { name: POLISH.after }).click();
+  await expect(
+    comparison.locator('[data-side="after"] [data-preview]'),
+  ).toBeVisible();
+  await expect(comparison).toHaveAttribute('data-current', 'before');
+  expect(runAt(page).layers).toEqual([]);
+  await expect(
+    page.getByRole('button', { name: POLISH.confirm, exact: true }),
+  ).toBeEnabled();
 });
 
 test('the visual review can be included in the plan without opening code', async ({

@@ -17,53 +17,90 @@
 
 .proofs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
+  border-bottom: 1px solid var(--ink);
+}
+
+/* One row per chapter: the visitor's decision beside the real one, so the
+   comparison reads across, and every row is as tall as its words. */
+.proof,
+.proofHead {
+  display: grid;
+  grid-template-columns: minmax(9rem, 2fr) minmax(0, 5fr) minmax(0, 5fr);
+  gap: var(--space-2) var(--space-5);
+  align-items: start;
+}
+
+.proofHead {
+  padding-block: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
 }
 
 .proof {
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--ink);
+}
+
+.proof dl {
+  display: contents;
+}
+
+.proof dl > div {
   display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  border: 1px solid var(--ink);
-  background: var(--paper);
-  padding: var(--space-3);
+  gap: var(--space-1);
+  min-width: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-recap-revealed] .proof {
-    animation: proof-entry var(--m-arrive, 520ms) var(--m-ease, ease-out) both;
-  }
+.proof dd {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
 
-  [data-recap-revealed] .proof:nth-child(2) {
-    animation-delay: 70ms;
-  }
+.yours dd {
+  color: var(--ink);
+  font-weight: 600;
+}
 
-  [data-recap-revealed] .proof:nth-child(3) {
-    animation-delay: 140ms;
-  }
+.mine dd {
+  color: var(--ink-2);
+}
 
-  [data-recap-revealed] .proof:nth-child(4) {
-    animation-delay: 210ms;
-  }
-
-  [data-recap-revealed] .proof:nth-child(5) {
-    animation-delay: 280ms;
+/* Column headings already say whose is whose on wide screens. */
+@media (min-width: 900px) {
+  .proof dt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
-@keyframes proof-entry {
-  from {
-    opacity: 0.54;
-    transform: translateY(9px);
+@media (max-width: 899px) {
+  .proofHead {
+    display: none;
   }
-
-  to {
-    opacity: 1;
-    transform: none;
+  .proof {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .proof dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-3);
+  }
+  .proof dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    text-transform: uppercase;
+    color: var(--ink-2);
   }
 }
 
@@ -80,25 +117,37 @@
   font: 600 var(--text-mono) / 1 var(--font-mono);
 }
 
-.proof dl {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
+.sources {
+  margin-top: var(--space-1);
 }
 
-.proof dt {
+.sources summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--font-mono);
   font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
   text-transform: uppercase;
   color: var(--ink-2);
+  cursor: pointer;
 }
 
-.proof dd {
-  margin: 0;
-  font-size: var(--text-small);
-}
-
-.proof dl > div {
-  display: grid;
-  gap: var(--space-1);
+@media (prefers-reduced-motion: no-preference) {
+  [data-recap-revealed] .proof {
+    animation: var(--kf-rise) var(--m-arrive, 520ms) var(--m-ease, ease-out)
+      both;
+  }
+  [data-recap-revealed] .proof:nth-child(3) {
+    animation-delay: 70ms;
+  }
+  [data-recap-revealed] .proof:nth-child(4) {
+    animation-delay: 140ms;
+  }
+  [data-recap-revealed] .proof:nth-child(5) {
+    animation-delay: 210ms;
+  }
+  [data-recap-revealed] .proof:nth-child(6) {
+    animation-delay: 280ms;
+  }
 }

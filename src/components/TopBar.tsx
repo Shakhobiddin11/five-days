@@ -1,6 +1,9 @@
 import { COPY } from '../content/copy.ru';
 import type { CSSProperties, RefObject } from 'react';
+import { CHAPTER_TITLES } from '../chapters/story/chapters.ru';
 import styles from './Shell.module.css';
+
+const CHAPTERS = [1, 2, 3, 4, 5] as const;
 
 type Props = {
   day?: number;
@@ -22,48 +25,52 @@ export function TopBar({ day, hours, menuOpen, onMenu, menuButtonRef }: Props) {
         <span className={styles.fullWordmark}>{COPY.wordmark}</span>
         <span className={styles.shortWordmark}>{COPY.shortWordmark}</span>
       </span>
+      <span className={styles.badge}>Проект для MOX</span>
       {day && (
-        <div className={styles.journeyStatus}>
-          <div className={styles.journeyProgress}>
-            <span key={day} className={styles.daySlate}>
-              {COPY.daySlate(day)}
-            </span>
-            <span className={styles.progressTicks} aria-hidden="true">
-              {[1, 2, 3, 4, 5].map((step) => (
-                <i
-                  key={step}
-                  data-progress={
-                    step < day ? 'done' : step === day ? 'current' : 'next'
-                  }
-                />
-              ))}
-            </span>
-          </div>
-          {hours && (
-            <div
-              className={styles.budget}
-              data-over-budget={overBudget || undefined}
-              data-estimate={hours.estimate || undefined}
+        <ol className={styles.chapters} aria-label="Главы">
+          {CHAPTERS.map((n) => (
+            <li
+              key={n}
+              aria-current={n === day ? 'step' : undefined}
+              aria-label={`Глава ${n} из ${CHAPTERS.length}. ${CHAPTER_TITLES[n].title}`}
+              data-done={n < day || undefined}
             >
-              <span className={styles.hoursMeter} role="status">
-                {hours.estimate
-                  ? `С AI от ${hourFormat.format(hours.used)} / ${hours.budget} ч`
-                  : `${overBudget ? 'Перерасход' : 'Осталось'} ${hourFormat.format(Math.abs(left))} ч`}
+              <span className={styles.chapterNumber} aria-hidden="true">
+                {n}
               </span>
-              <span
-                aria-hidden="true"
-                className={styles.budgetRail}
-                data-model-budget-rail
-                style={
-                  {
-                    '--budget-used': Math.min(1, hours.used / hours.budget),
-                  } as CSSProperties
-                }
-              >
-                <i />
+              <span className={styles.chapterCount} aria-hidden="true">
+                {n}/{CHAPTERS.length}
               </span>
-            </div>
-          )}
+              <span className={styles.chapterName}>
+                {CHAPTER_TITLES[n].title}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {day && hours && (
+        <div
+          className={styles.budget}
+          data-over-budget={overBudget || undefined}
+          data-estimate={hours.estimate || undefined}
+        >
+          <span className={styles.hoursMeter} role="status">
+            {hours.estimate
+              ? `С AI от ${hourFormat.format(hours.used)} / ${hours.budget} ч`
+              : `${overBudget ? 'Перерасход' : 'Осталось'} ${hourFormat.format(Math.abs(left))} ч`}
+          </span>
+          <span
+            aria-hidden="true"
+            className={styles.budgetRail}
+            data-model-budget-rail
+            style={
+              {
+                '--budget-used': Math.min(1, hours.used / hours.budget),
+              } as CSSProperties
+            }
+          >
+            <i />
+          </span>
         </div>
       )}
       <button
@@ -75,11 +82,7 @@ export function TopBar({ day, hours, menuOpen, onMenu, menuButtonRef }: Props) {
         aria-expanded={menuOpen}
         aria-controls={menuOpen ? 'site-menu' : undefined}
       >
-        <span>{COPY.menu}</span>
-        <span className={styles.menuGlyph} aria-hidden="true">
-          <i />
-          <i />
-        </span>
+        {COPY.menu}
       </button>
     </header>
   );

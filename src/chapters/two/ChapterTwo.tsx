@@ -232,7 +232,12 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
             )}
           </div>
         </div>
-        <p className={styles.status} role="status" data-over={!fits}>
+        <p
+          id="assignment-budget-status"
+          className={styles.status}
+          role="status"
+          data-over={!fits}
+        >
           {message ||
             (ai.length === 0 && biggest
               ? TEAM.hint(
@@ -250,6 +255,7 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
             type="button"
             className="button"
             disabled={!fits}
+            aria-describedby={fits ? undefined : 'assignment-budget-status'}
             onClick={() => {
               setFresh(null);
               setMessage('');

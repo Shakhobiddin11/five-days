@@ -19,43 +19,31 @@
 /* ---------- Title card ---------- */
 
 .titleCard {
-  /* Fills what the shell leaves (header + main padding), never more, and
-     centres the composition so there is no empty band above the title. */
-  --shell-pad: clamp(24px, 5vw, 64px);
+  /* One composition for every chapter (Chapter 1 shares it in
+     src/p73/p73.module.css): a full-screen slate under the header, the
+     text centred on the left, the outlined numeral standing on the bottom
+     margin at the right — every stroke of it inside the frame. */
+  --title-pad: var(--space-8);
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'numeral' 'text';
   align-content: center;
   gap: var(--space-4);
-  min-height: min(
-    calc(100svh - var(--header-height) - 2 * var(--shell-pad)),
-    680px
-  );
+  min-height: min(calc(100svh - var(--header-height) - var(--space-4)), 820px);
+  padding-block: var(--title-pad);
   overflow: hidden;
 }
 
-@media (min-width: 768px) {
-  .titleCard {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    grid-template-areas: 'text numeral';
-    align-items: end;
-    gap: var(--space-8);
-  }
-}
-
-/* The numeral is in the grid, not pinned to the viewport: its baseline
-   sits on the CTA row, and its side bearing is compensated so «01» reads
-   as aligned to the right margin. */
+/* line-height 0.74 makes the box hug the digits' ink, so right/bottom
+   align the drawn numeral itself, not its empty side bearings. */
 .numeral {
-  grid-area: numeral;
-  justify-self: end;
-  margin-right: -0.07em;
-  margin-bottom: -0.035em;
-  font-size: clamp(6.5rem, min(32vw, 46svh), 24rem);
+  position: absolute;
+  right: 0;
+  bottom: var(--title-pad);
+  font-size: clamp(8rem, min(34vw, 58svh), 30rem);
   font-weight: 800;
   line-height: 0.74;
   letter-spacing: -0.06em;
+  padding-right: 0.06em;
   font-variant-numeric: lining-nums tabular-nums;
   color: transparent;
   -webkit-text-stroke: 1.5px var(--rule);
@@ -64,26 +52,17 @@
   animation: var(--kf-rise) 1100ms var(--m-ease) both;
 }
 
-@media (max-width: 767px) {
-  .numeral {
-    font-size: clamp(5.5rem, 34vw, 9rem);
-    margin-bottom: 0;
-  }
-}
-
 .titleText {
-  grid-area: text;
   position: relative;
   display: grid;
-  align-content: end;
-  gap: var(--space-3);
-  max-width: 36rem;
+  gap: var(--space-4);
+  max-width: 40rem;
 }
 
 .chapterTitle {
   margin: 0;
-  font-size: clamp(2.75rem, min(9vw, 13svh), 7.5rem);
-  line-height: 0.92;
+  font-size: clamp(3.5rem, min(11vw, 17svh), 9.5rem);
+  line-height: 0.95;
   letter-spacing: -0.035em;
   font-weight: 800;
   animation: var(--kf-rise) 900ms var(--m-ease) 120ms both;
@@ -96,7 +75,7 @@
 .titleLine {
   margin: 0;
   max-width: 34ch;
-  font-size: clamp(1.0625rem, 1vw + 0.7rem, 1.4rem);
+  font-size: clamp(1.125rem, 1.4vw + 0.6rem, 1.6rem);
   line-height: 1.35;
   animation: var(--kf-rise) var(--m-title) var(--m-ease) both;
 }
@@ -120,7 +99,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  padding-top: var(--space-4);
 }
 
 .product {
@@ -129,7 +107,7 @@
   gap: var(--space-3);
   margin-inline: calc(-1 * var(--page-gutter, 16px));
   padding: var(--space-2) var(--page-gutter, 16px) var(--space-3);
-  background: var(--paper);
+  background: var(--page-bg, var(--paper));
   border-bottom: 1px solid var(--ink);
   --stage-h: 30svh;
 }
@@ -138,10 +116,36 @@
 @media (max-width: 1023px) {
   .layout[data-pinned='true'] .product {
     gap: var(--space-2);
-    --stage-h: min(22svh, 150px);
+    --stage-h: min(18svh, 132px);
   }
   .layout[data-pinned='true'] .track {
-    margin-block: 18px;
+    margin-block: 18px 16px;
+  }
+  /* One line for the ruler's title and total, one row of tools: the
+     pinned product stays well under half the screen. */
+  .layout[data-pinned='true'] .rulerHead {
+    flex-wrap: nowrap;
+  }
+  .layout[data-pinned='true'] .rulerHead > strong {
+    flex: none;
+    white-space: nowrap;
+  }
+  .layout[data-pinned='true'] .rulerHead > :first-child {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .layout[data-pinned='true'] .stageBar > .mono {
+    display: none;
+  }
+  .layout[data-pinned='true'] .stageTools {
+    flex: 1;
+    flex-wrap: nowrap;
+  }
+  .layout[data-pinned='true'] .toolButton {
+    flex: 1;
+    padding-inline: var(--space-2);
   }
 }
 
@@ -173,6 +177,7 @@
     margin: 0;
     padding: 0;
     border: 0;
+    background: none;
     gap: var(--space-4);
     --stage-h: calc(100svh - 260px);
   }

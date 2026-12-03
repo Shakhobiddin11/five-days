@@ -508,13 +508,14 @@ test('copies a canonical result link and offers a selected fallback when clipboa
   await expect(summary).toHaveText(originalSummary, { useInnerText: true });
   expect(readRun(page)).toEqual({ invalid: false, state });
   await details(page, copy.shipped).click();
-  await page.getByRole('button', { name: 'Телефон', exact: true }).click();
+  const shipped = details(page, copy.shipped).locator('..');
+  await shipped.getByRole('button', { name: 'Телефон', exact: true }).click();
   await expect(
-    page.locator('[data-preview-frame="phone"] [data-preview]'),
+    shipped.locator('[data-preview-frame="phone"] [data-preview]'),
   ).toHaveAttribute('inert', '');
-  await page.getByRole('button', { name: 'Компьютер', exact: true }).click();
+  await shipped.getByRole('button', { name: 'Компьютер', exact: true }).click();
   await expect(
-    page.locator('[data-preview-frame="desktop"] [data-preview]'),
+    shipped.locator('[data-preview-frame="desktop"] [data-preview]'),
   ).toHaveAttribute('inert', '');
 });
 

@@ -393,6 +393,15 @@ test('mobile budget and quality controls explain their effect on the product', a
   await expect(confirmAssignments(page)).toBeEnabled();
 
   await page.goto('/' + saved('/day/4', { ...ALL_AI_NO_REVIEW, step: 'day4' }));
+  const devices = page.getByRole('group', { name: 'Устройство' });
+  await expect(
+    devices.getByRole('button', { name: 'Компьютер' }),
+  ).toBeVisible();
+  await devices.getByRole('button', { name: 'Компьютер' }).click();
+  await expect(
+    page.locator('figure[data-mode="side"] [data-preview-frame="desktop"]'),
+  ).toHaveCount(2);
+  await devices.getByRole('button', { name: 'Телефон' }).click();
   await expect(
     page.getByText(
       'Без слоя блоки как будто из разных сайтов, со слоем — одна система шрифтов и отступов.',

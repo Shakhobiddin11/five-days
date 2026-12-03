@@ -22,6 +22,10 @@ export type CompareMode = 'wipe' | 'side';
  * `side`: for layers that change the layout (type system, mobile grid) a
  * shutter would cut two different pages into one jumble, so the pages
  * stand side by side; on a narrow screen, a two-state switch.
+ *
+ * Either way it is a demonstration. `current` marks the side that matches
+ * the visitor's release right now; when they apply or remove the layer the
+ * mark moves across, and applying it stamps the page.
  */
 export function Wipe({
   before,
@@ -31,18 +35,37 @@ export function Wipe({
   focusBlock,
   mode = 'wipe',
   edge,
+  current,
 }: {
   before: PreviewState;
   after: PreviewState;
-  labels: { before: string; after: string; handle: string; switch: string };
+  labels: {
+    before: string;
+    after: string;
+    handle: string;
+    switch: string;
+    current: string;
+    stamp: string;
+  };
   replay?: number;
   focusBlock: PreviewBlockId;
   mode?: CompareMode;
   /** Pinned to the before page's right edge, e.g. what does not fit. */
   edge?: ReactNode;
+  /** The side that matches the visitor's release now. */
+  current: 'before' | 'after';
 }) {
   const [at, setAt] = useState(50);
-  const [show, setShow] = useState<'before' | 'after'>('after');
+  const [show, setShow] = useState<'before' | 'after'>(current);
+  const [stamp, setStamp] = useState(0);
+  const [seen, setSeen] = useState(current);
+  // A decision was made: show the page it produced, and stamp it.
+  // (Adjusting state while rendering, not in an effect.)
+  if (seen !== current) {
+    setSeen(current);
+    setShow(current);
+    if (current === 'after') setStamp((n) => n + 1);
+  }
   const id = useId();
   const viewport = useRef<HTMLDivElement>(null);
   const beforeCanvas = useRef<HTMLDivElement>(null);
@@ -86,6 +109,16 @@ export function Wipe({
     return () => observer.disconnect();
   }, [focusBlock, after.device, replay, mode, show]);
 
+  const mark = (side: 'before' | 'after') =>
+    current === side ? (
+      <span className={styles.currentMark}>{labels.current}</span>
+    ) : null;
+  const stampMark = stamp ? (
+    <span key={stamp} className={styles.stamp} aria-hidden="true">
+      {labels.stamp}
+    </span>
+  ) : null;
+
   const edgeMark = edge ? (
     <span className={styles.edge} aria-hidden="true">
       <span>{edge}</span>
@@ -94,7 +127,7 @@ export function Wipe({
 
   if (mode === 'side')
     return (
-      <figure className={styles.wipe} data-mode="side">
+      <figure className={styles.wipe} data-mode="side" data-current={current}>
         <div className={styles.switch} role="group" aria-label={labels.switch}>
           {(['before', 'after'] as const).map((side) => (
             <button
@@ -104,6 +137,9 @@ export function Wipe({
               onClick={() => setShow(side)}
             >
               {labels[side]}
+              {current === side && (
+                <span className={styles.switchMark}> · {labels.current}</span>
+              )}
             </button>
           ))}
         </div>
@@ -114,7 +150,10 @@ export function Wipe({
           aria-hidden="true"
         >
           <div className={styles.side} data-side="before">
-            <p className={styles.sideLabel}>{labels.before}</p>
+            <p className={styles.sideLabel}>
+              {labels.before}
+              {mark('before')}
+            </p>
             <div className={styles.sidePage}>
               <div className={styles.wipeCanvas} ref={beforeCanvas}>
                 <DeviceFrame state={before} showSummary={false} />
@@ -123,11 +162,15 @@ export function Wipe({
             </div>
           </div>
           <div className={styles.side} data-side="after">
-            <p className={styles.sideLabel}>{labels.after}</p>
+            <p className={styles.sideLabel}>
+              {labels.after}
+              {mark('after')}
+            </p>
             <div className={styles.sidePage}>
               <div className={styles.wipeCanvas} ref={afterCanvas}>
                 <DeviceFrame state={after} showSummary={false} key={replay} />
               </div>
+              {stampMark}
             </div>
           </div>
         </div>
@@ -135,7 +178,7 @@ export function Wipe({
     );
 
   return (
-    <figure className={styles.wipe}>
+    <figure className={styles.wipe} data-mode="wipe" data-current={current}>
       <div
         className={styles.wipeWindow}
         ref={viewport}
@@ -152,11 +195,15 @@ export function Wipe({
           <div className={styles.wipeCanvas} ref={afterCanvas}>
             <DeviceFrame state={after} showSummary={false} key={replay} />
           </div>
+          {stampMark}
         </div>
         <span className={styles.wipeLine} aria-hidden="true" />
       </div>
       <figcaption className={styles.wipeLabels}>
-        <span>← {labels.before}</span>
+        <span>
+          ← {labels.before}
+          {mark('before')}
+        </span>
         <label htmlFor={id} className={styles.visuallyHidden}>
           {labels.handle}
         </label>
@@ -171,7 +218,10 @@ export function Wipe({
           className={styles.handle}
           aria-valuetext={`${100 - at}% со слоем`}
         />
-        <span>{labels.after} →</span>
+        <span>
+          {mark('after')}
+          {labels.after} →
+        </span>
       </figcaption>
     </figure>
   );

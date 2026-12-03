@@ -43,6 +43,11 @@ export function Recap({
       </h2>
       <p className={styles.lead}>{RECAP.lead}</p>
       <ol className={styles.proofs}>
+        <li className={styles.proofHead} aria-hidden="true">
+          <span />
+          <span>{RECAP.yours}</span>
+          <span>{RECAP.mine}</span>
+        </li>
         {recapRows(state, preflightFindings).map((proof) => (
           <li
             key={proof.n}
@@ -56,18 +61,25 @@ export function Recap({
               {proof.title}
             </h3>
             <dl>
-              <div>
+              <div className={styles.yours}>
                 <dt>{RECAP.yours}</dt>
                 <dd>{proof.yours}</dd>
               </div>
-              <div>
+              <div className={styles.mine}>
                 <dt>
                   <Provenance kind="real" label={RECAP.mine} />
                 </dt>
-                <dd>{proof.mine}</dd>
+                <dd>
+                  {proof.mine}
+                  <details className={styles.sources}>
+                    <summary>
+                      {RECAP.sources} · {proof.refs.length}
+                    </summary>
+                    <Refs ids={proof.refs} />
+                  </details>
+                </dd>
               </div>
             </dl>
-            <Refs ids={proof.refs} />
           </li>
         ))}
       </ol>

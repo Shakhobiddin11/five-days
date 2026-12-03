@@ -8,6 +8,9 @@ const source = (path: string) =>
 export const finaleCopy = {
   projectHeading: 'Разбор проекта',
   shipped: 'Что ушло в релиз',
+  sealed: 'Выпущено',
+  heroProduct:
+    'Сайт, который вы собрали за пять глав: каждый блок — ваше решение.',
   shippedContents: 'Макет, функции и риски',
   features: 'Функции',
   layers: 'Слои качества',

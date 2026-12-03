@@ -144,66 +144,86 @@ export function Finale({
             {showReleaseCue && <ReleaseCue />}
           </div>
         )}
-        <h1 tabIndex={-1}>
-          {personal ? copy.headlines[outcome] : copy.projectHeading}
-        </h1>
-        {personal ? (
-          <>
-            <p className={styles.outcome}>{decision}</p>
-            <div className={styles.releaseFacts} data-finale-summary>
-              <Provenance kind="model" />
-              <dl className={styles.stats}>
-                <div>
-                  <dt>Функций в релизе</dt>
-                  <dd>
-                    {features.length} из {FEATURES.length}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Время по плану</dt>
-                  <dd>{decisionCopy.hours(hoursUsed(state))}</dd>
-                </div>
-                <div>
-                  <dt>Задач для AI</dt>
-                  <dd>{ai.length}</dd>
-                </div>
-                <div>
-                  <dt>Задач AI проверено</dt>
-                  <dd>{reviewed.length}</dd>
-                </div>
-              </dl>
-              <ul
-                className={styles.checkSummary}
-                aria-label="Результаты перед выпуском"
-              >
-                {report ? (
-                  <li data-result="measured">
-                    <Provenance kind="measured" />
-                    <span>
-                      Находок в макете: {measured + unexpected.length}.
-                    </span>
-                    {unexpected.length > 0 && (
-                      <span>Из них вне прогноза: {unexpected.length}.</span>
-                    )}
-                  </li>
-                ) : (
-                  <li data-result="forecast">
+        <div className={styles.heroText}>
+          <h1 tabIndex={-1}>
+            {personal ? copy.headlines[outcome] : copy.projectHeading}
+          </h1>
+          {personal ? (
+            <>
+              <p className={styles.outcome}>{decision}</p>
+              <div className={styles.releaseFacts} data-finale-summary>
+                <Provenance kind="model" />
+                <dl className={styles.stats}>
+                  <div>
+                    <dt>Функций в релизе</dt>
+                    <dd>
+                      {features.length} из {FEATURES.length}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Время по плану</dt>
+                    <dd>{decisionCopy.hours(hoursUsed(state))}</dd>
+                  </div>
+                  <div>
+                    <dt>Задач для AI</dt>
+                    <dd>{ai.length}</dd>
+                  </div>
+                  <div>
+                    <dt>Задач AI проверено</dt>
+                    <dd>{reviewed.length}</dd>
+                  </div>
+                </dl>
+                <ul
+                  className={styles.checkSummary}
+                  aria-label="Результаты перед выпуском"
+                >
+                  {report ? (
+                    <li data-result="measured">
+                      <Provenance kind="measured" />
+                      <span>
+                        Находок в макете: {measured + unexpected.length}.
+                      </span>
+                      {unexpected.length > 0 && (
+                        <span>Из них вне прогноза: {unexpected.length}.</span>
+                      )}
+                    </li>
+                  ) : (
+                    <li data-result="forecast">
+                      <Provenance kind="model" />
+                      <span>Дефектов макета по прогнозу: {forecast}.</span>
+                    </li>
+                  )}
+                  <li data-result="rules">
                     <Provenance kind="model" />
-                    <span>Дефектов макета по прогнозу: {forecast}.</span>
+                    <span>Рисков по правилам модели: {rules}.</span>
                   </li>
-                )}
-                <li data-result="rules">
-                  <Provenance kind="model" />
-                  <span>Рисков по правилам модели: {rules}.</span>
-                </li>
-              </ul>
-              {state.preflightRun && !report && <p>{copy.restoredCheck}</p>}
+                </ul>
+                {state.preflightRun && !report && <p>{copy.restoredCheck}</p>}
+              </div>
+            </>
+          ) : (
+            <p className={styles.byline}>
+              <strong>{AUTHOR.name}</strong> <span>{AUTHOR.role}</span>
+            </p>
+          )}
+        </div>
+        {personal && (
+          <figure className={styles.heroProduct}>
+            <div className={styles.heroFrame}>
+              <DeviceFrame
+                state={previewState(state, 'phone')}
+                showSummary={false}
+              />
+              <span
+                className={styles.heroSeal}
+                data-live={showReleaseCue || undefined}
+                aria-hidden="true"
+              >
+                {copy.sealed}
+              </span>
             </div>
-          </>
-        ) : (
-          <p className={styles.byline}>
-            <strong>{AUTHOR.name}</strong> <span>{AUTHOR.role}</span>
-          </p>
+            <figcaption>{copy.heroProduct}</figcaption>
+          </figure>
         )}
       </header>
 

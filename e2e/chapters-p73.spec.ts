@@ -147,6 +147,57 @@ test('saved Day 1 opens its ideas directly and the saved homepage can resume it'
   await expect(button(page, BRIEF.addAll)).toHaveCount(0);
 });
 
+test('the protected ruler offers exact clipped values without changing its segments', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 320, height: 568 });
+  const state = { ...ALL_SELF_MIN, step: 'day1', furthest: 'day1' } as const;
+  await page.goto('/#/day/1?' + withRunQuery('', state));
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const track = page.locator('[data-protected-ruler]');
+  await expect
+    .poll(() =>
+      track.evaluate((ruler) => {
+        const values = [
+          ...ruler.querySelectorAll<HTMLElement>(
+            '[data-protected-ruler-number]',
+          ),
+        ];
+        return {
+          hidden: values.filter(
+            (value) => getComputedStyle(value).visibility === 'hidden',
+          ).length,
+          proportional: values.every((value) => {
+            const width = (Number(value.textContent) * ruler.clientWidth) / 42;
+            return (
+              Math.abs(
+                value.parentElement!.getBoundingClientRect().width - width,
+              ) < 1
+            );
+          }),
+        };
+      }),
+    )
+    .toEqual({ hidden: 2, proportional: true });
+  const breakdown = page.getByRole('button', { name: 'Расчёт часов' });
+  const triggerBox = (await breakdown.boundingBox())!;
+  const budgetBox = (await track
+    .getByText('бюджет 30 ч', { exact: true })
+    .boundingBox())!;
+  expect(triggerBox.x + triggerBox.width).toBeLessThan(budgetBox.x);
+  await breakdown.click();
+  const dialog = page.getByRole('dialog', { name: 'Расчёт часов' });
+  await expect(dialog.getByText('1 ч', { exact: true })).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(breakdown).toBeFocused();
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect(breakdown).toHaveCount(0);
+  await expect(
+    track.locator('[data-protected-ruler-number]:visible'),
+  ).toHaveCount(6);
+});
+
 test('chapter 2: handing work to AI moves the card and marks the block', async ({
   page,
 }) => {
@@ -201,9 +252,7 @@ test('the whole week reaches the recap without horizontal scroll', async ({
   await noHorizontalScroll(page);
 
   await button(page, /^Мобильная адаптация /).click();
-  await expect(
-    page.getByText('Демонстрация слоя: Мобильная адаптация'),
-  ).toBeVisible();
+  await expect(page.getByText('Сравнение · Мобильная адаптация')).toBeVisible();
   await expect(page.locator('figure[data-mode="side"]')).toBeVisible();
   await layerToggle(page, 'mobile', 'Добавить').click();
   await expect(

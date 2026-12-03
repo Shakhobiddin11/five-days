@@ -43,7 +43,7 @@ const ORDER = FEATURES.map((f) => f.id);
 export function ChapterFour({ state, dispatch }: ChapterProps) {
   const [phase, setPhase] = useState<Phase>('polish');
   const [focus, setFocus] = useState<LayerId>('design');
-  const [message, setMessage] = useState('');
+  const [feedback, setFeedback] = useState<{ layer: LayerId; text: string }>();
   const [replay, setReplay] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
@@ -67,13 +67,24 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
     const layer = LAYER_BY_ID[id];
     setFocus(id);
     if (!on && layer.hours > left) {
-      setMessage(POLISH.cannot(layer.title, hours(layer.hours)));
+      setFeedback({
+        layer: id,
+        text: POLISH.cannot(
+          layer.title,
+          hours(layer.hours),
+          state.layers.length > 0,
+        ),
+      });
       return;
     }
     dispatch({ type: 'TOGGLE_LAYER', layer: id });
-    setMessage(
-      (on ? POLISH.removed : POLISH.added)(layer.title, hours(layer.hours)),
-    );
+    setFeedback({
+      layer: id,
+      text: (on ? POLISH.removed : POLISH.added)(
+        layer.title,
+        hours(layer.hours),
+      ),
+    });
   }
 
   const segments: Segment[] = [
@@ -126,9 +137,29 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
         label="Модельные часы недели"
         status={`${hours(BUDGET_HOURS - left)} из ${hours(BUDGET_HOURS)}`}
       />
+      <div className={styles.release} aria-label={POLISH.release}>
+        <p className={parts.mono}>{POLISH.release}</p>
+        <ul className={styles.releaseChips}>
+          {LAYERS.map((l) => (
+            <li
+              key={l.id}
+              data-on={state.layers.includes(l.id)}
+              data-focus={focus === l.id}
+            >
+              {l.title}
+              <span className={styles.visuallyHidden}>
+                {state.layers.includes(l.id) ? ' — в релизе' : ' — вне релиза'}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {state.layers.length === 0 && (
+          <p className={styles.releaseNone}>{POLISH.releaseNone}</p>
+        )}
+      </div>
       <div className={styles.demoBar}>
         <p className={parts.mono}>
-          {POLISH.showing}: {LAYER_BY_ID[focus].title}
+          {POLISH.showing} · {LAYER_BY_ID[focus].title}
         </p>
         <div className={styles.demoTools}>
           {focus === 'motion' && (
@@ -167,6 +198,7 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
         replay={replay}
         focusBlock={story4.block}
         key={focus}
+        current={state.layers.includes(focus) ? 'after' : 'before'}
         mode={focus === 'mobile' || focus === 'design' ? 'side' : 'wipe'}
         edge={
           focus === 'mobile' && !others.includes('mobile')
@@ -178,9 +210,11 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
           after: POLISH.after,
           handle: POLISH.wipe,
           switch: POLISH.switch,
+          current: POLISH.current,
+          stamp: POLISH.stamp,
         }}
       />
-      <p className={styles.look}>{story4.look}</p>
+      <p className={styles.demoNote}>{POLISH.demoNote}</p>
     </>
   );
 
@@ -192,28 +226,41 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
           {POLISH.title}
         </h1>
         <Situation {...POLISH.situation} previously={polishPrevious(state)} />
+        <div className={styles.how}>
+          <p className={parts.mono}>{POLISH.howLabel}</p>
+          <ol>
+            {POLISH.how.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </div>
         <ul className={styles.layers}>
           {LAYERS.map((l) => {
             const on = state.layers.includes(l.id);
+            const picked = focus === l.id;
             const s = LAYER_STORY[l.id];
             return (
               <li
                 key={l.id}
                 className={styles.layer}
                 data-on={on}
-                data-focus={focus === l.id}
+                data-focus={picked}
               >
                 <button
                   type="button"
                   className={styles.layerPick}
-                  aria-pressed={focus === l.id}
-                  onClick={() => setFocus(l.id)}
+                  aria-pressed={picked}
+                  onClick={() => {
+                    setFocus(l.id);
+                    setFeedback(undefined);
+                  }}
                 >
-                  <strong>{l.title}</strong>
-                  <span>{s.what}</span>
-                  <span className={styles.layerMeta}>
-                    {hours(l.hours)} · {POLISH.without.toLowerCase()}:{' '}
-                    {s.without.toLowerCase()}
+                  <span className={styles.layerHours} aria-hidden="true">
+                    {hours(l.hours)}
+                  </span>
+                  <span className={styles.layerBody}>
+                    <strong>{l.title}</strong>
+                    <span>{s.what}</span>
                   </span>
                 </button>
                 <button
@@ -223,25 +270,40 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
                   aria-label={`${l.title}: ${on ? POLISH.remove : POLISH.add(hours(l.hours))}`}
                   onClick={() => toggle(l.id)}
                 >
-                  {on ? `✓ ${POLISH.remove}` : POLISH.add(hours(l.hours))}
+                  <span className={styles.check} aria-hidden="true" />
+                  {on ? POLISH.inRelease : POLISH.toRelease(hours(l.hours))}
                 </button>
+                <p className={styles.message} role="status">
+                  {feedback?.layer === l.id ? feedback.text : ''}
+                </p>
+                {picked && (
+                  <div className={styles.layerDetail}>
+                    <p className={styles.layerLook}>{s.look}</p>
+                    <p>
+                      <span className={parts.mono}>{POLISH.without}</span>{' '}
+                      {s.without}
+                    </p>
+                  </div>
+                )}
               </li>
             );
           })}
         </ul>
-        <p className={parts.status} role="status">
-          {message} {POLISH.left(hours(left))}
-        </p>
-        <button
-          type="button"
-          className="button"
-          onClick={() => {
-            setMessage('');
-            setPhase('proof');
-          }}
-        >
-          {POLISH.confirm}
-        </button>
+        <div className={styles.decide}>
+          <p className={styles.total}>
+            {POLISH.total(state.layers.length, hours(left))}
+          </p>
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              setFeedback(undefined);
+              setPhase('proof');
+            }}
+          >
+            {POLISH.confirm}
+          </button>
+        </div>
       </section>
     );
   } else {

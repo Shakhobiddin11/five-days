@@ -19,6 +19,7 @@
   --kf-underline: ch-underline;
   --kf-pulse: ch-pulse;
   --kf-ghost: ch-ghost;
+  --kf-seal: ch-seal;
 }
 
 @keyframes ch-rise {
@@ -60,6 +61,26 @@
   from {
     opacity: 0;
     transform: scale(1.05) rotate(-1.2deg);
+  }
+}
+
+/* A decision lands on the page: a stamp that presses in, holds, lifts. */
+@keyframes ch-seal {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.5) rotate(-9deg);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-6deg);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1) rotate(-6deg);
   }
 }
 
