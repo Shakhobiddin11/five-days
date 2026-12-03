@@ -514,8 +514,9 @@ test('opaque query survives navigation, menu, reload and release; unknown routes
   await expect(page).toHaveURL(
     (url) => url.hash === saved('/day/3', day3, opaqueQuery),
   );
-  await page.reload();
   await expect(heading).toHaveText(chapterHeadings[2]);
+  await page.reload();
+  await expect(heading).toHaveText(threeStory.plan.heading);
   await page.getByRole('button', { name: COPY.menu, exact: true }).click();
   await page.getByRole('link', { name: COPY.workflow, exact: true }).click();
   await expect(page).toHaveURL(
