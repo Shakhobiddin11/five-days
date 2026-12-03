@@ -34,6 +34,20 @@ function Item({ item }: { item: StackItem }) {
   );
 }
 
+/** Hash routing owns `location.hash`, so the index scrolls instead. */
+function jump(id: string) {
+  const heading = document.getElementById(id);
+  if (!heading) return;
+  const reduce = window.matchMedia?.(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+  heading.closest('section')?.scrollIntoView?.({
+    behavior: reduce ? 'auto' : 'smooth',
+    block: 'start',
+  });
+  heading.focus({ preventScroll: true });
+}
+
 export function Stack() {
   return (
     <section className={`${screens.page} ${styles.page}`}>
@@ -50,6 +64,29 @@ export function Stack() {
         ))}
       </dl>
 
+      <nav className={styles.index} aria-label={STACK_LABELS.index}>
+        <p className={styles.indexTitle} aria-hidden="true">
+          {STACK_LABELS.index}
+        </p>
+        <ol>
+          {STACK.map((group, index) => (
+            <li key={group.id}>
+              <button type="button" onClick={() => jump(`stack-${group.id}`)}>
+                <span className={styles.num}>
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                {group.title}
+              </button>
+            </li>
+          ))}
+          <li>
+            <button type="button" onClick={() => jump('stack-not-used')}>
+              {NOT_USED_TITLE}
+            </button>
+          </li>
+        </ol>
+      </nav>
+
       {STACK.map((group, index) => (
         <section
           key={group.id}
@@ -60,7 +97,7 @@ export function Stack() {
             <span className={styles.num} aria-hidden="true">
               {String(index + 1).padStart(2, '0')}
             </span>
-            <h2 id={`stack-${group.id}`} className={styles.h2}>
+            <h2 id={`stack-${group.id}`} className={styles.h2} tabIndex={-1}>
               {group.title}
             </h2>
             <p className={styles.summary}>{group.summary}</p>
@@ -74,7 +111,11 @@ export function Stack() {
       ))}
 
       <section className={styles.notUsed} aria-labelledby="stack-not-used">
-        <h2 id="stack-not-used" className={styles.notUsedTitle}>
+        <h2
+          id="stack-not-used"
+          className={`${styles.notUsedTitle} ${styles.h2Focus}`}
+          tabIndex={-1}
+        >
           {NOT_USED_TITLE}
         </h2>
         <p className={styles.summary}>{NOT_USED_LEAD}</p>

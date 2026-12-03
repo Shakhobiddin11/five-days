@@ -3,6 +3,7 @@ import type { PublicSession } from '../evidence/public';
 import { ACTOR_LABEL, ACTOR_ORDER, PHASE_LABEL, WF } from './copy.ru';
 import type { WorklogPhase } from '../evidence/types';
 import { type EntryType, filterSessions, type TimelineFilter } from './select';
+import { evidenceBasis } from './display';
 import { SessionCard } from './SessionCard';
 import styles from './Workflow.module.css';
 
@@ -89,6 +90,9 @@ export function Timeline({ sessions }: { sessions: readonly PublicSession[] }) {
           </select>
         </label>
       </div>
+      {sessions.some((s) => evidenceBasis(s).retrospective) ? (
+        <p className={styles.muted}>{WF.timelineOrder}</p>
+      ) : null}
       <p className={styles.count} role="status">
         {WF.shown(visible.length, sessions.length)}
       </p>

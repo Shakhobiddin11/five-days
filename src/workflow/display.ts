@@ -160,6 +160,37 @@ export function ownerEntry(session: PublicSession, index: number) {
   return ru && ru.length === session.myChanges.length ? ru[index] : undefined;
 }
 
+/**
+ * How a record was made, read from the record itself. A record written after
+ * the fact from the owner's account says so in its context or in the label of
+ * a source ("Ретроспектива…", "пересказ…"); verbatim quotes are named the same
+ * way. Nothing is guessed: a record that does not say it is retrospective is
+ * shown as recorded at the time. Future records are labelled automatically.
+ */
+export interface EvidenceBasis {
+  retrospective: boolean;
+  quotes: boolean;
+}
+
+const RETROSPECTIVE = /ретроспектив|retrospective|пересказ/i;
+const QUOTES = /дословн|verbatim|выдержк/i;
+// Only the visible label of a source counts, not its file path.
+const LINK_LABELS = /\[([^\]]+)\]\([^)\s]+\)/g;
+
+export function evidenceBasis(session: {
+  context?: string | null;
+  verification: readonly string[];
+}): EvidenceBasis {
+  const labels = session.verification.flatMap((v) =>
+    v.match(LINK_LABELS) ? [...v.matchAll(LINK_LABELS)].map((m) => m[1]!) : [v],
+  );
+  const said = [session.context ?? '', ...labels].join('\n');
+  return {
+    retrospective: RETROSPECTIVE.test(said),
+    quotes: RETROSPECTIVE.test(said) && QUOTES.test(said),
+  };
+}
+
 /** Worklog §2 plan table: Russian headers and stage names. */
 const PLAN_CELL_RU: Readonly<Record<string, string>> = {
   Phase: 'Этап',

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseEvidence } from '../evidence';
 import type { PublicSession } from '../evidence/public';
 import {
+  evidenceBasis,
   EXTENSION_ALIAS,
   EXTENSION_RU,
   MODEL_ALIAS,
@@ -14,7 +15,7 @@ import {
   sessionTitle,
   textLang,
 } from './display';
-import { MEASURED, ROLES, STORIES } from './overview.ru';
+import { DUTIES, MEASURED, ROLES, STORIES } from './overview.ru';
 
 // The Russian layer is checked against the real record: a summary may only
 // exist for a recorded session, and may never drift from what it retells.
@@ -88,6 +89,59 @@ describe('Russian summaries match the real AI_WORKLOG.md', () => {
     expect(byId.has(MEASURED.session)).toBe(true);
     expect(byId.get(MEASURED.session)!.outcome).toMatch(/832/);
     expect(byId.get(MEASURED.session)!.outcome).toMatch(/288/);
+  });
+
+  it('backs every owner duty with sessions that record the owner', () => {
+    for (const duty of DUTIES) {
+      expect(duty.sessions.length, duty.title).toBeGreaterThan(0);
+      for (const id of duty.sessions) {
+        const s = byId.get(id);
+        expect(s, `${duty.title} ${id}`).toBeDefined();
+        expect(
+          s!.actor === 'me' || (s!.myChanges?.length ?? 0) > 0,
+          `${duty.title} ${id}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('marks the owner-retold ChatGPT records as retrospective, and no others', () => {
+    const retro = parsed.sessions
+      .filter((s) => evidenceBasis(s as never).retrospective)
+      .map((s) => s.id);
+    for (const id of [
+      's-2026-12-02-62',
+      's-2026-12-02-63',
+      's-2026-12-02-64',
+      's-2026-12-02-65',
+    ])
+      expect(retro, id).toContain(id);
+    // A verbatim report kept at the time, and an owner session that only
+    // links a file named "owner-recap", are not retrospectives.
+    expect(retro).not.toContain('s-2026-12-02-09');
+    expect(retro).not.toContain('s-2026-12-02-60');
+    // Every label rests on what the record itself says.
+    for (const id of retro) {
+      const s = byId.get(id)!;
+      const said = [s.context ?? '', ...(s.verification ?? [])].join(' ');
+      expect(said, id).toMatch(/ретроспектив|retrospective|пересказ/i);
+    }
+  });
+
+  it('describes concept work as the log records it, for both tools', () => {
+    const chatgpt = ROLES.find((r) => r.actor === 'chatgpt')!;
+    const claude = ROLES.find((r) => r.actor === 'claude-code')!;
+    expect(byId.get('s-2026-12-02-01')!.outcome).toMatch(/^9 concepts/);
+    expect(claude.did).toMatch(/девять концепций/);
+    expect(byId.get('s-2026-12-02-62')!.outcome).toMatch(/FIVE DAYS/);
+    expect(chatgpt.did).toMatch(/FIVE DAYS/);
+    // Neither is presented as the sole author of the concept; the owner
+    // took part in choosing it and made the final decisions.
+    for (const role of [chatgpt, claude])
+      expect(role.did).not.toMatch(/автор концепции|придумал/i);
+    const owner = ROLES.find((r) => r.actor === 'me')!;
+    expect(owner.did).toMatch(/выборе концепции/);
+    expect(owner.did).toMatch(/итоговые продуктовые решения/);
   });
 
   it('gives each role only to an actor present in the log', () => {
