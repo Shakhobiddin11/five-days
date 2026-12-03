@@ -10,18 +10,33 @@
 }
 
 .group {
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .featured,
 .card,
 .check {
-  padding: clamp(12px, 3vw, 20px);
+  padding: clamp(12px, 2vw, 16px);
   border: 1px solid var(--rule);
 }
 
 .featured {
   background: var(--paper-2);
+  border-block-start: 2px solid var(--signal-ink);
+}
+
+.group h2 {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.16;
+}
+
+.card[data-reviewed='true'],
+.card[data-layer-choice='enabled'] {
+  border-inline-start: 2px solid var(--ink);
+}
+
+.card[data-layer-choice='unavailable'] {
+  border-style: dashed;
 }
 
 .row,
@@ -127,6 +142,30 @@
 
 .actions:empty {
   display: none;
+}
+
+.layerEffect {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.layerEffect p {
+  padding: var(--space-2);
+  border-block-start: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.layerEffect p[data-current='true'] {
+  border-block-start-color: var(--signal-ink);
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.layerEffect strong {
+  display: block;
+  margin-bottom: var(--space-1);
 }
 
 .code {
@@ -317,6 +356,71 @@ button.codeLine {
 }
 
 .checkGroup > h3 {
+  font-size: 1rem;
+}
+
+.releaseReport {
+  display: grid;
+  gap: var(--space-3);
+  padding: clamp(12px, 2vw, 16px);
+  border: 1px solid var(--rule);
+  border-inline-start: 2px solid var(--signal-ink);
+  background: var(--paper-2);
+}
+
+.findingMetrics,
+.findingStatuses {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.findingMetrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.findingMetrics div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: start;
+  padding-inline-start: var(--space-2);
+  border-inline-start: 1px solid var(--rule);
+}
+
+.findingMetrics div:first-child {
+  border-inline-start-color: var(--signal-ink);
+}
+
+.findingMetrics dt,
+.findingStatuses dt {
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.findingMetrics dd,
+.findingStatuses dd {
+  margin: 0;
+  font: 600 1.25rem/1.35 var(--font-mono);
+}
+
+.findingStatuses {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--rule);
+}
+
+.findingStatuses div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.findingStatuses div + div {
+  padding-inline-start: var(--space-2);
+  border-inline-start: 1px solid var(--rule);
+}
+
+.findingStatuses dd {
   font-size: 1rem;
 }
 

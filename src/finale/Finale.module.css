@@ -16,6 +16,21 @@
   text-wrap: balance;
 }
 
+.playedHero {
+  padding-block: 0 clamp(16px, 2.4vw, 36px);
+}
+
+.playedHero h1 {
+  max-width: 22ch;
+  font-size: clamp(2.15rem, 5.4vw, 4.25rem);
+}
+
+.outcome {
+  max-width: 56ch;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  text-wrap: pretty;
+}
+
 .byline {
   display: flex;
   align-items: baseline;
@@ -41,6 +56,58 @@
   color: var(--ink);
   font-size: 1rem;
   font-weight: 600;
+}
+
+.releaseFacts {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: clamp(12px, 2vw, 24px);
+  border-inline-start: 3px solid var(--signal);
+  background-color: var(--paper-2);
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+  width: 100%;
+  margin: 0;
+}
+
+.stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.stats dd {
+  margin: 0;
+  color: var(--ink);
+  font: 600 clamp(1.15rem, 3vw, 1.75rem) / 1 var(--font-mono);
+}
+
+.checkSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkSummary li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+
+.toReasons {
+  margin-block-end: var(--space-5);
 }
 
 .reasonsSection {
@@ -154,15 +221,47 @@
 }
 
 .contact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: var(--space-5);
-  margin-block: var(--space-3) clamp(20px, 3vw, 40px);
+  display: grid;
+  gap: var(--space-5) var(--space-8);
+  padding-block: var(--space-5);
+  margin-block: var(--space-3) var(--space-4);
 }
 
 .contact h2 {
-  font-size: 1rem;
+  margin-block-end: var(--space-2);
+  font-size: 1.15rem;
+}
+
+.note {
+  display: grid;
+  max-width: 64ch;
+  min-width: 0;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--signal-ink);
+  text-wrap: pretty;
+}
+
+.signature {
+  color: var(--ink-2);
+  font: 400 var(--text-small) / 1.5 var(--font-mono);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .note {
+      animation: note-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+  }
+}
+
+@keyframes note-arrive {
+  from {
+    opacity: 0.75;
+    transform: translateY(4px);
+  }
 }
 
 .fold {
@@ -296,6 +395,24 @@
     gap: var(--space-3);
     padding: var(--space-5) var(--space-5) var(--space-2);
   }
+
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .contact {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-areas: 'note actions';
+    align-items: start;
+  }
+
+  .contactActions {
+    grid-area: actions;
+  }
+
+  .note {
+    grid-area: note;
+  }
 }
 
 @media (max-width: 767px) {
@@ -305,5 +422,9 @@
 
   .hero h1 {
     font-size: clamp(2rem, 10vw, 3rem);
+  }
+
+  .playedHero h1 {
+    font-size: clamp(2rem, 7.3vw, 2.8rem);
   }
 }

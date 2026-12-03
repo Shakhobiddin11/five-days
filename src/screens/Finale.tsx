@@ -1,8 +1,9 @@
+import { useRef } from 'react';
 import { buildHash } from '../app/router';
 import { AuthorContacts } from '../components/AuthorContacts';
 import { Provenance } from '../components/Provenance';
 import { AUTHOR } from '../content/author.ru';
-import { COPY } from '../content/copy.ru';
+import { decisionCopy } from '../content/decisionsCopy.ru';
 import { evidenceSourceUrl } from '../content/evidence';
 import { LINKS } from '../content/links';
 import { FEATURES, LAYER_BY_ID } from '../content/scenario.ru';
@@ -10,6 +11,7 @@ import { MY_WEEK_FINAL } from '../engine/presets';
 import {
   assembledFindings,
   executorFor,
+  hoursUsed,
   previewState,
 } from '../engine/selectors';
 import type { PreviewState, RunState } from '../engine/types';
@@ -17,6 +19,7 @@ import { counted, finaleCopy as copy } from '../finale/finaleCopy.ru';
 import { ShareResult } from '../finale/ShareResult';
 import { WeekComparison } from '../finale/WeekComparison';
 import { DeviceFrame } from '../preview/DeviceFrame';
+import type { PreflightFinding } from '../qa/runPreflight';
 import styles from '../finale/Finale.module.css';
 
 type Props = {
@@ -26,9 +29,12 @@ type Props = {
   onDeviceChange: (device: PreviewState['device']) => void;
   onRestart: () => void;
   onRevisit: () => void;
+  preflightFindings?: readonly PreflightFinding[];
 };
 
 const taskForms = ['задача', 'задачи', 'задач'] as const;
+const featureForms = ['функцию', 'функции', 'функций'] as const;
+const riskForms = ['риск', 'риска', 'рисков'] as const;
 
 export function Finale({
   state,
@@ -37,7 +43,9 @@ export function Finale({
   onDeviceChange,
   onRestart,
   onRevisit,
+  preflightFindings,
 }: Props) {
+  const reasonHeading = useRef<HTMLHeadingElement>(null);
   const personal = state.mode === 'play';
   const features = FEATURES.filter(({ id }) => state.kept.includes(id));
   const ai = features.filter(({ id }) => executorFor(state, id) === 'ai');
@@ -47,49 +55,151 @@ export function Finale({
       (id === 'journey' && state.featuredReview === 'found'),
   );
   const findings = assembledFindings(state);
-  const accepted = findings.filter(({ status }) => status === 'accepted');
+  const report = personal && state.preflightRun ? preflightFindings : undefined;
+  const measured =
+    report?.filter(({ detection }) => detection === 'dom').length ?? 0;
+  const unexpected =
+    report?.filter(({ detection }) => detection === 'unexpected') ?? [];
+  const rules = (report ?? findings).filter(
+    ({ detection }) => detection === 'rule',
+  ).length;
+  const forecast = findings.filter(
+    ({ detection }) => detection === 'dom',
+  ).length;
+  const accepted = findings.filter(
+    ({ key, status }) =>
+      status === 'accepted' &&
+      (!report || report.some((finding) => finding.key === key)),
+  );
+  const unresolved = (report?.length ?? findings.length) > 0;
+  const title = !state.preflightRun
+    ? copy.uncheckedTitle
+    : accepted.length > 0
+      ? copy.riskyTitle
+      : unresolved
+        ? copy.findingsTitle
+        : report
+          ? copy.cleanTitle
+          : copy.restoredTitle;
   const scope = `${features.length} из ${FEATURES.length} функций`;
   const summary = `В релизе ${scope}. AI — ${counted(ai.length, taskForms)}, на ревью проверено ${reviewed.length}.`;
-  const ending = findings.length
-    ? `В модели осталось ${counted(findings.length, ['замечание', 'замечания', 'замечаний'])}.`
-    : 'В модели не осталось замечаний.';
+  const decision = !state.preflightRun
+    ? copy.unchecked
+    : accepted.length > 0
+      ? `Вы решили выпустить продукт сейчас и приняли ${counted(accepted.length, riskForms)}. Их можно разобрать по одному.`
+      : unresolved
+        ? 'Вы выпустили продукт с замечаниями. Откройте состав релиза, чтобы увидеть оставшиеся риски.'
+        : report
+          ? 'Вы довели продукт до выпуска. Браузер проверил макет без замечаний, а по правилам модели рисков не осталось.'
+          : 'Вы довели план до выпуска. По правилам модели замечаний не осталось.';
   const optionalCount = features.filter(({ mandatory }) => !mandatory).length;
   const parallels = [
     optionalCount > 0
-      ? 'Вы расширили базовый релиз. У такого выбора есть цена: меньше времени остаётся на проверки.'
-      : 'Вы тоже оставили в релизе только основные функции и сохранили время на проверки.',
+      ? unresolved
+        ? `Вы добавили ${counted(optionalCount, featureForms)} сверх ядра. Сравнение покажет, как вы распределили часы и с какими рисками выпустили продукт.`
+        : `Вы добавили ${counted(optionalCount, featureForms)} сверх ядра и довели расширенный план до выпуска без замечаний ${report ? 'в отчёте' : 'по модели'}.`
+      : 'Как и в этом проекте, вы оставили в релизе только основные функции. Сравните, как два плана распределили освободившиеся часы.',
     ai.length > reviewed.length
       ? 'В вашем плане есть задачи AI без ревью. Независимая проверка помогает отловить ошибки в таких задачах.'
       : ai.length > 0
         ? 'Вы также предусмотрели проверку каждой задачи AI.'
         : 'Вы выбрали ручную сборку. При делегировании стоит выделять время на отдельное ревью.',
-    state.preflightRun
-      ? 'В вашей неделе тоже есть проверка в браузере: она измеряла дефекты макета.'
-      : 'В вашей неделе наблюдения о дефектах остались на уровне прогноза по плану.',
+    report
+      ? 'Вы тоже проверили макет в браузере перед выпуском.'
+      : state.preflightRun
+        ? 'В сохранённом прохождении отмечена выполненная проверка макета.'
+        : 'В вашей неделе риски макета остались на уровне прогноза по плану.',
   ];
 
   return (
     <article className={styles.finale}>
-      <header className={styles.hero}>
-        <h1 tabIndex={-1}>{personal ? COPY.release : copy.projectHeading}</h1>
-        <p className={styles.byline}>
-          <strong>{AUTHOR.name}</strong> <span>{AUTHOR.role}</span>
-        </p>
-        {personal && (
-          <div className={styles.summary}>
-            <Provenance kind="model" />
-            <p data-finale-summary>{summary}</p>
-            <p>{state.preflightRun ? ending : copy.unchecked}</p>
-          </div>
+      <header
+        className={
+          personal ? `${styles.hero} ${styles.playedHero}` : styles.hero
+        }
+      >
+        <h1 tabIndex={-1}>{personal ? title : copy.projectHeading}</h1>
+        {personal ? (
+          <>
+            <p className={styles.outcome}>{decision}</p>
+            <div className={styles.releaseFacts} data-finale-summary>
+              <Provenance kind="model" />
+              <dl className={styles.stats}>
+                <div>
+                  <dt>Функций в релизе</dt>
+                  <dd>
+                    {features.length} из {FEATURES.length}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Время по плану</dt>
+                  <dd>{decisionCopy.hours(hoursUsed(state))}</dd>
+                </div>
+                <div>
+                  <dt>Задач для AI</dt>
+                  <dd>{ai.length}</dd>
+                </div>
+                <div>
+                  <dt>Задач AI проверено</dt>
+                  <dd>{reviewed.length}</dd>
+                </div>
+              </dl>
+              <ul
+                className={styles.checkSummary}
+                aria-label="Результаты перед выпуском"
+              >
+                {report ? (
+                  <li data-result="measured">
+                    <Provenance kind="measured" />
+                    <span>
+                      Находок в макете: {measured + unexpected.length}.
+                    </span>
+                    {unexpected.length > 0 && (
+                      <span>Из них вне прогноза: {unexpected.length}.</span>
+                    )}
+                  </li>
+                ) : (
+                  <li data-result="forecast">
+                    <Provenance kind="model" />
+                    <span>Дефектов макета по прогнозу: {forecast}.</span>
+                  </li>
+                )}
+                <li data-result="rules">
+                  <Provenance kind="model" />
+                  <span>Рисков по правилам модели: {rules}.</span>
+                </li>
+              </ul>
+              {state.preflightRun && !report && <p>{copy.restoredCheck}</p>}
+            </div>
+          </>
+        ) : (
+          <p className={styles.byline}>
+            <strong>{AUTHOR.name}</strong> <span>{AUTHOR.role}</span>
+          </p>
         )}
       </header>
+
+      {personal && (
+        <>
+          <WeekComparison state={state} />
+          <button
+            type="button"
+            className={`button button-secondary ${styles.toReasons}`}
+            onClick={() => reasonHeading.current?.focus()}
+          >
+            Перейти к причинам работать со мной
+          </button>
+        </>
+      )}
 
       <section
         className={styles.reasonsSection}
         aria-labelledby="finale-reasons"
       >
         <div className={styles.sectionHeading}>
-          <h2 id="finale-reasons">{copy.reasons}</h2>
+          <h2 id="finale-reasons" tabIndex={-1} ref={reasonHeading}>
+            {copy.reasons}
+          </h2>
           <Provenance kind="real" />
         </div>
         <div className={styles.reasons}>
@@ -123,8 +233,17 @@ export function Finale({
       </section>
 
       <section className={styles.contact} aria-labelledby="finale-contact">
-        <h2 id="finale-contact">Связаться со мной</h2>
-        <AuthorContacts variant="compact" />
+        <div className={styles.contactActions}>
+          <h2 id="finale-contact">Связаться со мной</h2>
+          <AuthorContacts />
+        </div>
+        <div className={styles.note}>
+          {copy.closing.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          <p>{personal ? copy.thanksVisitor : copy.thanksRecruiter}</p>
+          <p className={styles.signature}>— {AUTHOR.name}</p>
+        </div>
       </section>
 
       <details className={styles.fold}>
@@ -176,6 +295,16 @@ export function Finale({
               ) : (
                 <p>{copy.noRisks}</p>
               )}
+              {unexpected.length > 0 && (
+                <>
+                  <h3>Дополнительные браузерные находки</h3>
+                  <ul>
+                    {unexpected.map(({ key, impact }) => (
+                      <li key={key}>{impact}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </section>
           </div>
           <div className={styles.shipPreview}>
@@ -188,12 +317,14 @@ export function Finale({
         </div>
       </details>
 
-      <details className={styles.fold}>
-        <summary>
-          <h2>{copy.compare}</h2>
-        </summary>
-        <WeekComparison state={state} />
-      </details>
+      {!personal && (
+        <details className={styles.fold}>
+          <summary>
+            <h2>{copy.compare}</h2>
+          </summary>
+          <WeekComparison state={state} />
+        </details>
+      )}
 
       <footer className={styles.footer}>
         <ShareResult key={query} state={state} />

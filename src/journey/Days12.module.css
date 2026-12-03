@@ -17,7 +17,8 @@
   border-block: 1px solid var(--rule);
 }
 
-.estimate[data-over-budget='true'] {
+.estimate[data-over-budget='true'] .estimateLine strong,
+.overBudget {
   color: var(--signal-ink);
 }
 
