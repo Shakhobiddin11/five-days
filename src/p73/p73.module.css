@@ -134,7 +134,7 @@
   .opening {
     grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
     align-items: start;
-    padding-top: var(--space-8);
+    padding-top: var(--space-6);
   }
 }
 
@@ -144,12 +144,14 @@
 }
 
 .coldOpen {
-  font-size: clamp(1.875rem, 2.4vw + 0.75rem, 3.25rem);
+  /* P7.5: the svh guard and a slightly wider measure keep both opening
+     actions inside the first screen of an ordinary laptop browser. */
+  font-size: clamp(1.875rem, min(2.4vw + 0.75rem, 6.2svh), 3.25rem);
   line-height: 1.04;
   letter-spacing: var(--tracking-display);
   font-weight: 750;
   margin: 0;
-  max-width: 22ch;
+  max-width: 24ch;
 }
 
 .coldOpen:focus {
@@ -184,7 +186,7 @@
 .lead {
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  max-width: 56ch;
+  max-width: 64ch;
   margin: var(--space-4) 0 0;
   animation: fade 600ms ease-out 1900ms both;
 }
@@ -217,7 +219,7 @@
 }
 
 .opening .actions {
-  margin-block: var(--space-6) var(--space-4);
+  margin-block: var(--space-5) var(--space-4);
   animation: fade 600ms ease-out 2200ms both;
 }
 
@@ -277,24 +279,34 @@
 
 /* ---------- Chapter title card ---------- */
 
+/* P7.5: the same frame and numeral rule as Chapters 2–5
+   (src/chapters/kit/kit.module.css): the numeral is centred on the text's
+   line at the right margin, whole, and leads the card on phones. */
 .titleCard {
   position: relative;
-  min-height: calc(100vh - 90px);
+  min-height: min(calc(100svh - var(--header-height) - var(--space-4)), 820px);
   display: grid;
   align-content: center;
   gap: var(--space-4);
   overflow: hidden;
-  padding-block: var(--space-12);
+  margin-top: var(--space-4);
+  padding-block: var(--space-8);
 }
 
 .titleCard::before {
   content: '01';
   position: absolute;
-  right: -0.06em;
-  bottom: -0.2em;
-  font-size: clamp(12rem, 38vw, 34rem);
+  right: 0;
+  top: 0;
+  bottom: 0;
+  height: max-content;
+  margin-block: auto;
+  padding-right: 0.06em;
+  font-size: clamp(8rem, min(34vw, 58svh), 30rem);
   font-weight: 800;
-  line-height: 1;
+  line-height: 0.74;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums proportional-nums;
   color: transparent;
   -webkit-text-stroke: 1.5px var(--rule);
   pointer-events: none;
@@ -303,7 +315,7 @@
 
 .chapterTitle {
   position: relative;
-  font-size: clamp(3.5rem, 11vw, 9.5rem);
+  font-size: clamp(3.5rem, min(11vw, 17svh), 9.5rem);
   line-height: 0.95;
   letter-spacing: -0.035em;
   font-weight: 800;
@@ -320,6 +332,7 @@
   position: relative;
   font-size: clamp(1.125rem, 1.4vw + 0.6rem, 1.6rem);
   max-width: 34ch;
+  line-height: 1.35;
   margin: 0;
   animation: rise 700ms ease-out both;
 }
@@ -334,7 +347,7 @@
 
 .titleCta {
   justify-self: start;
-  margin-top: var(--space-6);
+  margin-top: var(--space-4);
   animation: fade 500ms ease-out 2000ms both;
 }
 
@@ -928,6 +941,16 @@
   from {
     opacity: 0;
     transform: scale(1.04) rotate(-1deg);
+  }
+}
+
+@media (max-width: 599px) {
+  .titleCard::before {
+    position: static;
+    justify-self: end;
+    height: auto;
+    margin: 0 0 calc(var(--space-4) * -1);
+    font-size: clamp(8rem, 44vw, 12rem);
   }
 }
 

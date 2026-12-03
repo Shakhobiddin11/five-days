@@ -21,8 +21,9 @@
 .titleCard {
   /* One composition for every chapter (Chapter 1 shares it in
      src/p73/p73.module.css): a full-screen slate under the header, the
-     text centred on the left, the outlined numeral standing on the bottom
-     margin at the right — every stroke of it inside the frame. */
+     text centred on the left and the outlined numeral centred on the same
+     line at the right margin, so the two balance each other. On phones the
+     numeral stands above the text instead of behind it. */
   --title-pad: var(--space-8);
   position: relative;
   display: grid;
@@ -33,18 +34,22 @@
   overflow: hidden;
 }
 
-/* line-height 0.74 makes the box hug the digits' ink, so right/bottom
-   align the drawn numeral itself, not its empty side bearings. */
+/* line-height 0.74 makes the box hug the digits' ink, so the alignment
+   is of the drawn numeral itself, not its empty side bearings. Auto block
+   margins centre it without a transform, which the entrance motion owns. */
 .numeral {
   position: absolute;
   right: 0;
-  bottom: var(--title-pad);
+  top: 0;
+  bottom: 0;
+  height: max-content;
+  margin-block: auto;
   font-size: clamp(8rem, min(34vw, 58svh), 30rem);
   font-weight: 800;
   line-height: 0.74;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.02em;
   padding-right: 0.06em;
-  font-variant-numeric: lining-nums tabular-nums;
+  font-variant-numeric: lining-nums proportional-nums;
   color: transparent;
   -webkit-text-stroke: 1.5px var(--rule);
   pointer-events: none;
@@ -545,5 +550,17 @@
   .marker {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* P7.5: on phones the numeral leads the card, right-aligned above the
+   chapter label, instead of sinking under the action. */
+@media (max-width: 599px) {
+  .numeral {
+    position: static;
+    justify-self: end;
+    height: auto;
+    margin: 0 0 calc(var(--space-4) * -1);
+    font-size: clamp(8rem, 44vw, 12rem);
   }
 }
