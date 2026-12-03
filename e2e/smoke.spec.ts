@@ -352,7 +352,7 @@ test('mobile budget and quality controls explain their effect on the product', a
   await page.goto('/' + saved('/day/2', day2));
   const budget = page
     .getByRole('status')
-    .filter({ hasText: /Долг на проверку|Проверять нечего/ });
+    .filter({ hasText: /Долг на проверку|Отдельных проверок результата AI/ });
   await expect(budget).toContainText('Сверх бюджета');
   await button(page, TEAM.allAi).click();
   await expect(budget).toContainText('Долг на проверку: 12');

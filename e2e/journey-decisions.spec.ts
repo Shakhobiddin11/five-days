@@ -205,7 +205,7 @@ test('quality controls compare preview geometry and recover the same model budge
   await page.goto(route(4, day4));
   await page.getByRole('button', { name: /^Мобильная адаптация(?!:)/ }).click();
   await expect(
-    page.getByText('Сейчас на экране: Мобильная адаптация'),
+    page.getByText('Демонстрация слоя: Мобильная адаптация'),
   ).toBeVisible();
   const wipe = page.getByRole('slider', { name: 'Граница до и после' });
   await wipe.press('Home');
@@ -219,6 +219,17 @@ test('quality controls compare preview geometry and recover the same model budge
   );
   await expect(before).toHaveCount(1);
   await expect(after).toHaveCount(1);
+  const scale = (preview: typeof before) =>
+    preview.evaluate((element) =>
+      Number(getComputedStyle(element).getPropertyValue('--preview-scale')),
+    );
+  const phoneScale = await scale(before);
+  expect(phoneScale).toBeGreaterThan(0);
+  await expect.poll(() => scale(after)).toBeCloseTo(phoneScale);
+  await wipe.press('Home');
+  await expect(wipe).toHaveValue('0');
+  expect(await scale(before)).toBeCloseTo(phoneScale);
+  expect(await scale(after)).toBeCloseTo(phoneScale);
   expect(
     await before.evaluate(
       (preview) => preview.scrollWidth > preview.clientWidth,
