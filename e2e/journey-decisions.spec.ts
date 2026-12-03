@@ -5,6 +5,7 @@ import { decisionCopy } from '../src/content/decisionsCopy.ru';
 import { FEATURED_CASE } from '../src/content/featuredCase.ru';
 import {
   ALL_AI_NO_REVIEW,
+  ALL_SELF_MIN,
   BALANCED_CLEAN,
   createRun,
   MAX_FEATURES,
@@ -103,6 +104,70 @@ test('scope estimates and bulk assignments reflect reversible visitor choices', 
   await expect(page).toHaveURL(/#\/day\/1\?/);
   await expect(ideas).toBeVisible();
   await expect(chat).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('moving AI task cards leave the confirmation button clickable', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const day2 = { ...ALL_SELF_MIN, step: 'day2', furthest: 'day2' } as const;
+  await page.goto(route(2, day2));
+  await page.getByRole('button', { name: /^Поручить Codex · 3\s*ч$/ }).click();
+  const bulk = page.getByRole('button', {
+    name: 'Поручить всё AI',
+    exact: true,
+  });
+  await bulk.scrollIntoViewIfNeeded();
+  const confirmation = confirmAssignments(page);
+  const samples = await page.evaluate(
+    ({ handoff, confirm }) => {
+      if (
+        !(handoff instanceof HTMLButtonElement) ||
+        !(confirm instanceof HTMLButtonElement)
+      )
+        throw new Error('Missing delegation controls');
+      handoff.click();
+      return new Promise<{ checked: number; covered: string[] }>((resolve) => {
+        const result = { checked: 0, covered: [] as string[] };
+        const start = performance.now();
+        function sample() {
+          const moving = [...document.querySelectorAll('[data-flip]')].some(
+            (card) =>
+              card.getAnimations().some((a) => a.playState === 'running'),
+          );
+          const { left, top, width, height } = confirm.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            left + width / 2,
+            top + height / 2,
+          );
+          if (moving && hit) {
+            result.checked++;
+            if (!confirm.contains(hit)) {
+              result.covered.push(
+                hit.closest('button')?.textContent?.trim() ?? hit.tagName,
+              );
+            }
+          }
+          if (performance.now() - start < 650) requestAnimationFrame(sample);
+          else resolve(result);
+        }
+        requestAnimationFrame(sample);
+      });
+    },
+    {
+      handoff: await bulk.elementHandle(),
+      confirm: await confirmation.elementHandle(),
+    },
+  );
+  expect(samples.checked).toBeGreaterThan(0);
+  expect(samples.covered).toEqual([]);
+  await expect(page.locator('[data-flip][data-executor="ai"]')).toHaveCount(
+    day2.kept.length,
+  );
+  await confirmation.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Конец второй главы',
+  );
 });
 
 test('the real bug case offers a keyboard hint and focuses the result without conflating defects', async ({
