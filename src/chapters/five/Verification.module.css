@@ -28,12 +28,15 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 12px;
+  margin: 0;
+  padding-inline: 0;
   padding-block: 8px;
   border-block: 1px solid var(--rule);
+  list-style: none;
   font: 400 var(--text-small) / 1.35 var(--font-mono);
 }
 
-.scanStrip span {
+.scanStrip li {
   flex: auto;
 }
 
@@ -54,6 +57,17 @@
 
 .inspectionIntro[data-inspection-pass='scanning'] .scanStrip::after {
   transform: scaleX(0.35);
+}
+
+.resolved {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-inline-start: 2px solid var(--ok);
+  background-color: var(--paper-2);
+  color: var(--ink);
 }
 
 @keyframes recorded {

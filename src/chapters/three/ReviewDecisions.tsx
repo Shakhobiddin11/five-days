@@ -8,15 +8,23 @@ import {
   hoursLeft,
   needsFeaturedReview,
 } from '../../engine/selectors';
-import type { RunState } from '../../engine/types';
+import type { FeatureId, RunState } from '../../engine/types';
 import { budgetReason, FlawHunt } from '../../journey/FlawHunt';
 import styles from '../../journey/Days345.module.css';
 import { BackReplay } from './BackReplay';
 import proofStyles from './ReviewDecisions.module.css';
 
-type DecisionsProps = { state: RunState; dispatch: Dispatch<Action> };
+type DecisionsProps = {
+  state: RunState;
+  dispatch: Dispatch<Action>;
+  onReviewFocus?: (feature: FeatureId) => void;
+};
 
-export function Day3Decisions({ state, dispatch }: DecisionsProps) {
+export function Day3Decisions({
+  state,
+  dispatch,
+  onReviewFocus,
+}: DecisionsProps) {
   const analysis = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
   const reviewResult = useRef<HTMLParagraphElement>(null);
@@ -52,11 +60,13 @@ export function Day3Decisions({ state, dispatch }: DecisionsProps) {
   }, [state.featuredReview]);
 
   function inspectCause() {
+    onReviewFocus?.('journey');
     if (analysis.current) analysis.current.open = true;
     summary.current?.focus();
   }
 
   function recordReview(result: 'found' | 'skipped') {
+    onReviewFocus?.('journey');
     focusDecision.current = true;
     dispatch({ type: 'SET_FEATURED_REVIEW', result });
   }
@@ -142,9 +152,10 @@ export function Day3Decisions({ state, dispatch }: DecisionsProps) {
                       checked={reviewed}
                       disabled={!!reason}
                       aria-describedby={reason ? reasonId : undefined}
-                      onChange={() =>
-                        dispatch({ type: 'TOGGLE_REVIEW', feature: id })
-                      }
+                      onChange={() => {
+                        onReviewFocus?.(id);
+                        dispatch({ type: 'TOGGLE_REVIEW', feature: id });
+                      }}
                     />
                     <span
                       className={styles.toggleIndicator}

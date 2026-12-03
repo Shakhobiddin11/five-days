@@ -150,7 +150,7 @@ function InspectionDialog({
           : located && sourceCaption}{' '}
         {phoneOnly
           ? 'Эта проверка измеряет макет телефона шириной 375 пикселей.'
-          : 'Здесь показан источник из отчёта браузерной проверки.'}
+          : 'Источник указан в отчёте браузерной проверки.'}
       </p>
       <div className={styles.frame} ref={frame} data-inspection-source={marker}>
         <DeviceFrame state={previewState(state, device)} showSummary={false} />

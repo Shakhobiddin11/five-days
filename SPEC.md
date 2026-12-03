@@ -147,7 +147,7 @@ The finale compares the visitor's modeled hours with the owner's approved `MY_WE
    │                                         #/day/2 Delegation
    │                                         #/day/3 Review
    │                                         #/day/4 Polish
-   │                                         #/day/5 Pre-flight ──► «Выпустить» ──► #/release (animation) ──► #/finale
+   │                                         #/day/5 Pre-flight ──► «Выпустить» ──► #/finale (release cue)
    └──► «Сразу к разбору проекта» ──► load MY_WEEK preset ──► #/finale
 
 Global menu (every screen): Путь (journey) · AI Workflow · Стек · GitHub
@@ -171,6 +171,7 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
 - **Guards:**
   - Navigating to a day beyond `state.furthest` redirects to `state.furthest`.
   - `#/release` without a run redirects to `#/`.
+  - A legacy `#/release` link with a released run resolves to `#/finale` and replaces that history entry. The run and other query fields are preserved.
   - `#/finale` **without** `run` shows the MY_WEEK finale.
   - `#/finale` **with** `run` shows that run's finale.
 - Back/forward browser buttons work between days. Users may revisit earlier days and change choices; downstream state is normalized (§3.11).
@@ -214,6 +215,7 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
   - a badge `обязательно` (mandatory) if mandatory, with `mandatoryReason` shown on tap. Examples: «Требование ТЗ» (brief requirement) for core/journey/workflow/stack; «Без этого нет финала» (no finale without it) for comparison/share;
   - its preview block icon.
 - **Interaction:** tap a card to toggle kept/cut. Mandatory cards are always kept; tapping one shows the inline reason.
+- **New runs:** keep the mandatory features initially. Adding optional ideas changes the estimate and live preview. Restored runs retain their saved scope.
 - **Meter:** `Оценка вручную: 41,5 ч / 30 ч` (manual estimate). It turns signal-coloured when over 30, with the text «Не влезает — придётся делегировать или резать» (Doesn't fit — you'll have to delegate or cut).
 - **Preview:** each kept feature appears as a grey wireframe block; cut features disappear (stage `wireframe`).
 - **Next gate:** Σ `ai` hours of kept features ≤ 30. Otherwise: «Даже с AI не успеть. Вырежи что-нибудь.» (Even with AI it won't fit. Cut something.)
@@ -235,6 +237,7 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
 **Title:** «День 3. Что AI сделал на самом деле?» (Day 3. What did AI actually do?)
 
 - **Featured case (always shown first):** `FEATURED_CASE`, attached to the mandatory feature `journey`. Its presentation depends on `FEATURED_CASE.kind` (§5.3):
+  - For the historical Back-loop case, the visitor can reenact the old route and compare the fix before opening the original code. The reconstruction has its own controls and leaves real browser history intact. An eligible visitor can include the review in the model after comparing the paths, or use the code puzzle below. Both spend the same model hours.
   - **`visual` or `code`, and `journey` executor = `ai`:** the interactive **Flaw Hunt** (§3.4.1). Its outcome sets `featuredReview`.
   - **`visual` or `code`, and `journey` executor = `self`:** read-only "evidence mode" with the label «Из моей реальной недели — на твою неделю не влияет» (From my real week — doesn't affect your week). It is still explorable: tap to reveal.
   - **`reviewLog` (fallback):** no Flaw Hunt. A real Receipt of a review I actually did, with the honest label «В этот раз AI не ошибся там, где я проверял. Вот что я проверял.» (This time AI wasn't wrong where I checked. Here's what I checked.) `journey` then gets an ordinary review toggle like other features.
@@ -304,12 +307,11 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
 - Any modelled number or consequence that could be mistaken for fact shows `МОДЕЛЬ` (dashed outline). This includes hour estimates, failure modes without evidence, and rule-based findings.
 - Badges are small and secondary; they must not clutter. One badge per card/row, not per number.
 
-### 3.7 Release (`#/release`)
+### 3.7 Release
 
-- The preview frame animates (shared-layout / FLIP) from its position to full viewport (≤ 700 ms), then routes to `#/finale`.
-- With reduced motion: a 200 ms crossfade.
-- On mobile the bottom sheet expands to full screen, then the route changes.
-- Does not need pixel-identical continuity with the finale; the finale header visually echoes the preview hero.
+- Confirming a release opens `#/finale` in one history entry. The outcome and an inline release cue appear together. The cue leaves the outcome readable and the controls available.
+- Reduced motion renders the cue in its static state. Restored results and the recruiter path open without the cue.
+- Legacy `#/release` URLs remain supported under §2.3.
 
 ### 3.8 Finale (`#/finale`)
 

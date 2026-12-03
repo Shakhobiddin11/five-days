@@ -1174,3 +1174,26 @@ tokens: { input: null, output: null, total: null, source: unavailable }
 commits: []
 provenance: real
 ```
+
+```worklog
+id: s-2026-12-03-73
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: polish
+actor: codex
+model: null
+extensions: []
+task: "Проверить вспышку при выпуске и изменить переход к итогу."
+context: "Владелец сообщил о кратком полноэкранном переходе. Codex воспроизвёл эффект в Chromium на кандидате P7.2 118b299."
+prompt: null
+promptFile: null
+key: false
+outcome: "Полноэкранный промежуточный экран заменён короткой отметкой рядом с готовым итогом. Выпуск создаёт одну запись истории. Старые ссылки на экран выпуска открывают тот же финал."
+aiErrors: null
+myChanges: null
+verification: ["[Воспроизведение и прогон перехода](docs/codex/P7.3-release-verification.md)", "В изолированной сборке: 112 кадров в четырёх случаях, ни одного кадра с прежним промежуточным экраном."]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["b4056f4"]
+provenance: real
+```

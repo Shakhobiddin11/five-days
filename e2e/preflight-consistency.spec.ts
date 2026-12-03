@@ -91,6 +91,14 @@ test('Day 5 reconciles actual DOM measurements by source and identifies model ru
   await expect
     .poll(() => rowKeys(domRows))
     .toEqual(domKeys.filter((key) => key !== 'missingLayer:mobile'));
+  const resolved = results.locator(
+    '[data-resolved-finding="missingLayer:mobile"]',
+  );
+  await expect(resolved).toContainText('Устранено после повторной проверки');
+  await expect(resolved.locator('[data-provenance="measured"]')).toBeVisible();
+  await expect(
+    results.locator('[data-finding-key="defect:core"]'),
+  ).toBeVisible();
   await expect(unexpected).toHaveCount(0);
   await expect
     .poll(() => {

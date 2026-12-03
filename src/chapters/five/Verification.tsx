@@ -115,7 +115,7 @@ function FindingRow({
   left: number;
   accepted: boolean;
   accept: () => void;
-  onFix: (action: Action) => void;
+  onFix: (action: Action, finding: PreflightFinding) => void;
   onInspect: (
     finding: TaggedMeasuredFinding,
     trigger: HTMLButtonElement,
@@ -148,6 +148,7 @@ function FindingRow({
       source.kind === 'defect'
         ? { type: 'FIX_DEFECT', feature: source.feature }
         : { type: 'TOGGLE_LAYER', layer: source.layer },
+      finding,
     );
   }
 
@@ -156,6 +157,7 @@ function FindingRow({
       className={styles.finding}
       data-finding-key={finding.key}
       data-finding-detection={finding.detection}
+      data-finding-state={accepted ? 'accepted' : 'open'}
     >
       <div className={styles.row}>
         <strong>{finding.title}</strong>
@@ -258,6 +260,10 @@ export function Day5Decisions({
     key: string;
     trigger: HTMLButtonElement;
   } | null>(null);
+  const [lastFix, setLastFix] = useState<{
+    finding: PreflightFinding;
+    plan: string;
+  }>();
   const [confirmation, setConfirmation] = useState(false);
   const releaseButton = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
@@ -271,6 +277,16 @@ export function Day5Decisions({
     keys: string[];
   }>();
   const findings = preflight.result?.findings ?? undefined;
+  const resolvedFix =
+    findings &&
+    lastFix?.plan === measurementKey(state) &&
+    !findings.some(
+      ({ key, check, detection }) =>
+        key === lastFix.finding.key ||
+        (detection === 'unexpected' && check === lastFix.finding.check),
+    )
+      ? lastFix.finding
+      : undefined;
   const inspectedFinding =
     inspection &&
     findings?.find(
@@ -333,11 +349,12 @@ export function Day5Decisions({
     }
   }
 
-  function fix(action: Action) {
+  function fix(action: Action, finding: PreflightFinding) {
     const updated = reducer(state, action);
     if (updated === state) return;
     focusResults.current = true;
     setInspection(null);
+    setLastFix({ finding, plan: measurementKey(updated) });
     preflight.run(updated);
     dispatch(action);
   }
@@ -419,13 +436,13 @@ export function Day5Decisions({
           проверит макет, а правила модели покажут, какие риски остались в вашем
           плане.
         </p>
-        <div className={proofStyles.scanStrip} aria-hidden="true">
-          <span>Ширина</span>
-          <span>Читаемость</span>
-          <span>Нажатия</span>
-          <span>Изображения</span>
-          <span>Названия кнопок</span>
-        </div>
+        <ul className={proofStyles.scanStrip} aria-label="Что проверит браузер">
+          <li>Ширина</li>
+          <li>Читаемость</li>
+          <li>Нажатия</li>
+          <li>Изображения</li>
+          <li>Названия кнопок</li>
+        </ul>
         <div className={styles.actions}>
           <button
             type="button"
@@ -434,6 +451,7 @@ export function Day5Decisions({
             onClick={() => {
               focusResults.current = true;
               setInspection(null);
+              setLastFix(undefined);
               preflight.run();
             }}
           >
@@ -462,6 +480,21 @@ export function Day5Decisions({
           <h2 id="preflight-results" ref={resultHeading} tabIndex={-1}>
             {copy.resultHeading}
           </h2>
+          {resolvedFix && (
+            <p
+              className={proofStyles.resolved}
+              data-resolved-finding={resolvedFix.key}
+              role="status"
+            >
+              <Provenance
+                kind={resolvedFix.detection === 'rule' ? 'model' : 'measured'}
+              />
+              <span>
+                <strong>Устранено после повторной проверки.</strong>{' '}
+                {resolvedFix.title}.
+              </span>
+            </p>
+          )}
           {summary}
           {CHECK_GROUPS.map(({ id, title, guide, label, checks }) => (
             <section
