@@ -11,13 +11,6 @@ html {
 html:has([data-journey-header]) {
   scroll-padding-block-start: calc(var(--header-height) + var(--space-2));
 }
-@media (max-width: 767px) {
-  html:has([data-journey-header]) {
-    scroll-padding-block-end: calc(
-      var(--peek-height) + env(safe-area-inset-bottom) + var(--space-2)
-    );
-  }
-}
 body {
   margin: 0;
   min-height: 100dvh;

@@ -111,17 +111,19 @@
 @media (max-width: 1023px) {
   .layout[data-pinned='true'] .product {
     gap: var(--space-2);
-    --stage-h: 22svh;
+    --stage-h: min(22svh, 150px);
   }
   .layout[data-pinned='true'] .track {
     margin-block: 18px;
   }
 }
 
-.layout[data-pinned='true'] .product {
-  position: sticky;
-  top: 0;
-  z-index: 3;
+@media (min-height: 651px) {
+  .layout[data-pinned='true'] .product:not(:has([data-expanded])) {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 2;
+  }
 }
 
 .story {
@@ -140,7 +142,7 @@
   .layout[data-pinned='true'] .product {
     order: 0;
     position: sticky;
-    top: var(--space-4);
+    top: calc(var(--header-height) + var(--space-4));
     margin: 0;
     padding: 0;
     border: 0;
@@ -430,8 +432,11 @@
 }
 
 .ref {
-  display: inline-block;
-  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   color: var(--signal-ink);
 }
 

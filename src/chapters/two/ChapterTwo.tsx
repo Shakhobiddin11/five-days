@@ -4,7 +4,13 @@ import {
   FEATURE_BY_ID,
   FEATURES,
 } from '../../content/scenario.ru';
-import { canAdvance, executorFor, hoursLeft } from '../../engine/selectors';
+import {
+  canAdvance,
+  executorFor,
+  hoursBreakdown,
+  hoursLeft,
+  unreviewedDefectFeatures,
+} from '../../engine/selectors';
 import type { FeatureId } from '../../engine/types';
 import {
   ChapterLayout,
@@ -45,7 +51,8 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
   const self = plan.filter((id) => executorFor(state, id) === 'self');
   const lanes = useFlip<HTMLDivElement>(ai.join());
   const left = hoursLeft(state);
-  const owed = ai.reduce(
+  const pending = unreviewedDefectFeatures(state);
+  const owed = pending.reduce(
     (s, id) => s + FEATURE_BY_ID[id].aiFailure.reviewHours,
     0,
   );
@@ -89,7 +96,7 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
     setMessage('');
   }
 
-  const notes: StageNote[] = ai.map((id) => ({
+  const notes: StageNote[] = pending.map((id) => ({
     block: blockOf(id),
     text: TEAM.noteAi(toolOf(id)),
     tone: 'risk',
@@ -106,18 +113,18 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
       label: nameOf(id),
     };
   });
-  const used = BUDGET_HOURS - left;
+  const { build } = hoursBreakdown(state);
 
   const product = (
     <>
       <HourRuler
         segments={segments}
         fresh={fresh}
-        label="Часы сборки · сам и с AI"
-        status={`${hours(used)} из ${hours(BUDGET_HOURS)}`}
+        label="Модельные часы сборки · сам и с AI"
+        status={`${hours(build)} из ${hours(BUDGET_HOURS)}`}
         marker={
-          owed > 0 && left > 0
-            ? { at: used + owed, text: `+ проверка ≈ ${hours(owed)}` }
+          owed > 0 && build + owed <= BUDGET_HOURS
+            ? { at: build + owed, text: `+ проверка ≈ ${hours(owed)}` }
             : undefined
         }
       />
@@ -135,6 +142,9 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
   const card = (id: FeatureId) => {
     const f = FEATURE_BY_ID[id];
     const isAi = executorFor(state, id) === 'ai';
+    const review = pending.includes(id)
+      ? `проверка ≈ ${hours(f.aiFailure.reviewHours)}`
+      : 'проверено';
     return (
       <li
         key={id}
@@ -145,7 +155,7 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
         <strong>{nameOf(id)}</strong>
         <span className={styles.taskMeta}>
           {isAi
-            ? `${toolOf(id)} · ${hours(f.hours.ai)} · проверка ≈ ${hours(f.aiFailure.reviewHours)}`
+            ? `${toolOf(id)} · ${hours(f.hours.ai)} · ${review}`
             : `вручную · ${hours(f.hours.self)}`}
         </span>
         <button
@@ -219,7 +229,7 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
                 )
               : '')}{' '}
           {fits ? TEAM.left(hours(left)) : TEAM.over(hours(-left))}{' '}
-          {TEAM.owed(ai.length, hours(owed))}
+          {TEAM.owed(pending.length, hours(owed))}
         </p>
         <div className={styles.row}>
           <button
@@ -265,7 +275,7 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
     const gate = canAdvance(state, 'day2');
     const verdict =
       self.length === 0
-        ? PROOF_TWO.real.allAi(ai.length)
+        ? PROOF_TWO.real.allAi(pending.length)
         : ai.length === 0
           ? PROOF_TWO.real.allSelf(hours(left))
           : PROOF_TWO.real.mixed(self.length, hours(left));
@@ -280,7 +290,7 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
             {PROOF_TWO.yours(ai.length, self.length)}
           </p>
           <p>
-            {TEAM.left(hours(left))} {TEAM.owed(ai.length, hours(owed))}
+            {TEAM.left(hours(left))} {TEAM.owed(pending.length, hours(owed))}
           </p>
         </div>
         {!revealed ? (
@@ -299,7 +309,6 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
               points={PROOF_TWO.real.points}
               model={PROOF_TWO.real.model}
               verdict={verdict}
-              reason={{ n: 2, text: PROOF_TWO.real.reason, draft: true }}
               chronology={PROOF_TWO.real.chronology}
             />
             <NextChapter

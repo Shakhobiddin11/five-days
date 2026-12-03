@@ -41,9 +41,10 @@ const selfHours = (ids: readonly FeatureId[]) =>
 const aiHours = (ids: readonly FeatureId[]) =>
   ids.reduce((s, id) => s + FEATURE_BY_ID[id].hours.ai, 0);
 
-export function ChapterOne({ state, dispatch }: ChapterProps) {
+export function ChapterOne({ state, dispatch, restored }: ChapterProps) {
   // A run that already went past the brief resumes at the ideas.
   const resumed =
+    restored ||
     STEP_IDS.indexOf(state.furthest) > STEP_IDS.indexOf('day1') ||
     state.kept.some((id) => !FEATURE_BY_ID[id].mandatory);
   const [phase, setPhase] = useState<Phase>(resumed ? 'ideas' : 'brief');

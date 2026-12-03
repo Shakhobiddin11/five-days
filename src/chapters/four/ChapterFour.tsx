@@ -24,7 +24,14 @@ import {
   type Segment,
 } from '../kit';
 import { REQUIREMENTS } from '../story/one.ru';
-import { LAYER_STORY, NEXT_FOUR, POLISH, PROOF_FOUR } from '../story/four.ru';
+import {
+  LAYER_STORY,
+  NEXT_FOUR,
+  POLISH,
+  PROOF_FOUR,
+  polishPrevious,
+  polishVerdict,
+} from '../story/four.ru';
 import type { ChapterProps } from '../types';
 import { Wipe } from './Wipe';
 import parts from '../parts.module.css';
@@ -116,7 +123,7 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
       <HourRuler
         segments={segments}
         fresh={state.layers.includes(focus) ? focus : null}
-        label="Вся неделя"
+        label="Модельные часы недели"
         status={`${hours(BUDGET_HOURS - left)} из ${hours(BUDGET_HOURS)}`}
       />
       <div className={styles.demoBar}>
@@ -158,6 +165,7 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
         before={before}
         after={after}
         replay={replay}
+        focusBlock={story4.block}
         labels={{
           before: POLISH.before,
           after: POLISH.after,
@@ -175,7 +183,7 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
         <h1 id="ch4-polish" ref={heading} tabIndex={-1} className={parts.h1}>
           {POLISH.title}
         </h1>
-        <Situation {...POLISH.situation} />
+        <Situation {...POLISH.situation} previously={polishPrevious(state)} />
         <ul className={styles.layers}>
           {LAYERS.map((l) => {
             const on = state.layers.includes(l.id);
@@ -230,13 +238,6 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
     );
   } else {
     const gate = canAdvance(state, 'day4');
-    const missing = LAYERS.filter((l) => !state.layers.includes(l.id));
-    const verdict =
-      missing.length === 0
-        ? PROOF_FOUR.real.all
-        : missing.length === 1
-          ? PROOF_FOUR.real.some(missing[0]!.title)
-          : PROOF_FOUR.real.many(missing.length);
     story = (
       <section aria-labelledby="ch4-proof">
         <h1 id="ch4-proof" ref={heading} tabIndex={-1} className={parts.h1}>
@@ -264,7 +265,7 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
               title={PROOF_FOUR.real.title}
               points={PROOF_FOUR.real.points}
               model={PROOF_FOUR.real.model}
-              verdict={verdict}
+              verdict={polishVerdict(state.layers)}
               chronology={PROOF_FOUR.real.chronology}
             />
             <NextChapter

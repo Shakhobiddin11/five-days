@@ -1,8 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FEATURES, FEATURE_BY_ID, LAYERS } from '../../content/scenario.ru';
-import { REASONS } from './finale.ru';
-import { PROOF_FOUR } from './four.ru';
+import {
+  ALL_AI_NO_REVIEW,
+  ALL_SELF_MIN,
+  BALANCED_CLEAN,
+} from '../../engine/presets';
+import { predictedFindings } from '../../engine/selectors';
+import type { PreflightFinding } from '../../qa/runPreflight';
+import { RECAP, recapRows } from './finale.ru';
+import { PROOF_FOUR, polishPrevious, polishVerdict } from './four.ru';
 import { PROOF } from './one.ru';
 import { PROOF_TWO, ROLES } from './two.ru';
 
@@ -25,7 +32,7 @@ const ALL_REFS = [
   ...PROOF_TWO.real.model.refs,
   ...PROOF_FOUR.real.points.flatMap((p) => p.refs),
   ...PROOF_FOUR.real.model.refs,
-  ...REASONS.flatMap((r) => r.refs),
+  ...RECAP.chapters.flatMap((chapter) => chapter.refs),
 ];
 
 describe('P7.3 chapters rest on the record', () => {
@@ -79,8 +86,57 @@ describe('P7.3 chapters rest on the record', () => {
     expect(decision('D-044')).toMatch(/five implemented quality layers/);
   });
 
-  it('only reason 1 is presented as approved', () => {
-    expect(REASONS.filter((r) => r.approved).map((r) => r.n)).toEqual([1]);
-    expect(PROOF.real.reason).toBe(REASONS[0]!.text);
+  it('keeps the approved scope reason and omits the draft team reason', () => {
+    expect(PROOF.real.reason).toBe(
+      'Я сокращаю объём раньше, чем он съест время на проверку.',
+    );
+    expect(PROOF_TWO.real).not.toHaveProperty('reason');
+  });
+
+  it('uses the actual review decision in chapter 4 and its recap', () => {
+    expect(polishPrevious(ALL_SELF_MIN)).toMatch(/собрали сами/);
+    expect(polishPrevious(ALL_AI_NO_REVIEW)).toMatch(/пропустили/);
+    expect(polishPrevious(BALANCED_CLEAN)).toMatch(/нашли и закрыли/);
+    expect(recapRows(ALL_SELF_MIN)[2]?.yours).toMatch(/историческим примером/);
+    expect(recapRows(ALL_AI_NO_REVIEW)[2]?.yours).toMatch(/пропустили/);
+    expect(recapRows(BALANCED_CLEAN)[2]?.yours).toMatch(/нашли и закрыли/);
+  });
+
+  it('associates preflight checks with the quality layers that supply them', () => {
+    expect(polishVerdict(['motion', 'mobile', 'tests', 'a11y'])).not.toContain(
+      '«Дизайн»',
+    );
+    expect(polishVerdict(['motion', 'tests', 'a11y'])).toContain(
+      '«Мобильная адаптация»',
+    );
+    expect(polishVerdict(LAYERS.map((layer) => layer.id))).toBe(
+      PROOF_FOUR.real.all,
+    );
+  });
+
+  it('summarizes unchecked, restored, and actual preflight reports independently', () => {
+    const outcome = (
+      state: typeof ALL_AI_NO_REVIEW,
+      report?: readonly PreflightFinding[],
+    ) => recapRows(state, report)[4]?.yours;
+    const predicted = predictedFindings(ALL_AI_NO_REVIEW).find(
+      (finding) => finding.detection === 'dom',
+    );
+    if (!predicted)
+      throw new Error('Expected the no-review plan to have a DOM finding');
+    const measured = {
+      ...predicted,
+      detection: 'dom',
+      measured: true,
+    } as const;
+    const unchecked = { ...ALL_AI_NO_REVIEW, accepted: [measured.key] };
+    const checked = { ...unchecked, preflightRun: true };
+    expect(outcome(unchecked, [measured])).toMatch(/без браузерной проверки/);
+    expect(outcome(checked)).toMatch(/Отчёт с измерениями.*недоступен/);
+    expect(outcome(checked, [])).toMatch(/не дали замечаний/);
+    expect(outcome(checked, [measured])).toMatch(/принято 1 риск/);
+    expect(outcome({ ...checked, accepted: [] }, [measured])).not.toContain(
+      'принято',
+    );
   });
 });

@@ -1,10 +1,12 @@
 import { useEffect, useState, type ComponentType } from 'react';
+import { STEP_IDS } from '../engine/types';
 import { ChapterFive } from './five/Verification';
 import { ChapterTitle } from './kit';
 import { ChapterOne } from './one/ChapterOne';
 import { ChapterTwo } from './two/ChapterTwo';
 import { ChapterThree } from './three/ChapterThree';
 import { ChapterFour } from './four/ChapterFour';
+import styles from './parts.module.css';
 import { CHAPTER_TITLES, type ChapterNumber } from './story/chapters.ru';
 import type { ChapterProps } from './types';
 
@@ -47,6 +49,23 @@ export function ChapterScreen({
       />
     );
   const Body = BODIES[n];
-  const bodyProps = { ...props, restored };
-  return <Body {...bodyProps} />;
+  const previous = STEP_IDS[n - 1];
+  return (
+    <>
+      <Body {...props} restored={restored} />
+      {n >= 3 && previous && (
+        <nav className={styles.chapterNavigation} aria-label="Главы недели">
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() =>
+              props.dispatch({ type: 'GO_TO_STEP', step: previous })
+            }
+          >
+            К предыдущему дню
+          </button>
+        </nav>
+      )}
+    </>
+  );
 }

@@ -1,98 +1,97 @@
-// The finale recap. Model weeks only, never real durations (D-045).
-// Reason 1 is approved by the owner; drafts stay marked until approved.
-
-export interface ReasonEntry {
-  n: number;
-  text: string;
-  approved: boolean;
-  proof: string;
-  refs: readonly string[];
-}
-
-export const REASONS: readonly ReasonEntry[] = [
-  {
-    n: 1,
-    text: 'Я сокращаю объём раньше, чем он съест время на проверку.',
-    approved: true,
-    proof: 'Ни одна из шести дополнительных идей не вошла в релиз.',
-    refs: ['D-038', 'D-043'],
-  },
-  {
-    n: 2,
-    text: 'Я ускоряюсь с AI, но не отдаю ему ответственность.',
-    approved: false,
-    proof:
-      'Код писали Codex и Claude Code; задачи, одобрения, выкладку и проверку на телефоне делал я.',
-    refs: ['D-008', 's-2026-12-02-11'],
-  },
-  {
-    n: 3,
-    text: 'Я не верю отчёту AI на слово — я проверяю поведение.',
-    approved: false,
-    proof:
-      'Ошибку с «Назад» нашло независимое ревью, исправление проверено повторно.',
-    refs: ['D-037', 's-2026-12-02-07', 's-2026-12-02-09'],
-  },
-  {
-    n: 5,
-    text: 'Я выпускаю с названными рисками, а не наугад.',
-    approved: false,
-    proof:
-      'Перед выпуском — проверка: что измерено, что принято, что не проверено.',
-    refs: ['D-044'],
-  },
-];
+import { FEATURE_BY_ID, LAYERS } from '../../content/scenario.ru';
+import { executorFor } from '../../engine/selectors';
+import type { RunState } from '../../engine/types';
+import { counted } from '../../finale/finaleCopy.ru';
+import type { PreflightFinding } from '../../qa/runPreflight';
 
 export const RECAP = {
-  title: 'Пять гранок вашей недели',
-  lead: 'Каждая глава оставила след на странице. Вот что собрали вы — и что было у меня.',
-  yours: 'Вы',
-  mine: 'Я',
-  chapters: {
-    1: {
+  title: 'Пять решений вашей недели',
+  lead: 'Что получилось в вашем запуске симуляции и что зафиксировано в проекте.',
+  yours: 'Ваш запуск',
+  mine: 'Реально · в проекте',
+  chapters: [
+    {
       title: 'Обещание',
-      yours: (ideas: number) =>
-        ideas === 0
-          ? 'Только обязательное.'
-          : `Обязательное и ещё ${ideas} ${ideas === 1 ? 'идея' : ideas < 5 ? 'идеи' : 'идей'}.`,
-      mine: 'Только обязательное.',
+      mine: 'В релиз вошло ядро. Шесть дополнительных идей остались в симуляции.',
+      refs: ['D-016', 'D-038', 'D-039', 'D-040', 'D-041', 'D-042', 'D-043'],
     },
-    2: {
+    {
       title: 'Команда',
-      yours: (ai: number, all: number) =>
-        ai === all
-          ? 'Всю сборку — AI.'
-          : ai === 0
-            ? 'Всё сами.'
-            : `AI — ${ai} из ${all} задач.`,
-      mine: 'Всю сборку — AI, ответственность — себе.',
+      mine: 'Задачи и одобрения были за автором. Codex строил, Claude Code независимо проверял.',
+      refs: ['D-008', 's-2026-12-02-06', 's-2026-12-02-07', 's-2026-12-02-10'],
     },
-    3: {
+    {
       title: 'Ошибка',
-      yours: (found: boolean) =>
-        found ? 'Нашли ошибку с «Назад».' : 'Ошибку с «Назад» не проверили.',
-      mine: 'Ошибку нашло ревью, Codex исправил.',
+      mine: 'Claude Code нашёл петлю с «Назад», Codex исправил переход, а повторное ревью подтвердило исправление.',
+      refs: ['D-037', 's-2026-12-02-07', 's-2026-12-02-08', 's-2026-12-02-09'],
     },
-    4: {
+    {
       title: 'Отделка',
-      yours: (n: number) => `${n} из 5 слоёв качества.`,
-      mine: 'Все пять слоёв.',
+      mine: 'Сайт получил все пять слоёв. Независимый прогон подтвердил 832 ожидаемые находки в 288 состояниях.',
+      refs: ['D-044', 's-2026-12-02-18'],
     },
-    5: {
+    {
       title: 'Выпуск',
-      yours: (accepted: number) =>
-        accepted === 0
-          ? 'Выпустили без принятых рисков.'
-          : `Выпустили, назвав ${accepted} ${accepted === 1 ? 'риск' : accepted < 5 ? 'риска' : 'рисков'}.`,
-      mine: 'Выпустил после проверки.',
+      mine: 'Автор выложил первый каркас и визуально проверил его экраны на Samsung с Android.',
+      refs: ['D-029', 's-2026-12-02-11'],
     },
-  },
-  weeks: 'Две модельные недели',
-  weeksNote:
-    'Это модельные часы симуляции, а не время, которое кто-то потратил. Здесь нет правильного счёта: важно, куда ушли часы.',
-  yourWeek: 'Ваша неделя',
-  myWeek: 'Моя модельная неделя',
-  myWeekRefs: ['D-045'],
-  reasonsTitle: 'Почему со мной стоит работать',
-  draft: 'черновик — ждёт одобрения',
+  ],
 } as const;
+
+function reviewResult(state: RunState): string {
+  if (executorFor(state, 'journey') === 'self')
+    return 'Вы собрали путь сами. Ошибка с «Назад» осталась историческим примером.';
+  if (state.featuredReview === 'found')
+    return 'Вы нашли и закрыли ошибку с «Назад».';
+  if (state.featuredReview === 'skipped')
+    return 'Вы пропустили проверку ошибки с «Назад» в своём плане.';
+  return state.reviewed.includes('journey')
+    ? 'Вы проверили работу AI над навигацией.'
+    : 'В вашем плане навигация AI осталась без ревью.';
+}
+
+function releaseResult(
+  state: RunState,
+  report: readonly PreflightFinding[] | undefined,
+): string {
+  if (!state.preflightRun) return 'Вы выпустили без браузерной проверки.';
+  if (!report)
+    return 'Отметка о проверке сохранена. Отчёт с измерениями для этого запуска недоступен.';
+  if (report.length === 0)
+    return 'Браузерный прогон и правила модели не дали замечаний.';
+  const accepted = report.filter(({ key }) => state.accepted.includes(key));
+  const measured = report.some(({ detection }) => detection !== 'rule');
+  const findings = measured
+    ? 'В отчёте есть находки браузерной проверки.'
+    : 'В отчёте остались замечания по правилам модели.';
+  return accepted.length
+    ? `${findings} При выпуске принято ${counted(accepted.length, ['риск', 'риска', 'рисков'])}.`
+    : findings;
+}
+
+export function recapRows(
+  state: RunState,
+  report?: readonly PreflightFinding[],
+) {
+  const ideas = state.kept.filter((id) => !FEATURE_BY_ID[id].mandatory).length;
+  const ai = state.kept.filter((id) => executorFor(state, id) === 'ai').length;
+  const all = state.kept.length;
+  const results = [
+    ideas
+      ? `Обязательное ядро и ещё ${counted(ideas, ['идея', 'идеи', 'идей'])}.`
+      : 'Вы оставили только обязательное ядро.',
+    ai === all
+      ? 'Вы поручили AI всю сборку.'
+      : ai === 0
+        ? 'Вы собрали всё сами.'
+        : `Вы поручили AI ${ai} из ${all} задач.`,
+    reviewResult(state),
+    `Вы выбрали ${state.layers.length} из ${LAYERS.length} слоёв качества.`,
+    releaseResult(state, report),
+  ] as const;
+  return RECAP.chapters.map((chapter, i) => ({
+    ...chapter,
+    n: i + 1,
+    yours: results[i],
+  }));
+}

@@ -39,7 +39,6 @@
 
 .wipeWindow {
   position: relative;
-  display: grid;
   height: var(--stage-h, 60svh);
   overflow: hidden;
   border: 1px solid var(--ink);
@@ -47,9 +46,14 @@
 }
 
 .wipeLayer {
-  grid-area: 1 / 1;
-  padding: var(--space-3);
+  position: absolute;
+  inset: 0;
   background: var(--paper-2);
+}
+
+.wipeCanvas {
+  padding: var(--space-3);
+  transform: translateY(var(--wipe-pan, 0px));
 }
 
 .wipeLayer[data-after] {

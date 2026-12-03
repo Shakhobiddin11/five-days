@@ -7,11 +7,6 @@
   background: var(--paper-2);
 }
 
-.eyebrow {
-  color: var(--signal-ink);
-  font: 400 var(--text-small) / 1.4 var(--font-mono);
-}
-
 .inspectionIntro h2 {
   margin: 0;
   font-size: clamp(1.32rem, 3vw, 2.05rem);
@@ -19,7 +14,7 @@
   letter-spacing: -0.035em;
 }
 
-.inspectionIntro > p:not(.eyebrow) {
+.inspectionIntro > p {
   max-inline-size: 47rem;
 }
 

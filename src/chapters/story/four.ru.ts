@@ -1,5 +1,7 @@
 // Chapter 4 «Отделка». Real claims name their records (four.test.ts).
-import type { LayerId } from '../../engine/types';
+import { LAYERS } from '../../content/scenario.ru';
+import { executorFor } from '../../engine/selectors';
+import type { LayerId, PreviewBlockId, RunState } from '../../engine/types';
 
 export interface LayerStory {
   /** What it is, in plain words. */
@@ -8,6 +10,7 @@ export interface LayerStory {
   look: string;
   /** What a visitor meets if it is skipped. */
   without: string;
+  block: PreviewBlockId;
 }
 
 export const LAYER_STORY: Record<LayerId, LayerStory> = {
@@ -15,40 +18,45 @@ export const LAYER_STORY: Record<LayerId, LayerStory> = {
     what: 'Единые шрифты, отступы и цвета на всех блоках.',
     look: 'Слева блоки как будто из разных сайтов, справа — одна система.',
     without: 'Сайт выглядит как черновик, даже если всё работает.',
+    block: 'hero',
   },
   motion: {
     what: 'Блоки появляются плавно, и видно, что изменилось.',
     look: 'Нажмите «Проиграть» и смотрите на правую половину.',
     without: 'Изменения происходят рывком, и их легко не заметить.',
+    block: 'hero',
   },
   mobile: {
     what: 'Сетка перестраивается под узкий экран телефона.',
-    look: 'Слева страница шире экрана, справа она помещается.',
-    without: 'На телефоне часть страницы видна только после прокрутки вбок.',
+    look: 'Сравните сетку блока на узком экране. Переполнение можно будет проверить в пятой главе.',
+    without: 'На телефоне широкая сетка может потребовать прокрутки вбок.',
+    block: 'journey',
   },
   a11y: {
     what: 'Читаемый контраст и заметный фокус для тех, кто ходит клавиатурой.',
     look: 'Сравните серые подписи слева и справа.',
     without: 'Тусклые подписи на светлом фоне легко пропустить.',
+    block: 'hero',
   },
   tests: {
     what: 'Автоматические проверки основных сценариев после каждого изменения.',
-    look: 'Посетитель тестов не видит. Справа — отметка, что проверки прошли.',
-    without: 'Поломку заметит уже посетитель, после релиза.',
+    look: 'Справа внизу — пример отметки об автотестах. В этом сравнении тесты не запускаются.',
+    without:
+      'Изменение может сломать знакомый сценарий и остаться незамеченным до релиза.',
+    block: 'footer',
   },
 };
 
 export const POLISH = {
   title: 'Работает — но ещё не продукт',
   situation: {
-    previously: 'Ошибка с «Назад» найдена и закрыта.',
     now: 'Сайт делает то, что обещано в брифе. Выглядит он пока как черновик.',
     stakes:
-      'Отделка — это пять слоёв качества. Каждый виден на странице и стоит часов. Всё сразу может не поместиться.',
+      'У отделки пять слоёв. Часть меняет страницу, часть помогает её проверять. На каждый уйдут модельные часы.',
     goal: 'Посмотрите, что меняет каждый слой, и решите, на что потратить оставшееся время.',
   },
   pick: 'Показать разницу',
-  showing: 'Сейчас на экране',
+  showing: 'Демонстрация слоя',
   add: (h: string) => `Добавить · ${h}`,
   remove: 'Убрать',
   added: (title: string, h: string) => `«${title}» в релизе: −${h}.`,
@@ -72,16 +80,12 @@ export const PROOF_FOUR = {
     title: 'Все пять слоёв — в настоящем сайте',
     points: [
       {
-        text: 'Дизайн, моушн, мобильная версия, доступность и автотесты не только показаны в симуляции — они есть в самом сайте.',
+        text: 'У самого сайта есть дизайн, моушн, мобильная версия, доступность и автотесты.',
         refs: ['D-044'],
       },
       {
         text: 'Claude Code проверил 288 состояний симуляции: 832 ожидаемые находки на месте, ни одной пропущенной и ни одной лишней.',
         refs: ['s-2026-12-02-18'],
-      },
-      {
-        text: 'Мобильную версию я проверил сам, на своём телефоне.',
-        refs: ['s-2026-12-02-11'],
       },
     ],
     model: {
@@ -89,14 +93,35 @@ export const PROOF_FOUR = {
       refs: ['D-045'],
     },
     all: 'Вы тоже взяли все пять слоёв.',
-    some: (missing: string) =>
-      `Без слоя «${missing}» релиз выйдет — но в пятой главе это всплывёт как названный риск.`,
-    many: (n: number) =>
-      `Без ${n} слоёв релиз выйдет — но в пятой главе каждый всплывёт как названный риск.`,
+    visual:
+      'Часть отделки осталась за рамками. В пятой главе можно проверить остальные условия выпуска.',
+    risks: (names: string) =>
+      `За рамками остались ${names}. Возможные последствия этих пропусков попадут в проверку перед выпуском.`,
     chronology:
       'Пять слоёв описаны в решении D-044 от 2 декабря 2026 года; сверка 832 находок — сессия s-2026-12-02-18.',
   },
 } as const;
+
+export function polishPrevious(state: RunState): string {
+  if (executorFor(state, 'journey') === 'self')
+    return 'Путь вы собрали сами. Ошибка с «Назад» осталась примером из проекта.';
+  if (state.featuredReview === 'found')
+    return 'Вы нашли и закрыли ошибку с «Назад».';
+  if (state.featuredReview === 'skipped')
+    return 'Вы пропустили проверку ошибки с «Назад» в своём плане.';
+  return 'Ревью позади. Пора решить, что улучшить перед выпуском.';
+}
+
+export function polishVerdict(selected: readonly LayerId[]): string {
+  const missing = LAYERS.filter((layer) => !selected.includes(layer.id));
+  if (missing.length === 0) return PROOF_FOUR.real.all;
+  const checked = missing.filter((layer) => layer.missingFinding);
+  return checked.length
+    ? PROOF_FOUR.real.risks(
+        checked.map((layer) => `«${layer.title}»`).join(', '),
+      )
+    : PROOF_FOUR.real.visual;
+}
 
 export const NEXT_FOUR = {
   title: 'Выпуск',

@@ -445,7 +445,6 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
         aria-labelledby="inspection-intro-title"
         data-inspection-pass={phase}
       >
-        <p className={proofStyles.eyebrow}>Перед выпуском</p>
         <h2 id="inspection-intro-title">
           Посмотрите на сайт глазами посетителя
         </h2>
@@ -454,17 +453,10 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
           проверит макет, а правила модели покажут, какие риски остались в вашем
           плане.
         </p>
-        <ul className={proofStyles.scanStrip} aria-label="Что проверит браузер">
-          <li>Ширина</li>
-          <li>Читаемость</li>
-          <li>Нажатия</li>
-          <li>Изображения</li>
-          <li>Названия кнопок</li>
-        </ul>
         <div className={styles.actions}>
           <button
             type="button"
-            className="button button-secondary"
+            className={findings ? 'button button-secondary' : 'button'}
             disabled={preflight.pending}
             onClick={() => {
               focusResults.current = true;
@@ -481,6 +473,13 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
             </p>
           )}
         </div>
+        <ul className={proofStyles.scanStrip} aria-label="Что проверит браузер">
+          <li>Ширина</li>
+          <li>Читаемость</li>
+          <li>Нажатия</li>
+          <li>Изображения</li>
+          <li>Названия кнопок</li>
+        </ul>
       </section>
       {preflight.result?.findings === null && (
         <p

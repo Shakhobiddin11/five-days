@@ -7,5 +7,6 @@ import type { PreflightFinding } from '../qa/runPreflight';
 export interface ChapterProps {
   state: RunState;
   dispatch: Dispatch<Action>;
+  restored?: boolean;
   onRelease?: (findings?: readonly PreflightFinding[]) => void;
 }

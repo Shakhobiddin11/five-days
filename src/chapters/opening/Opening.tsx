@@ -14,9 +14,11 @@ const DEMO: readonly FeatureId[] = [
   'comparison',
   'share',
 ];
-const STEP_MS = 800;
+const STEP_MS = 360;
+const FIRST_BLOCK = 1;
 const reducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seenOpening = false;
 
 export function Opening({
   onStart,
@@ -27,24 +29,33 @@ export function Opening({
   onRecruiter: () => void;
   returning: boolean;
 }) {
-  const [count, setCount] = useState(() => (reducedMotion() ? DEMO.length : 0));
-  const [run, setRun] = useState(0);
+  const [animate] = useState(() => !returning && !seenOpening);
+  const [count, setCount] = useState(() =>
+    animate && !reducedMotion() ? FIRST_BLOCK : DEMO.length,
+  );
+  const [motionReduced, setMotionReduced] = useState(reducedMotion);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
+    seenOpening = true;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function syncMotion() {
+      setMotionReduced(preference.matches);
+      if (preference.matches) setCount(DEMO.length);
+    }
+    preference.addEventListener('change', syncMotion);
+    return () => preference.removeEventListener('change', syncMotion);
   }, []);
 
+  const assembling = count < DEMO.length && !motionReduced;
   useEffect(() => {
-    if (reducedMotion()) return;
-    let n = 0;
+    if (!assembling) return;
     const timer = window.setInterval(() => {
-      n += 1;
-      setCount(n);
-      if (n >= DEMO.length) window.clearInterval(timer);
+      setCount((n) => Math.min(n + 1, DEMO.length));
     }, STEP_MS);
     return () => window.clearInterval(timer);
-  }, [run]);
+  }, [assembling]);
 
   const shown = DEMO.slice(0, count);
   const last = shown.at(-1);
@@ -61,7 +72,12 @@ export function Opening({
           tabIndex={-1}
         >
           {OPENING.lines.map((line, i) => (
-            <span key={line} className={styles.coldLine} data-line={i}>
+            <span
+              key={line}
+              className={styles.coldLine}
+              data-line={i}
+              data-animate={animate || undefined}
+            >
               {line}{' '}
             </span>
           ))}
@@ -79,6 +95,28 @@ export function Opening({
             {OPENING.recruiter}
           </button>
         </div>
+      </div>
+      <figure className={styles.demo}>
+        <Stage
+          preview={stagePreview(shown, 'phone')}
+          fresh={assembling && last ? blockOf(last) : null}
+          label="Демонстрация: страница собирается сама"
+          caption="Ваш продукт"
+        />
+        <figcaption className={styles.demoCaption}>
+          <span>{OPENING.demoCaption}</span>
+          {!motionReduced && (
+            <button
+              type="button"
+              className={styles.linkButton}
+              onClick={() => setCount(assembling ? DEMO.length : FIRST_BLOCK)}
+            >
+              {assembling ? OPENING.completeDemo : OPENING.replay}
+            </button>
+          )}
+        </figcaption>
+      </figure>
+      <div className={styles.guide}>
         <dl className={styles.facts}>
           <div>
             <dt className={styles.mono}>Ваша роль</dt>
@@ -103,29 +141,6 @@ export function Opening({
         <p className={styles.discover}>{OPENING.discover}</p>
         <AuthorContacts variant="compact" />
       </div>
-      <figure className={styles.demo}>
-        <Stage
-          preview={stagePreview(shown, 'phone')}
-          fresh={last ? blockOf(last) : null}
-          label="Демонстрация: страница собирается сама"
-          caption="Ваш продукт"
-        />
-        <figcaption className={styles.demoCaption}>
-          <span>{OPENING.demoCaption}</span>
-          {count >= DEMO.length && !reducedMotion() && (
-            <button
-              type="button"
-              className={styles.linkButton}
-              onClick={() => {
-                setCount(0);
-                setRun((r) => r + 1);
-              }}
-            >
-              {OPENING.replay}
-            </button>
-          )}
-        </figcaption>
-      </figure>
     </section>
   );
 }

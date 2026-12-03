@@ -246,7 +246,7 @@ function Journey() {
             }}
             menuButtonRef={menuButton}
           />
-          <div className={`${styles.layout} ${styles.layoutFull}`}>
+          <div className={styles.layout}>
             <main id="main" tabIndex={-1} ref={main} className={styles.main}>
               {invalid && (
                 <p className={styles.restoreNotice} role="status">

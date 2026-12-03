@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { buildHash } from '../app/router';
+import { Recap } from '../chapters/finale/Recap';
 import { AuthorContacts } from '../components/AuthorContacts';
 import { Provenance } from '../components/Provenance';
 import { AUTHOR } from '../content/author.ru';
@@ -181,7 +182,6 @@ export function Finale({
 
       {personal && (
         <>
-          <WeekComparison state={state} />
           <button
             type="button"
             className={`button button-secondary ${styles.toReasons}`}
@@ -189,6 +189,8 @@ export function Finale({
           >
             Перейти к причинам работать со мной
           </button>
+          <Recap state={state} preflightFindings={report} />
+          <WeekComparison state={state} />
         </>
       )}
 

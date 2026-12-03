@@ -3,7 +3,6 @@
 .opening {
   display: grid;
   gap: var(--space-8);
-  padding-top: var(--space-8);
 }
 
 @media (min-width: 1024px) {
@@ -15,6 +14,10 @@
 }
 
 .text {
+  min-width: 0;
+}
+
+.guide {
   min-width: 0;
 }
 
@@ -34,8 +37,8 @@
 
 .coldOpen {
   margin: 0;
-  max-width: 22ch;
-  font-size: clamp(1.875rem, min(2.4vw + 0.75rem, 6.5svh), 3.25rem);
+  max-width: 27ch;
+  font-size: clamp(1.75rem, min(2.6vw + 0.75rem, 5.8svh), 3.25rem);
   line-height: 1.04;
   letter-spacing: var(--tracking-display);
   font-weight: 750;
@@ -47,40 +50,57 @@
 
 .coldLine {
   display: block;
-  animation: ch-rise var(--m-title) var(--m-ease) both;
-}
-.coldLine[data-line='0'] {
-  animation-delay: 100ms;
 }
 .coldLine[data-line='1'] {
-  animation-delay: 600ms;
   color: var(--ink-2);
 }
 
-/* The promise lands last and is underlined by hand. */
 .coldLine[data-line='2'] {
   display: inline;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 94% / 0
-    0.12em;
-  animation:
-    ch-fade 600ms ease-out 1100ms both,
-    ch-underline 700ms ease-out 1600ms forwards;
+  background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 94% /
+    100% 0.12em;
+}
+
+.coldLine[data-line='2'][data-animate] {
+  background-size: 0 0.12em;
+  animation: ch-underline 700ms var(--m-ease) forwards;
 }
 
 .lead {
   max-width: 56ch;
   margin: var(--space-4) 0 0;
-  animation: ch-fade 600ms ease-out 1500ms both;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-block: var(--space-6) var(--space-6);
-  animation: ch-fade 500ms ease-out 1800ms both;
+  margin-top: var(--space-5);
+}
+
+@media (max-width: 420px) and (max-height: 650px) {
+  .context {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-small);
+    line-height: 1.4;
+  }
+
+  .coldOpen {
+    font-size: 1.625rem;
+  }
+
+  .lead {
+    margin-top: var(--space-3);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .actions {
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
 }
 
 .facts {
@@ -135,13 +155,19 @@
 
 .demo {
   margin: 0;
-  --stage-h: 62svh;
+  --stage-h: min(38svh, 280px);
 }
 
 @media (min-width: 1024px) {
   .demo {
+    grid-column: 2;
+    grid-row: 1 / span 2;
     position: sticky;
     top: var(--space-6);
+    --stage-h: 58svh;
+  }
+  .guide {
+    grid-column: 1;
   }
 }
 
@@ -168,12 +194,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .coldLine,
-  .lead,
-  .actions {
-    animation: none !important;
-  }
-  .coldLine[data-line='2'] {
+  .coldLine[data-line='2'][data-animate] {
+    animation: none;
     background-size: 100% 0.12em;
   }
 }
