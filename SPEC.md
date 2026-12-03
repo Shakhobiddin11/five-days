@@ -147,7 +147,7 @@ The finale compares the visitor's modeled hours with the owner's approved `MY_WE
    │                                         #/day/2 Delegation
    │                                         #/day/3 Review
    │                                         #/day/4 Polish
-   │                                         #/day/5 Pre-flight ──► «Выпустить» ──► #/release (animation) ──► #/finale
+   │                                         #/day/5 Pre-flight ──► «Выпустить» ──► #/finale (release cue)
    └──► «Сразу к разбору проекта» ──► load MY_WEEK preset ──► #/finale
 
 Global menu (every screen): Путь (journey) · AI Workflow · Стек · GitHub
@@ -171,6 +171,7 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
 - **Guards:**
   - Navigating to a day beyond `state.furthest` redirects to `state.furthest`.
   - `#/release` without a run redirects to `#/`.
+  - A legacy `#/release` link with a released run resolves to `#/finale` and replaces that history entry. The run and other query fields are preserved.
   - `#/finale` **without** `run` shows the MY_WEEK finale.
   - `#/finale` **with** `run` shows that run's finale.
 - Back/forward browser buttons work between days. Users may revisit earlier days and change choices; downstream state is normalized (§3.11).
@@ -190,40 +191,35 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
   - External links come from `src/content/links.ts`. Their values are `null` placeholders until the real repository and deployment exist (§15).
   - While a link is `null`, its menu item is hidden.
   - `validate:submission` fails if any link is still `null`.
-- **Main column:** the current step's single focal interaction, plus a primary button `Дальше →` / `Следующий день →` (Next / Next day). When Next is disabled, the reason is shown inline as text, not a tooltip.
-- **Preview on Days 1–5:** a sticky right column with an expanded view on desktop, a bottom sheet on mobile (§7).
-- **Day transition:** a short slate animation (`ДЕНЬ 3` large type, ≤ 600 ms; fade only with reduced motion).
+- **Chapters:** each gives the visitor the situation, goal, decision and visible consequence. The primary action uses the next chapter's name. Any blocked action explains the reason inline.
+- **Product preview on Days 1–5:** the chapter owns the product panel and shows the affected part alongside its controls. The desktop panel is sticky, and mobile puts the panel above the story. The full-page Stage opens inline. Workflow and Stack retain the full-width reference shell (§7).
+- **Chapter titles:** an optional first-entry title card introduces the next question. Restored routes, revisits and reduced-motion journeys open at the action.
 - **Evening tint:** the page background shifts subtly warmer/darker as hours are spent, via the CSS variable `--progress` = hoursUsed / 30. Text contrast MUST stay ≥ 4.5:1 at `--progress: 1`.
 
 ### 3.1 Intro — `#/`
 
 - Identify the author and the MOX assignment. Explain why the author chose an interactive simulation and give the visitor the developer role.
-- Headline (display): **«Соберите релиз за пять дней»**. The introduction explicitly labels 30 hours as a model budget.
-- Primary button: **«Пройти симуляцию»**. Secondary button: **«Сразу к разбору проекта»** opens the conclusions directly.
-- Show a compact five-stage roadmap and an intentional illustration of the product that will take shape after the first decision.
+- The opening invites the visitor to spend a week in the author's role. It explicitly labels the 30 hours as a model budget.
+- Primary button: **«Начать неделю»**. Secondary button: **«Сразу к разбору проекта»** opens the conclusions directly.
+- Show a compact five-stage roadmap and a specimen assembled from the same product preview used throughout the chapters.
 
 ### 3.2 Day 1 — Scope (`#/day/1`)
 
-**Title:** «День 1. Что войдёт в релиз?» (Day 1. What goes into the release?)
-**Hint:** «Оценка — если делать всё самому. Завтра решишь, что отдать AI.» (The estimate assumes you do everything yourself. Tomorrow you decide what to give to AI.)
+**Chapter:** «Обещание» (Promise)
 
-- A grid of feature cards (catalogue in §5.2). Each card shows:
-  - title;
-  - a one-line summary;
-  - the hours estimate (`self` hours);
-  - a badge `обязательно` (mandatory) if mandatory, with `mandatoryReason` shown on tap. Examples: «Требование ТЗ» (brief requirement) for core/journey/workflow/stack; «Без этого нет финала» (no finale without it) for comparison/share;
-  - its preview block icon.
-- **Interaction:** tap a card to toggle kept/cut. Mandatory cards are always kept; tapping one shows the inline reason.
+- Turn the requirements into visible wireframe blocks. Explicitly identify which requirements come from the MOX brief. Visitors can place them individually or all at once.
+- Optional idea cards show a name, purpose and manual hour estimate. Toggling an idea updates the preview and hours. The briefing exercise leaves the mandatory features in the plan.
+- **New runs:** keep the mandatory features initially. Adding optional ideas changes the estimate and live preview. Restored runs retain their saved scope.
 - **Meter:** `Оценка вручную: 41,5 ч / 30 ч` (manual estimate). It turns signal-coloured when over 30, with the text «Не влезает — придётся делегировать или резать» (Doesn't fit — you'll have to delegate or cut).
 - **Preview:** each kept feature appears as a grey wireframe block; cut features disappear (stage `wireframe`).
 - **Next gate:** Σ `ai` hours of kept features ≤ 30. Otherwise: «Даже с AI не успеть. Вырежи что-нибудь.» (Even with AI it won't fit. Cut something.)
 
 ### 3.3 Day 2 — Delegation (`#/day/2`)
 
-**Title:** «День 2. Кто это делает?» (Day 2. Who does this?)
+**Chapter:** «Команда» (Team)
 
-- One row per kept feature with a segmented control: **Я** (`self` h) | **AI** (`ai` h). The default is `self`.
-- Each AI option shows the tool it represents (ChatGPT / Codex / Claude Code, from `feature.aiTool`) and a one-line profile.
+- Each kept feature has a card that moves between manual work and delegation. The default is `self`.
+- Each AI option shows the tool it represents (ChatGPT / Codex / Claude Code, from `feature.aiTool`), its role and the model review cost. Visitors can reverse one handoff or assign the whole plan at once. The simulation makes no live AI calls.
 - **Consequence:** the hours meter updates live.
   - Choosing AI attaches the feature's known failure mode as a *latent defect*. It is not shown yet, but there is a subtle "risk" dot on the row.
   - Hovering or tapping the dot reveals nothing about the defect. Only «Результат AI ещё никто не проверял» (Nobody has checked the AI output yet).
@@ -232,9 +228,10 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
 
 ### 3.4 Day 3 — Review (`#/day/3`)
 
-**Title:** «День 3. Что AI сделал на самом деле?» (Day 3. What did AI actually do?)
+**Chapter:** «Ошибка» (Mistake)
 
 - **Featured case (always shown first):** `FEATURED_CASE`, attached to the mandatory feature `journey`. Its presentation depends on `FEATURED_CASE.kind` (§5.3):
+  - For the historical Back-loop case, the visitor can reenact the old route and compare the fix before opening the original code. The reconstruction has its own controls and leaves real browser history intact. An eligible visitor can include the review in the model after comparing the paths, or use the code puzzle below. Both spend the same model hours.
   - **`visual` or `code`, and `journey` executor = `ai`:** the interactive **Flaw Hunt** (§3.4.1). Its outcome sets `featuredReview`.
   - **`visual` or `code`, and `journey` executor = `self`:** read-only "evidence mode" with the label «Из моей реальной недели — на твою неделю не влияет» (From my real week — doesn't affect your week). It is still explorable: tap to reveal.
   - **`reviewLog` (fallback):** no Flaw Hunt. A real Receipt of a review I actually did, with the honest label «В этот раз AI не ошибся там, где я проверял. Вот что я проверял.» (This time AI wasn't wrong where I checked. Here's what I checked.) `journey` then gets an ordinary review toggle like other features.
@@ -269,17 +266,17 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
 
 ### 3.5 Day 4 — Polish (`#/day/4`)
 
-**Title:** «День 4. Остаток часов — на качество» (Day 4. Remaining hours go to quality)
+**Chapter:** «Отделка» (Polish)
 
 - Five layer toggles (§5.2) with hour costs: Дизайн-система (design system), Моушн (motion), Мобильная адаптация (mobile adaptation), Доступность (accessibility), Автотесты (automated tests).
 - Each toggle shows a one-line "what it changes" text.
-- **Preview:** each layer visibly applies or removes itself live. A device toggle `Телефон / Компьютер` (Phone / Desktop) is prominent here.
+- **Preview:** the comparison shows a layer's effect on the assembled product and identifies which layers are in the release plan. Visitors can drag the divider or use its keyboard controls. Phone and desktop are available wherever the comparison applies to both.
 - Disabled if over budget, with the inline reason.
 - **Next gate:** none (zero layers is allowed; consequences come on Day 5).
 
 ### 3.6 Day 5 — Pre-flight and release (`#/day/5`)
 
-**Title:** «День 5. Проверка перед релизом» (Day 5. Pre-release check)
+**Chapter:** «Выпуск» (Release)
 
 - Button **«Запустить проверку»** (Run the check). It runs the real checks (§6.4) against hidden measurement instances of the preview at phone width (375) and desktop width (1280).
 - A staged reveal (≤ 1.5 s total, instant with reduced motion) groups the five browser measurements and the seven model rules. Results preserve that distinction on pass and finding rows. Browser measurements apply to the simulated preview.
@@ -289,6 +286,7 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
   - detection type: `ИЗМЕРЕНО В DOM` (measured in DOM: real measurement) or `ПРАВИЛО МОДЕЛИ` (model rule: derived from state, e.g. "API key in client bundle");
   - source (which feature/layer caused it);
   - a fix button `Исправить: +N ч` (Fix: +N h) or `Принять риск` (Accept the risk).
+- A finding tied to an independently measured DOM source can open the affected product element in the inspection preview. A model rule keeps its model label and explanation.
 - **Fix semantics (no double charge):**
   - A **defect** finding: fixing adds the feature to `fixedDefects` and charges `aiFailure.fixHours`.
   - A **missing-layer** finding: the button reads `Добавить слой: +N ч` (Add layer: +N h) and dispatches `TOGGLE_LAYER`. It charges **only** the layer's hours, through the layers term of the formula. Nothing is added to `fixedDefects`.
@@ -304,16 +302,15 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
 - Any modelled number or consequence that could be mistaken for fact shows `МОДЕЛЬ` (dashed outline). This includes hour estimates, failure modes without evidence, and rule-based findings.
 - Badges are small and secondary; they must not clutter. One badge per card/row, not per number.
 
-### 3.7 Release (`#/release`)
+### 3.7 Release
 
-- The preview frame animates (shared-layout / FLIP) from its position to full viewport (≤ 700 ms), then routes to `#/finale`.
-- With reduced motion: a 200 ms crossfade.
-- On mobile the bottom sheet expands to full screen, then the route changes.
-- Does not need pixel-identical continuity with the finale; the finale header visually echoes the preview hero.
+- Confirming a release opens `#/finale` in one history entry. The outcome and an inline release cue appear together. The cue leaves the outcome readable and the controls available.
+- Reduced motion renders the cue in its static state. Restored results and the recruiter path open without the cue.
+- Legacy `#/release` URLs remain supported under §2.3.
 
 ### 3.8 Finale (`#/finale`)
 
-The full journey starts with the visitor's release outcome and model comparison. Both paths show the evidence-backed hiring reasons, contact options and the author's personal note. The recruiter shortcut opens a project overview with hiring reasons near the start. The approved week, released preview and detailed evidence are available there. Both paths retain sharing and replay.
+The full journey starts with the visitor's release outcome, then revisits the five decisions in a chapter recap before comparing the two modeled weeks. Both paths show the evidence-backed hiring reasons, contact options and the author's personal note. The recruiter shortcut opens a project overview with hiring reasons near the start. The approved week, released preview and detailed evidence are available there. Both paths retain sharing and replay.
 
 Required content:
 
@@ -816,17 +813,14 @@ The preview is **inert** (`inert` attribute plus `aria-hidden` on the visual ins
 
 | Viewport | Layout |
 |---|---|
-| < 768 px | Single column. Preview = bottom sheet. Top bar compact (wordmark short `5Д`, hours as `19/30 ч`). |
-| 768–1199 px | Main column 60% + preview column 40% (sticky). |
-| ≥ 1200 px | Main max-width ~680 px + preview column ~42% (sticky, vertically centred). |
+| < 1024 px | Single column with the product before the story. Compact top bar on phones. |
+| ≥ 1024 px | Side-by-side chapter story and sticky product panel. |
 
-**Bottom sheet (mobile):**
+**Product Stage:**
 
-- **Collapsed ("peek"):** 72 px high. It shows a mini thumbnail, «Открыть макет» and a status line describing the current preview.
-- **Change pulse:** when the preview state changes, the sheet pulses once (signal-coloured edge, 400 ms; none with reduced motion), and the status line updates. The text change is announced via `aria-live="polite"`.
-- **Expand/collapse:** tap the sheet or its handle. Expanded height is `85dvh`. **No drag required** (swipe MAY be added). It traps focus while open, Esc/back button closes it, and the background scroll is locked.
-- **Safe areas:** respects `env(safe-area-inset-bottom)`. Main content has bottom padding = peek height, so nothing is hidden behind the sheet.
-- **Landscape phones (height < 500 px):** peek 64 px.
+- An annotation marks the part of the preview affected by the current decision. The chapter also describes the change in text. Reduced motion retains the annotation.
+- «Вся страница» expands the preview in the page and keeps focus on its toggle. It does not lock body scroll or add an entry to browser history.
+- The visible Stage does not change the independent phone and desktop browser measurement fixtures.
 
 **General mobile rules:**
 
@@ -904,7 +898,7 @@ Core tier: `journey.spec` on Chromium desktop and the Chromium 375 px viewport, 
 | Spec | Covers |
 |---|---|
 | `journey.spec` | Full run with `BALANCED_CLEAN` choices made via the UI on desktop: preview changes at each day; finale shows 3 reasons, comparison, CTAs; skip path reaches finale in ≤ 3 interactions. |
-| `mobile.spec` | Same run on iPhone (WebKit) and Pixel (Chromium) emulation: bottom sheet peek/expand/close; no horizontal scroll at 320 px and 375 px on every screen; all app tap targets ≥ 44 px. |
+| Responsive browser checks | Run the journey in mobile Chromium emulation. Check inline Stage expansion, no horizontal scroll at 320 px and 375 px, and app tap targets ≥ 44 px. |
 | `preflight-consistency.spec` | For each preset, Day 5 measured DOM findings **exactly equal** the predicted DOM findings (no unexpected, no missing). |
 | `url-state.spec` | Reload on every step keeps state; a copied finale URL reproduces the finale; a corrupted `run` param starts fresh with a notice; forward deep links redirect to `furthest`. |
 | `a11y.spec` | axe on every screen, **excluding** `[data-preview]` and the hidden measurement instances: no serious/critical violations; keyboard-only completion of the journey including Flaw Hunt. |
@@ -928,7 +922,7 @@ If no worklog file exists at all, evidence generation produces an empty, valid `
 
 ### 8.6 Manual QA checklist (owner, before submission)
 
-- [ ] Real iPhone (Safari) and real Android (Chrome): full run, skip path, bottom sheet, Flaw Hunt.
+- [ ] Real iPhone (Safari) and real Android (Chrome): full run, recruiter shortcut, inline Stage, Back reconstruction and code disclosure.
 - [ ] Desktop Chrome, Firefox, Safari: full run.
 - [ ] Lighthouse mobile on the production URL (targets: Perf ≥ 90, A11y ≥ 95, Best Practices ≥ 95; record the actual numbers).
 - [ ] `npm run validate:submission` passes.

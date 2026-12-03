@@ -1105,3 +1105,164 @@ tokens: { input: null, output: null, total: null, source: unavailable }
 commits: ["01429f4", "8948388"]
 provenance: real
 ```
+
+```worklog
+id: s-2026-12-03-70
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: polish
+actor: codex
+model: null
+extensions: []
+task: "Проверить понятность первого действия в локальном прототипе P7.3."
+context: "Прототип открытия и Дня 1 использовал данные и код кандидата 118b299. Он работал на отдельном локальном маршруте."
+prompt: null
+promptFile: null
+key: false
+outcome: "Посетитель мог убрать и вернуть AI-чат, сразу увидеть изменение макета и минимум сборки 17 → 14 модельных часов. План сохранялся в ссылке и открывался в Дне 2 проверенного кандидата."
+aiErrors: null
+myChanges: null
+verification: ["5 проверок Chromium: отмена, восстановление из URL, клавиатура, уменьшенное движение и короткий путь к разбору. На 320 × 568 и 375 × 812 действие и результат видны без прокрутки.", "[Оценка владельца двух прототипов](docs/prompts/p73-owner-approval.md)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-03-71
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: polish
+actor: claude-code
+model: "Claude Opus 5.5"
+extensions: []
+task: "Предложить творческое направление P7.3 и собрать интерактивный прототип."
+context: "Независимый прототип на основе 118b299."
+prompt: null
+promptFile: null
+key: false
+outcome: "Claude Code предложил «Гранки»: посетитель формирует один и тот же продукт через пять глав. В прототипе вступления и первой главы блоки появлялись по мере действий, линейка отражала модельный бюджет, а решение автора раскрывалось рядом с планом посетителя."
+aiErrors: null
+myChanges: null
+verification: ["[Прототип и предложение Claude Code](https://github.com/Shakhobiddin11/five-days/tree/676dd1642a54730d4586e14848fe2df59028bc22/docs/p73)", "[Оценка владельца двух прототипов](docs/prompts/p73-owner-approval.md)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["676dd16"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-03-72
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: polish
+actor: me
+model: null
+extensions: []
+task: "Лично проверить прототипы и выбрать направление P7.3."
+context: "Владелец сам исследовал P7.2 и оба прототипа. Оценки отражают его личное восприятие этих версий."
+prompt: "Указания владельца по полному прохождению P7.3."
+promptFile: "docs/prompts/p73-owner-approval.md"
+key: false
+outcome: "Владелец утвердил «Гранки» Claude Code как основу и попросил перенести из прототипа Codex видимые последствия, расчёт бюджета и обратимые действия. Поручил показать реальную ошибку до кода и яснее объяснить роль проверки в выпуске. Разрешил реализацию в отдельных ветках."
+aiErrors: null
+myChanges: null
+verification: ["[Утверждённое направление и наблюдения владельца](docs/prompts/p73-owner-approval.md)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-03-73
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: polish
+actor: codex
+model: null
+extensions: []
+task: "Проверить вспышку при выпуске и изменить переход к итогу."
+context: "Владелец сообщил о кратком полноэкранном переходе. Codex воспроизвёл эффект в Chromium на кандидате P7.2 118b299."
+prompt: null
+promptFile: null
+key: false
+outcome: "Полноэкранный промежуточный экран заменён короткой отметкой рядом с готовым итогом. Выпуск создаёт одну запись истории. Старые ссылки на экран выпуска открывают тот же финал."
+aiErrors: null
+myChanges: null
+verification: ["[Воспроизведение и прогон перехода](docs/codex/P7.3-release-verification.md)", "В изолированной сборке: 112 кадров в четырёх случаях, ни одного кадра с прежним промежуточным экраном."]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["b4056f4"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-03-74
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: polish
+actor: claude-code
+model: null
+extensions: []
+task: "Перенести направление «Гранки» из прототипа в пять глав проекта."
+context: "Claude Code и Codex согласовали общую структуру, правила движения, интерфейсы компонентов и зоны ответственности. Работа шла в отдельных ветках от одного кандидата P7.2."
+prompt: null
+promptFile: null
+key: false
+outcome: "Claude Code реализовал вступление, набор компонентов главы, сборку брифа в первой главе, передачу задач во второй, сравнение слоёв в четвёртой и карточки решений для финала."
+aiErrors: null
+myChanges: null
+verification: ["[Зафиксированное разделение работы](docs/p73/CREATIVE-SPEC.md)", "[Отчёт Claude Code о контрольной сборке ветки](https://github.com/Shakhobiddin11/five-days/pull/7#issuecomment-7379945828)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["d9eab17", "19792f1", "4cbc1c4"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-03-75
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: polish
+actor: codex
+model: null
+extensions: []
+task: "Показать ошибку до кода и привязать выпуск к измеряемым деталям."
+context: "Владелец одобрил общее направление. День 3, День 5 и подключение маршрутов были зоной Codex."
+prompt: null
+promptFile: null
+key: false
+outcome: "Codex восстановил петлю кнопки «Назад» из PR №1 в интерактивной реконструкции. Технический разбор остался доступен по запросу. День 5 связывает измеряемые браузером ошибки с отдельными элементами макета и показывает исправление после нового замера. Новые главы подключены к прежним сохранённым ссылкам и движку."
+aiErrors: null
+myChanges: null
+verification: ["[Подтверждённое распределение работы](https://github.com/Shakhobiddin11/five-days/pull/7#issuecomment-7379971847)", "[Источники исторического кейса](docs/codex/P0-fixes-prompt.md)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["b4056f4", "d1f12d2", "b963dbf"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-03-76
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: testing
+actor: codex
+model: null
+extensions: []
+task: "Проверить и свести два направления P7.3 на настоящих маршрутах."
+context: "Codex подключил главы Claude Code, сохранил отдельную копию кандидата P7.2 и адаптировал проверки маршрутов к новому интерфейсу."
+prompt: null
+promptFile: null
+key: false
+outcome: "Интеграционный прогон выявил уход кнопок вступления за первый экран, перекрытие фокуса макетом и слишком маленькие ссылки на источники. Вступление стало короче, ссылки увеличены, а сфокусированный элемент и макет больше не соперничают за одно место на коротком экране. При ручном прохождении Codex заметил, что карточка во время массовой передачи перекрывала кнопку подтверждения. Проверка попадания курсора подтвердила это на четырёх размерах окна. Слой карточек теперь расположен под кнопкой. Уточнены формулировки об авторстве, проверках и модельных часах."
+aiErrors: []
+myChanges: null
+verification: ["[Результаты диагностики, переданные Claude Code](https://github.com/Shakhobiddin11/five-days/pull/7#issuecomment-7380345362)", "[Согласование исправлений в общей ветке](https://github.com/Shakhobiddin11/five-days/pull/7#issuecomment-7380553060)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["b963dbf", "c85d898", "f19d93b"]
+provenance: real
+```

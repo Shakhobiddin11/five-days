@@ -408,24 +408,6 @@ export function FlawHunt({
                   <p className={styles.feedback} role="status">
                     {feedback}
                   </p>
-                  <div className={styles.actions}>
-                    {state.featuredReview !== 'skipped' && (
-                      <button
-                        type="button"
-                        className="button button-secondary"
-                        onClick={() => {
-                          focusResult.current = true;
-                          setFeedback('');
-                          dispatch({
-                            type: 'SET_FEATURED_REVIEW',
-                            result: 'skipped',
-                          });
-                        }}
-                      >
-                        {copy.skipReview}
-                      </button>
-                    )}
-                  </div>
                 </>
               )}
               {showReceipt && (

@@ -1,213 +1,31 @@
-import { useEffect, useRef, useState, type Dispatch } from 'react';
-import { Provenance } from '../components/Provenance';
-import { COPY } from '../content/copy.ru';
-import { decisionCopy as copy, layerBefore } from '../content/decisionsCopy.ru';
-import {
-  FEATURES,
-  FEATURE_BY_ID,
-  LAYERS,
-  LAYER_BY_ID,
-} from '../content/scenario.ru';
-import type { Action } from '../engine/actions';
-import { reducer } from '../engine/reducer';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Provenance } from '../../components/Provenance';
+import { COPY } from '../../content/copy.ru';
+import { decisionCopy as copy } from '../../content/decisionsCopy.ru';
+import { FEATURE_BY_ID, LAYER_BY_ID } from '../../content/scenario.ru';
+import type { Action } from '../../engine/actions';
+import { reducer } from '../../engine/reducer';
 import {
   activeDefects,
-  executorFor,
-  hoursBreakdown,
   hoursLeft,
-  needsFeaturedReview,
   predictedFindings,
-} from '../engine/selectors';
+  previewState,
+} from '../../engine/selectors';
 import {
   CHECK_IDS,
   DOM_CHECK_IDS,
   type CheckId,
   type RunState,
-} from '../engine/types';
-import { runPreflight, type PreflightFinding } from '../qa/runPreflight';
-import { budgetReason, FlawHunt } from './FlawHunt';
-import styles from './Days345.module.css';
-
-type DecisionsProps = { state: RunState; dispatch: Dispatch<Action> };
-
-export function Day3Decisions({ state, dispatch }: DecisionsProps) {
-  const hasFeaturedReview = needsFeaturedReview(state);
-  const left = hoursLeft(state);
-  const reviewable = FEATURES.filter(
-    ({ id }) =>
-      state.kept.includes(id) &&
-      executorFor(state, id) === 'ai' &&
-      (id !== 'journey' || !hasFeaturedReview),
-  );
-  const blocked =
-    (hasFeaturedReview &&
-      state.featuredReview !== 'found' &&
-      Boolean(
-        budgetReason(FEATURE_BY_ID.journey.aiFailure.reviewHours, left),
-      )) ||
-    reviewable.some(
-      ({ id, aiFailure }) =>
-        !state.reviewed.includes(id) &&
-        Boolean(budgetReason(aiFailure.reviewHours, left)),
-    );
-
-  return (
-    <div className={styles.group}>
-      <FlawHunt state={state} dispatch={dispatch} />
-      <section className={styles.group} aria-labelledby="review-list-title">
-        <h2 id="review-list-title">{copy.reviewSection}</h2>
-        {reviewable.length > 0 && <p>{copy.reviewGuide}</p>}
-        {reviewable.length === 0 && <p>{copy.noReview}</p>}
-        {reviewable.map(({ id, title, aiTool, aiFailure }) => {
-          const reviewed = state.reviewed.includes(id);
-          const reason = reviewed
-            ? ''
-            : budgetReason(aiFailure.reviewHours, left);
-          const reasonId = 'review-budget-' + id;
-          return (
-            <article key={id} className={styles.card} data-reviewed={reviewed}>
-              <div className={styles.row}>
-                <h3>{title}</h3>
-                <Provenance kind="model" />
-              </div>
-              <p className={styles.muted}>{copy.tool[aiTool]}</p>
-              <p>{aiFailure.reviewHint}</p>
-              <label className={styles.toggle}>
-                <input
-                  type="checkbox"
-                  checked={reviewed}
-                  disabled={!!reason}
-                  aria-describedby={reason ? reasonId : undefined}
-                  onChange={() =>
-                    dispatch({ type: 'TOGGLE_REVIEW', feature: id })
-                  }
-                />
-                <span className={styles.toggleIndicator} aria-hidden="true" />
-                {copy.review}: +{copy.hours(aiFailure.reviewHours)}
-              </label>
-              {reviewed && (
-                <p className={styles.checked}>
-                  Ревью учтено. Дефект этой задачи предотвращён в модели.
-                </p>
-              )}
-              {reason && (
-                <p id={reasonId} className={styles.reason}>
-                  {reason}
-                </p>
-              )}
-            </article>
-          );
-        })}
-      </section>
-      {blocked && (
-        <div className={styles.card}>
-          <p>
-            Чтобы найти часы на ревью, пересмотрите назначения или объём релиза.
-          </p>
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => dispatch({ type: 'GO_TO_STEP', step: 'day2' })}
-            >
-              Пересмотреть назначения
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function Day4Decisions({ state, dispatch }: DecisionsProps) {
-  const [feedback, setFeedback] = useState('');
-  const left = hoursLeft(state);
-  const blocked = LAYERS.some(
-    ({ id, hours }) =>
-      !state.layers.includes(id) && Boolean(budgetReason(hours, left)),
-  );
-  return (
-    <div className={styles.group}>
-      <div className={styles.card}>
-        <div className={styles.row}>
-          <p>
-            <strong>Доступно {copy.hours(Math.max(0, left))}</strong> · на
-            качество {copy.hours(hoursBreakdown(state).layers)}
-          </p>
-          <Provenance kind="model" />
-        </div>
-        <p className={styles.feedback} role="status">
-          {feedback}
-        </p>
-      </div>
-      {LAYERS.map(({ id, title, summary, hours }) => {
-        const enabled = state.layers.includes(id);
-        const reason = enabled ? '' : budgetReason(hours, left);
-        const reasonId = 'layer-budget-' + id;
-        return (
-          <article
-            key={id}
-            className={styles.card}
-            data-layer-choice={
-              enabled ? 'enabled' : reason ? 'unavailable' : 'available'
-            }
-          >
-            <label className={styles.toggle}>
-              <input
-                type="checkbox"
-                checked={enabled}
-                disabled={!!reason}
-                aria-describedby={reason ? reasonId : undefined}
-                onChange={() => {
-                  dispatch({ type: 'TOGGLE_LAYER', layer: id });
-                  setFeedback(
-                    enabled
-                      ? `Слой «${title}» выключен. Освободилось ${copy.hours(hours)}.`
-                      : `Слой «${title}» включён. Остаток: ${copy.hours(left)} → ${copy.hours(left - hours)}.`,
-                  );
-                }}
-              />
-              <span className={styles.toggleIndicator} aria-hidden="true" />
-              {title} · +{copy.hours(hours)}
-            </label>
-            <div className={styles.layerEffect}>
-              <p data-current={!enabled}>
-                <strong>{enabled ? 'Если снять' : 'Сейчас без слоя'}</strong>
-                {layerBefore[id]}
-              </p>
-              <p data-current={enabled}>
-                <strong>{enabled ? 'Сейчас со слоем' : 'Если включить'}</strong>
-                {summary}
-              </p>
-            </div>
-            {reason && (
-              <p id={reasonId} className={styles.reason}>
-                {reason}
-              </p>
-            )}
-          </article>
-        );
-      })}
-      {blocked && (
-        <div className={styles.card}>
-          <p>
-            Освободите часы, сняв выбранный слой, или пересмотрите назначения и
-            объём релиза.
-          </p>
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => dispatch({ type: 'GO_TO_STEP', step: 'day2' })}
-            >
-              Пересмотреть назначения
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
+} from '../../engine/types';
+import { budgetReason } from '../../journey/FlawHunt';
+import styles from '../../journey/Days345.module.css';
+import type { PreflightFinding } from '../../qa/runPreflight';
+import { ChapterLayout, Reveal, Situation, Stage } from '../kit';
+import parts from '../parts.module.css';
+import { fiveStory } from '../story/five.ru';
+import type { ChapterProps } from '../types';
+import { InspectionProof, type TaggedMeasuredFinding } from './InspectionProof';
+import proofStyles from './Verification.module.css';
 
 type MeasurementRequest = {
   planKey: string;
@@ -229,7 +47,7 @@ function measurementKey(state: RunState) {
   ]);
 }
 
-function usePreflightResult({ state, dispatch }: DecisionsProps) {
+function usePreflightResult({ state, dispatch }: ChapterProps) {
   const planKey = measurementKey(state);
   const checked = state.preflightRun;
   const [snapshot, setSnapshot] = useState({ planKey, checked, id: 0 });
@@ -262,17 +80,21 @@ function usePreflightResult({ state, dispatch }: DecisionsProps) {
   useEffect(() => {
     if (!pending) return;
     const controller = new AbortController();
-    void runPreflight(state, { signal: controller.signal }).then(
-      (findings) => {
-        if (controller.signal.aborted) return;
-        setMeasurement({ planKey, attempt, findings });
-        dispatch({ type: 'RUN_PREFLIGHT' });
-      },
-      () => {
-        if (!controller.signal.aborted)
-          setMeasurement({ planKey, attempt, findings: null });
-      },
-    );
+    void import('../../qa/runPreflight')
+      .then(({ runPreflight }) =>
+        runPreflight(state, { signal: controller.signal }),
+      )
+      .then(
+        (findings) => {
+          if (controller.signal.aborted) return;
+          setMeasurement({ planKey, attempt, findings });
+          dispatch({ type: 'RUN_PREFLIGHT' });
+        },
+        () => {
+          if (!controller.signal.aborted)
+            setMeasurement({ planKey, attempt, findings: null });
+        },
+      );
     return () => controller.abort();
   }, [attempt, dispatch, pending, planKey, state]);
 
@@ -294,12 +116,17 @@ function FindingRow({
   accepted,
   accept,
   onFix,
+  onInspect,
 }: {
   finding: PreflightFinding;
   left: number;
   accepted: boolean;
   accept: () => void;
-  onFix: (action: Action) => void;
+  onFix: (action: Action, finding: PreflightFinding) => void;
+  onInspect: (
+    finding: TaggedMeasuredFinding,
+    trigger: HTMLButtonElement,
+  ) => void;
 }) {
   const measured = finding.detection !== 'rule';
   const unexpected = finding.detection === 'unexpected';
@@ -328,6 +155,7 @@ function FindingRow({
       source.kind === 'defect'
         ? { type: 'FIX_DEFECT', feature: source.feature }
         : { type: 'TOGGLE_LAYER', layer: source.layer },
+      finding,
     );
   }
 
@@ -336,6 +164,7 @@ function FindingRow({
       className={styles.finding}
       data-finding-key={finding.key}
       data-finding-detection={finding.detection}
+      data-finding-state={accepted ? 'accepted' : 'open'}
     >
       <div className={styles.row}>
         <strong>{finding.title}</strong>
@@ -352,6 +181,16 @@ function FindingRow({
         <p className={styles.muted}>{finding.note}</p>
       )}
       <div className={styles.actions}>
+        {finding.detection === 'dom' && (
+          <button
+            type="button"
+            className="button button-secondary"
+            aria-haspopup="dialog"
+            onClick={(event) => onInspect(finding, event.currentTarget)}
+          >
+            Показать в макете
+          </button>
+        )}
         {source && (
           <button
             type="button"
@@ -415,15 +254,19 @@ const CHECK_GROUPS: readonly {
   },
 ];
 
-export function Day5Decisions({
-  state,
-  dispatch,
-  onRelease,
-}: DecisionsProps & {
-  onRelease: (findings?: readonly PreflightFinding[]) => void;
-}) {
+export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
   const preflight = usePreflightResult({ state, dispatch });
   const left = hoursLeft(state);
+  const [inspection, setInspection] = useState<{
+    key: string;
+    trigger: HTMLButtonElement;
+  } | null>(null);
+  const [lastFix, setLastFix] = useState<{
+    finding: PreflightFinding;
+    plan: string;
+  }>();
   const [confirmation, setConfirmation] = useState(false);
   const releaseButton = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
@@ -437,6 +280,22 @@ export function Day5Decisions({
     keys: string[];
   }>();
   const findings = preflight.result?.findings ?? undefined;
+  const resolvedFix =
+    findings &&
+    lastFix?.plan === measurementKey(state) &&
+    !findings.some(
+      ({ key, check, detection }) =>
+        key === lastFix.finding.key ||
+        (detection === 'unexpected' && check === lastFix.finding.check),
+    )
+      ? lastFix.finding
+      : undefined;
+  const inspectedFinding =
+    inspection &&
+    findings?.find(
+      (finding): finding is TaggedMeasuredFinding =>
+        finding.detection === 'dom' && finding.key === inspection.key,
+    );
   const localAccepted =
     unexpectedAccepted?.snapshotId === preflight.snapshotId
       ? unexpectedAccepted.keys
@@ -461,6 +320,14 @@ export function Day5Decisions({
   );
 
   const isConfirming = confirmation && unresolved > 0;
+  const phase = preflight.pending
+    ? 'scanning'
+    : findings
+      ? 'recorded'
+      : 'ready';
+  useLayoutEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, []);
   useEffect(() => {
     if (isConfirming) confirmButton.current?.focus();
     else if (wasConfirming.current) releaseButton.current?.focus();
@@ -479,7 +346,12 @@ export function Day5Decisions({
 
   function release() {
     if (unresolved > 0) setConfirmation(true);
-    else onRelease(findings);
+    else ship();
+  }
+
+  function ship() {
+    if (onRelease) onRelease(findings);
+    else dispatch({ type: 'RELEASE' });
   }
 
   function accept(finding: PreflightFinding) {
@@ -493,10 +365,12 @@ export function Day5Decisions({
     }
   }
 
-  function fix(action: Action) {
+  function fix(action: Action, finding: PreflightFinding) {
     const updated = reducer(state, action);
     if (updated === state) return;
     focusResults.current = true;
+    setInspection(null);
+    setLastFix({ finding, plan: measurementKey(updated) });
     preflight.run(updated);
     dispatch(action);
   }
@@ -560,17 +434,34 @@ export function Day5Decisions({
     </div>
   );
 
-  return (
+  const story = (
     <div className={styles.group}>
-      <div className={styles.card}>
-        <p>Пять замеров интерфейса и семь правил модели. {copy.recheck}</p>
+      <h1 tabIndex={-1} ref={heading} className={parts.h1}>
+        Можно ли выпускать?
+      </h1>
+      <Situation {...fiveStory.situation} />
+      <section
+        className={proofStyles.inspectionIntro}
+        aria-labelledby="inspection-intro-title"
+        data-inspection-pass={phase}
+      >
+        <h2 id="inspection-intro-title">
+          Посмотрите на сайт глазами посетителя
+        </h2>
+        <p>
+          Уместится ли страница на телефоне? Удобно ли нажимать кнопки? Браузер
+          проверит макет, а правила модели покажут, какие риски остались в вашем
+          плане.
+        </p>
         <div className={styles.actions}>
           <button
             type="button"
-            className="button button-secondary"
+            className={findings ? 'button button-secondary' : 'button'}
             disabled={preflight.pending}
             onClick={() => {
               focusResults.current = true;
+              setInspection(null);
+              setLastFix(undefined);
               preflight.run();
             }}
           >
@@ -582,7 +473,14 @@ export function Day5Decisions({
             </p>
           )}
         </div>
-      </div>
+        <ul className={proofStyles.scanStrip} aria-label="Что проверит браузер">
+          <li>Ширина</li>
+          <li>Читаемость</li>
+          <li>Нажатия</li>
+          <li>Изображения</li>
+          <li>Названия кнопок</li>
+        </ul>
+      </section>
       {preflight.result?.findings === null && (
         <p
           className={styles.reason}
@@ -599,6 +497,21 @@ export function Day5Decisions({
           <h2 id="preflight-results" ref={resultHeading} tabIndex={-1}>
             {copy.resultHeading}
           </h2>
+          {resolvedFix && (
+            <p
+              className={proofStyles.resolved}
+              data-resolved-finding={resolvedFix.key}
+              role="status"
+            >
+              <Provenance
+                kind={resolvedFix.detection === 'rule' ? 'model' : 'measured'}
+              />
+              <span>
+                <strong>Устранено после повторной проверки.</strong>{' '}
+                {resolvedFix.title}.
+              </span>
+            </p>
+          )}
           {summary}
           {CHECK_GROUPS.map(({ id, title, guide, label, checks }) => (
             <section
@@ -640,6 +553,9 @@ export function Day5Decisions({
                               accepted={isAccepted(finding)}
                               accept={() => accept(finding)}
                               onFix={fix}
+                              onInspect={(measured, trigger) =>
+                                setInspection({ key: measured.key, trigger })
+                              }
                             />
                           ))}
                         </>
@@ -669,6 +585,12 @@ export function Day5Decisions({
           </div>
         </div>
       )}
+      {findings && (
+        <Reveal
+          {...fiveStory.proof}
+          verdict={copy.resultStatus(unresolved, acceptedTotal)}
+        />
+      )}
       {isConfirming ? (
         <div className={styles.card}>
           <p role="status">
@@ -681,7 +603,7 @@ export function Day5Decisions({
               type="button"
               className="button"
               ref={confirmButton}
-              onClick={() => onRelease(findings)}
+              onClick={ship}
             >
               {copy.confirmShip}
             </button>
@@ -707,6 +629,30 @@ export function Day5Decisions({
           </button>
         </div>
       )}
+      <InspectionProof
+        finding={inspectedFinding ?? null}
+        state={state}
+        trigger={inspection?.trigger}
+        onClose={() => setInspection(null)}
+      />
     </div>
+  );
+
+  return (
+    <ChapterLayout
+      kicker="Глава 5 из 5 · Выпуск"
+      story={story}
+      product={
+        <div className={proofStyles.stageProof} data-inspection-pass={phase}>
+          <Stage
+            preview={previewState(state, device)}
+            label="Предрелизный макет"
+            caption="Модель · Макет перед выпуском"
+            onDeviceChange={setDevice}
+          />
+          <span className={proofStyles.stageTrace} aria-hidden="true" />
+        </div>
+      }
+    />
   );
 }

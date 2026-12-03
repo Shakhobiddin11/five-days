@@ -1,0 +1,82 @@
+.recap {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-h2);
+  line-height: 1.1;
+}
+
+.lead {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ink-2);
+}
+
+.proofs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proof {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  padding: var(--space-3);
+  animation: ch-rise var(--m-arrive) var(--m-ease) both;
+}
+
+.proof:nth-child(2) {
+  animation-delay: 80ms;
+}
+.proof:nth-child(3) {
+  animation-delay: 160ms;
+}
+.proof:nth-child(4) {
+  animation-delay: 240ms;
+}
+.proof:nth-child(5) {
+  animation-delay: 320ms;
+}
+
+.proof h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.proof dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.proof dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.proof dd {
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+.proof dl > div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proof {
+    animation: none !important;
+  }
+}

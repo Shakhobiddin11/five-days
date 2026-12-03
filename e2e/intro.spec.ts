@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { runHashChange } from '../src/app/router';
 import { decodeRunQuery } from '../src/app/runUrl';
+import { MANDATORY_FEATURE_IDS } from '../src/content/scenario.ru';
 
-const startLabel = 'Пройти симуляцию';
+const startLabel = 'Начать неделю';
 const projectLabel = 'Сразу к разбору проекта';
 
 test('intro states the brief, explains the modeled week, and identifies the author', async ({
@@ -10,24 +11,35 @@ test('intro states the brief, explains the modeled week, and identifies the auth
 }) => {
   await page.goto('/#/');
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Соберите релиз за пять дней',
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Я предлагаю вам неделю на моём месте.',
   );
   await expect(
-    page.getByText('Открытое тестовое задание MOX', { exact: true }),
+    page.getByText('Ответ на открытое тестовое задание MOX Creative Studio', {
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(
-    page.getByText('Шахобиддин Олимжонов', { exact: true }),
+    page.getByText('Шахобиддин Олимжонов · AI-first Developer', {
+      exact: true,
+    }),
   ).toBeVisible();
+  await expect(page.getByText(/^У вас 30 модельных часов\./)).toBeVisible();
   await expect(
-    page.getByText('AI-first Developer', { exact: true }),
+    page.getByText(/^Ваша роль — разработчик и руководитель проекта\./),
   ).toBeVisible();
-  await expect(
-    page.getByText('30 модельных часов', { exact: true }),
-  ).toBeVisible();
-  const roadmap = page.getByRole('list', { name: 'Пять шагов до релиза' });
+  const roadmap = page.getByRole('list', { name: 'Пять глав' });
   await expect(roadmap.getByRole('listitem')).toHaveCount(5);
-  await expect(page.getByText('Здесь появится ваш продукт')).toBeVisible();
+  await expect(
+    page.getByRole('region', {
+      name: 'Демонстрация: страница собирается сама',
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      'Ваш продукт — уменьшенная копия сайта, который вы сейчас читаете.',
+    ),
+  ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Почта' })).toHaveAttribute(
     'href',
     'mailto:shakhobiddinolimjonov@gmail.com',
@@ -80,10 +92,38 @@ test('intro actions fit above the fold at target widths', async ({
   }
 });
 
-test('the simulation entry opens Day 1', async ({ page }) => {
+test('the simulation entry opens Day 1 with the required scope only', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#/');
-  await page.getByRole('button', { name: startLabel }).click();
+  await page.getByRole('button', { name: startLabel, exact: true }).click();
   await expect(page).toHaveURL(/#\/day\/1\?/);
+  const { state } = decodeRunQuery(
+    new URL(page.url()).hash.split('?')[1] ?? '',
+  );
+  expect(state.kept).toEqual(MANDATORY_FEATURE_IDS);
+  const openBrief = page.getByRole('button', {
+    name: 'Открыть бриф',
+    exact: true,
+  });
+  await expect(openBrief).toBeVisible();
+  await openBrief.click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Бриф: что обязательно' }),
+  ).toBeVisible();
+  const stackRequirement = page.getByRole('button', {
+    name: /Раздел «Стек» о технологиях/,
+  });
+  await stackRequirement.click();
+  await expect(stackRequirement).toBeDisabled();
+  await expect(page.locator('[data-preview-block="stack"]')).toHaveCount(1);
+  expect(
+    decodeRunQuery(new URL(page.url()).hash.split('?')[1] ?? '').state.kept,
+  ).toEqual(MANDATORY_FEATURE_IDS);
+  await page.reload();
+  await expect(openBrief).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
 test('the recruiter shortcut opens the project finale without a release transition', async ({
@@ -112,6 +152,7 @@ test('the recruiter shortcut opens the project finale without a release transiti
     'data-visited-release',
     'true',
   );
+  await expect(page.locator('[data-release-cue]')).toHaveCount(0);
   const query = new URL(page.url()).hash.split('?')[1] ?? '';
   expect(decodeRunQuery(query).state.mode).toBe('myWeek');
 });

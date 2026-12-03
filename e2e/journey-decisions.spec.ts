@@ -1,73 +1,172 @@
-import { expect, test } from '@playwright/test';
-import { withRunQuery } from '../src/app/runUrl';
+import { expect, test, type Page } from '@playwright/test';
+import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
 import { FEATURED_CASE } from '../src/content/featuredCase.ru';
 import {
   ALL_AI_NO_REVIEW,
+  ALL_SELF_MIN,
   BALANCED_CLEAN,
   createRun,
   MAX_FEATURES,
 } from '../src/engine/presets';
-import { activeDefects, predictedFindings } from '../src/engine/selectors';
+import {
+  activeDefects,
+  hoursUsed,
+  predictedFindings,
+} from '../src/engine/selectors';
 import type { RunState } from '../src/engine/types';
+import {
+  confirmAssignments,
+  layerToggle,
+  nextAfterReview,
+} from './productionJourney';
 
 const route = (day: number, state: RunState) =>
   `/#/day/${day}?${withRunQuery('', state)}`;
+const runAt = (page: Page) =>
+  decodeRunQuery(new URL(page.url()).hash.split('?')[1] ?? '').state;
 
 test('scope estimates and bulk assignments reflect reversible visitor choices', async ({
   page,
 }) => {
-  await page.goto(route(1, { ...createRun(), step: 'day1', furthest: 'day1' }));
-  await expect(page.getByText(/интерактивное портфолио для MOX/)).toBeVisible();
-  const handoff = page.getByRole('group', { name: 'Итог дня' });
-  const mandatory = page.getByText(/^Обязательные функции/);
-  await expect(page.getByText('41,5\u00a0ч', { exact: true })).toBeVisible();
-  await expect(page.getByText('17\u00a0ч', { exact: true })).toBeVisible();
-  await expect(page.getByText('Требование ТЗ: раздел «Стек».')).toBeHidden();
-  await mandatory.click();
-  await expect(page.getByText(/^Требование ТЗ: раздел «Стек»/)).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const fullScope = { ...createRun(), step: 'day1', furthest: 'day1' } as const;
+  await page.goto(route(1, fullScope));
+  const ideas = page.getByRole('region', {
+    name: 'Идеи, которые просятся в релиз',
+  });
+  const ruler = page
+    .getByRole('figure')
+    .filter({ hasText: 'Часы недели · вручную' });
+  await expect(ruler.getByText(/41,5\sч из 30\sч/)).toBeVisible();
+  await expect(ruler.getByText(/с AI ≈ 17\sч/)).toBeVisible();
+  const chat = ideas.locator('[data-idea="chat"]');
+  const chatInStage = page.locator('[data-preview-block="chat"]');
+  await expect(chat).toHaveAttribute('aria-pressed', 'true');
+  await expect(chatInStage).toHaveCount(1);
+  await chat.click();
+  await expect(chat).toHaveAttribute('aria-pressed', 'false');
+  await expect(chatInStage).toHaveCount(0);
+  await expect(ruler.getByText(/33,5\sч из 30\sч/)).toBeVisible();
+  await expect(ruler.getByText(/с AI ≈ 14\sч/)).toBeVisible();
+  await expect(ideas.getByRole('status')).toContainText(/убрано: −8\sч/);
+  await expect.poll(() => runAt(page).kept.length).toBe(11);
+  await chat.click();
+  await expect(chat).toHaveAttribute('aria-pressed', 'true');
+  await expect(chatInStage).toHaveCount(1);
+  await expect(ideas.getByRole('status')).toContainText(/добавлено: \+8\sч/);
+  await expect.poll(() => runAt(page).kept.length).toBe(12);
 
-  const optional = page.getByRole('button', {
-    name: 'AI-чат с посетителем',
+  await page
+    .getByRole('button', { name: 'Утвердить план', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Показать, как решил я', exact: true })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Я не взял ни одной из шести идей' }),
+  ).toBeFocused();
+  await page
+    .getByRole('button', { name: 'К второй главе', exact: true })
+    .click();
+  await expect(page).toHaveURL(/#\/day\/2\?/);
+
+  const confirm = confirmAssignments(page);
+  const assigned = page.locator('[data-flip][data-executor="ai"]');
+  const manual = page.locator('[data-flip][data-executor="self"]');
+  await expect(confirm).toBeDisabled();
+  await expect(
+    page.getByRole('status').filter({ hasText: /Сверх бюджета на 11,5/ }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Поручить всё AI' }).click();
+  await expect(assigned).toHaveCount(12);
+  await expect(
+    page.getByRole('status').filter({ hasText: /Останется 13\sч/ }),
+  ).toBeVisible();
+  await expect.poll(() => hoursUsed(runAt(page))).toBe(17);
+  await expect(confirm).toBeEnabled();
+  const journey = page.locator('[data-flip="journey"]');
+  await journey
+    .getByRole('button', { name: 'Забрать себе', exact: true })
+    .click();
+  await expect(assigned).toHaveCount(11);
+  await expect(journey).toHaveAttribute('data-executor', 'self');
+  await expect.poll(() => hoursUsed(runAt(page))).toBe(21);
+  await page.reload();
+  await expect(assigned).toHaveCount(11);
+  await expect(journey).toHaveAttribute('data-executor', 'self');
+  await page.getByRole('button', { name: 'Поручить всё AI' }).click();
+  await page.getByRole('button', { name: 'Всё сделаю сам' }).click();
+  await expect(manual).toHaveCount(12);
+  await expect(confirm).toBeDisabled();
+  await page.getByRole('button', { name: 'Вернуться к плану' }).click();
+  await expect(page).toHaveURL(/#\/day\/1\?/);
+  await expect(ideas).toBeVisible();
+  await expect(chat).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('moving AI task cards leave the confirmation button clickable', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const day2 = { ...ALL_SELF_MIN, step: 'day2', furthest: 'day2' } as const;
+  await page.goto(route(2, day2));
+  await page.getByRole('button', { name: /^Поручить Codex · 3\s*ч$/ }).click();
+  const bulk = page.getByRole('button', {
+    name: 'Поручить всё AI',
     exact: true,
   });
-  await optional.click();
-  await expect(optional).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByText('33,5\u00a0ч', { exact: true })).toBeVisible();
-  await expect(handoff).toContainText('Функций в плане: 11 из 12.');
-  await expect(handoff).toContainText(
-    'Дальше распределите сборку между собой и AI.',
+  await bulk.scrollIntoViewIfNeeded();
+  const confirmation = confirmAssignments(page);
+  const samples = await page.evaluate(
+    ({ handoff, confirm }) => {
+      if (
+        !(handoff instanceof HTMLButtonElement) ||
+        !(confirm instanceof HTMLButtonElement)
+      )
+        throw new Error('Missing delegation controls');
+      handoff.click();
+      return new Promise<{ checked: number; covered: string[] }>((resolve) => {
+        const result = { checked: 0, covered: [] as string[] };
+        const start = performance.now();
+        function sample() {
+          const moving = [...document.querySelectorAll('[data-flip]')].some(
+            (card) =>
+              card.getAnimations().some((a) => a.playState === 'running'),
+          );
+          const { left, top, width, height } = confirm.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            left + width / 2,
+            top + height / 2,
+          );
+          if (moving && hit) {
+            result.checked++;
+            if (!confirm.contains(hit)) {
+              result.covered.push(
+                hit.closest('button')?.textContent?.trim() ?? hit.tagName,
+              );
+            }
+          }
+          if (performance.now() - start < 650) requestAnimationFrame(sample);
+          else resolve(result);
+        }
+        requestAnimationFrame(sample);
+      });
+    },
+    {
+      handoff: await bulk.elementHandle(),
+      confirm: await confirmation.elementHandle(),
+    },
   );
-  await optional.click();
-  await expect(optional).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: COPY.next, exact: true }).click();
-
-  const next = page.getByRole('button', { name: COPY.next, exact: true });
-  await expect(next).toBeDisabled();
-  await expect(page.getByText(/^Сверх бюджета на 11,5/)).toBeVisible();
-  await page.getByRole('button', { name: 'Поручить всё AI' }).click();
-  await expect(
-    page.getByRole('radio', { name: /^AI/, checked: true }),
-  ).toHaveCount(12);
-  await expect(page.getByText(/AI экономит 24,5/)).toBeVisible();
-  await expect(next).toBeEnabled();
-  await page.getByRole('radio', { name: /^Я/ }).first().check();
-  await expect(
-    page.getByRole('radio', { name: /^AI/, checked: true }),
-  ).toHaveCount(11);
-  await page.reload();
-  await expect(
-    page.getByRole('radio', { name: /^AI/, checked: true }),
-  ).toHaveCount(11);
-  await page.getByRole('button', { name: 'Назначить всё себе' }).click();
-  await expect(
-    page.getByRole('radio', { name: /^Я/, checked: true }),
-  ).toHaveCount(12);
-  await expect(next).toBeDisabled();
-  await page.getByRole('button', { name: 'Сократить объём' }).click();
+  expect(samples.checked).toBeGreaterThan(0);
+  expect(samples.covered).toEqual([]);
+  await expect(page.locator('[data-flip][data-executor="ai"]')).toHaveCount(
+    day2.kept.length,
+  );
+  await confirmation.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    COPY.dayTitles[0],
+    'Конец второй главы',
   );
 });
 
@@ -81,7 +180,26 @@ test('the real bug case offers a keyboard hint and focuses the result without co
     featuredReview: 'pending',
   };
   await page.goto(route(3, day3));
+  const original = page.url();
+  const replay = page.locator('[data-back-replay]');
   const hunt = page.getByRole('region', { name: decisionCopy.featured });
+  await expect(hunt).toBeHidden();
+  await replay.getByRole('button', { name: 'Назад в реконструкции' }).click();
+  await expect(replay).toHaveAttribute('data-back-replay', 'loop');
+  await expect(replay.locator('[data-back-replay-screen]')).toHaveAttribute(
+    'data-back-replay-screen',
+    'finale',
+  );
+  await replay
+    .getByRole('button', { name: 'Показать после исправления' })
+    .click();
+  await expect(replay).toHaveAttribute('data-back-replay', 'fixed');
+  await expect(replay.locator('[data-back-replay-screen]')).toHaveAttribute(
+    'data-back-replay-screen',
+    'day5',
+  );
+  await expect(page).toHaveURL(original);
+  await replay.getByRole('button', { name: 'Разобрать код' }).click();
   await expect(hunt.locator('[data-provenance="real"]')).toBeVisible();
   await expect(
     hunt
@@ -142,33 +260,97 @@ test('the real bug case offers a keyboard hint and focuses the result without co
     hunt.getByRole('status').filter({ hasText: decisionCopy.reviewFound }),
   ).toBeFocused();
   await expect(hunt.getByText(/replace: true/)).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: COPY.next, exact: true }),
-  ).toBeEnabled();
+  await expect(nextAfterReview(page)).toBeEnabled();
 });
 
-test('quality controls update the actual preview and recover model budget', async ({
+test('quality controls compare preview geometry and recover the same model budget', async ({
   page,
 }) => {
   const day4: RunState = { ...BALANCED_CLEAN, step: 'day4', furthest: 'day4' };
   await page.goto(route(4, day4));
-  const mobile = page.getByRole('checkbox', { name: /^Мобильная адаптация/ });
-  const mobileCard = page.getByRole('article').filter({ has: mobile });
-  const preview = page.locator('[data-preview]').first();
-  await expect(mobile).toBeChecked();
-  await expect(mobileCard.getByText('Сейчас со слоем')).toBeVisible();
-  await expect(preview).toHaveAttribute('data-layer-mobile', 'on');
-  await mobile.focus();
-  await page.keyboard.press('Space');
-  await expect(mobile).not.toBeChecked();
-  await expect(mobileCard.getByText('Сейчас без слоя')).toBeVisible();
-  await expect(preview).toHaveAttribute('data-layer-mobile', 'off');
+  await page.getByRole('button', { name: /^Мобильная адаптация(?!:)/ }).click();
   await expect(
-    page.getByRole('status').filter({ hasText: /Освободилось 3/ }),
+    page.getByText('Демонстрация слоя: Мобильная адаптация'),
   ).toBeVisible();
-  await page.keyboard.press('Space');
-  await expect(mobile).toBeChecked();
-  await expect(preview).toHaveAttribute('data-layer-mobile', 'on');
+  const wipe = page.getByRole('slider', { name: 'Граница до и после' });
+  await wipe.press('Home');
+  await expect(wipe).toHaveValue('0');
+  await wipe.press('End');
+  await expect(wipe).toHaveValue('100');
+
+  const before = page.locator('[data-preview][data-layer-mobile="off"]');
+  const after = page.locator(
+    '[data-after] [data-preview][data-layer-mobile="on"]',
+  );
+  await expect(before).toHaveCount(1);
+  await expect(after).toHaveCount(1);
+  const scale = (preview: typeof before) =>
+    preview.evaluate((element) =>
+      Number(getComputedStyle(element).getPropertyValue('--preview-scale')),
+    );
+  const phoneScale = await scale(before);
+  expect(phoneScale).toBeGreaterThan(0);
+  await expect.poll(() => scale(after)).toBeCloseTo(phoneScale);
+  await wipe.press('Home');
+  await expect(wipe).toHaveValue('0');
+  expect(await scale(before)).toBeCloseTo(phoneScale);
+  expect(await scale(after)).toBeCloseTo(phoneScale);
+  expect(
+    await before.evaluate(
+      (preview) => preview.scrollWidth > preview.clientWidth,
+    ),
+  ).toBe(true);
+  expect(
+    await after.evaluate(
+      (preview) => preview.scrollWidth <= preview.clientWidth,
+    ),
+  ).toBe(true);
+
+  const remove = layerToggle(page, 'mobile', 'Убрать');
+  const add = layerToggle(page, 'mobile', 'Добавить');
+  await expect(remove).toHaveAttribute('aria-pressed', 'true');
+  await remove.press('Space');
+  await expect(add).toHaveAttribute('aria-pressed', 'false');
+  await expect(
+    page.getByRole('status').filter({ hasText: /\+3\sч свободно/ }),
+  ).toBeVisible();
+  await expect.poll(() => hoursUsed(runAt(page))).toBe(25);
+  await expect.poll(() => runAt(page).layers.includes('mobile')).toBe(false);
+  await add.press('Space');
+  await expect(remove).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => hoursUsed(runAt(page))).toBe(28);
+  await expect.poll(() => runAt(page).layers.includes('mobile')).toBe(true);
+});
+
+test('the visual review can be included in the plan without opening code', async ({
+  page,
+}) => {
+  const day3: RunState = {
+    ...ALL_AI_NO_REVIEW,
+    step: 'day3',
+    furthest: 'day3',
+    featuredReview: 'pending',
+  };
+  await page.goto(route(3, day3));
+  const replay = page.locator('[data-back-replay]');
+  await replay.getByRole('button', { name: 'Назад в реконструкции' }).click();
+  await replay
+    .getByRole('button', { name: 'Показать после исправления' })
+    .click();
+  await replay.getByRole('button', { name: /^Учесть ревью/ }).click();
+  await expect(
+    page.getByText('Проверка учтена.', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: decisionCopy.featured }),
+  ).toBeHidden();
+  await expect
+    .poll(() => {
+      const query = new URL(page.url()).hash.split('?')[1] ?? '';
+      return decodeRunQuery(query).state.featuredReview;
+    })
+    .toBe('found');
+  await expect(nextAfterReview(page)).toBeEnabled();
 });
 
 test('release labels both kinds of successful checks and explains unchecked release', async ({
@@ -325,6 +507,9 @@ test('accepting a measured finding preserves it while fixing reruns measurements
     page.getByRole('heading', { name: decisionCopy.resultHeading }),
   ).toBeFocused();
   await expect(journey).toHaveCount(0);
+  const resolved = page.locator('[data-resolved-finding="defect:journey"]');
+  await expect(resolved).toContainText('Устранено после повторной проверки.');
+  await expect(resolved.locator('[data-provenance="measured"]')).toBeVisible();
   await expect(
     report.getByText(
       `${decisionCopy.defectsCountLabel} · ${activeDefects(MAX_FEATURES).length - 1}.`,

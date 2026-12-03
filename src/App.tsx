@@ -2,6 +2,7 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -18,31 +19,29 @@ import { buildHash } from './app/router';
 import { RunProvider, useRun } from './app/RunProvider';
 import { withoutRunQuery, withRunQuery } from './app/runUrl';
 import { useHashRoute } from './app/useHashRoute';
+import { Opening } from './chapters/opening/Opening';
 import { TopBar } from './components/TopBar';
 import { Menu } from './components/Menu';
 import { COPY } from './content/copy.ru';
 import { evidenceSourceUrl } from './content/evidence';
 import { LINKS } from './content/links';
-import { BUDGET_HOURS } from './content/scenario.ru';
+import { BUDGET_HOURS, MANDATORY_FEATURE_IDS } from './content/scenario.ru';
 import { createRun, MY_WEEK } from './engine/presets';
 import { reducer } from './engine/reducer';
-import {
-  hoursLeft,
-  hoursUsed,
-  minBuildHours,
-  previewState,
-} from './engine/selectors';
-import type { PreviewState } from './engine/types';
-import { JourneyPreview } from './journey/JourneyPreview';
+import { hoursUsed, minBuildHours } from './engine/selectors';
+import { STEP_IDS, type PreviewState } from './engine/types';
 import { getDefaultPreviewDevice } from './preview/DeviceFrame';
 import type { PreflightFinding } from './qa/runPreflight';
-import { Intro } from './screens/Intro';
-import { Day } from './screens/Day';
-import { Release } from './screens/Release';
+import { ReleaseCue } from './screens/Release';
 import { Finale } from './screens/Finale';
 import styles from './components/Shell.module.css';
 
 const ReferencePage = lazy(() => import('./app/ReferencePage'));
+const ChapterScreen = lazy(() =>
+  import('./chapters/ChapterScreen').then(({ ChapterScreen }) => ({
+    default: ChapterScreen,
+  })),
+);
 
 export function App() {
   return (
@@ -65,7 +64,7 @@ function Journey() {
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuJourney, setMenuJourney] = useState('#/');
-  const [releaseOrigin, setReleaseOrigin] = useState<DOMRect | null>(null);
+  const [releaseCueRun, setReleaseCueRun] = useState<string>();
   const [releaseReport, setReleaseReport] = useState<{
     run: string;
     findings: readonly PreflightFinding[];
@@ -73,20 +72,6 @@ function Journey() {
   const menuButton = useRef<HTMLButtonElement>(null);
   const main = useRef<HTMLElement>(null);
   const journey = useRef<string>(null);
-
-  useEffect(() => {
-    const clearOrigin = () => setReleaseOrigin(null);
-    window.addEventListener('hashchange', clearOrigin);
-    return () => window.removeEventListener('hashchange', clearOrigin);
-  }, []);
-
-  function captureReleaseOrigin() {
-    const layout = main.current?.parentElement;
-    const source =
-      layout?.querySelector('[data-preview-frame]') ??
-      layout?.querySelector('[data-release-origin]');
-    setReleaseOrigin(source?.getBoundingClientRect() ?? null);
-  }
 
   useEffect(() => {
     if (redirect) navigate(redirect.route, redirect.params, { replace: true });
@@ -97,8 +82,8 @@ function Journey() {
       journey.current = buildHash(route, { day: params.day }, query);
   }, [route, params.day, query]);
 
-  useEffect(() => {
-    if (route !== 'release' && route !== 'workflow' && route !== 'stack') {
+  useLayoutEffect(() => {
+    if (route !== 'workflow' && route !== 'stack') {
       main.current
         ?.querySelector<HTMLHeadingElement>('h1')
         ?.focus({ preventScroll: true });
@@ -106,61 +91,81 @@ function Journey() {
     window.scrollTo(0, 0);
   }, [route, params.day]);
 
+  useEffect(() => {
+    const reset = () => setReleaseCueRun(undefined);
+    window.addEventListener('popstate', reset);
+    return () => window.removeEventListener('popstate', reset);
+  }, []);
+
   const day = route === 'day' ? params.day : undefined;
-  const showPreview = route === 'day';
-  const used = day === 1 ? minBuildHours(state) : day ? hoursUsed(state) : 0;
+  const playedFinale = route === 'finale' && state.mode === 'play';
+  const used =
+    day === 1
+      ? minBuildHours(state)
+      : day || playedFinale
+        ? hoursUsed(state)
+        : 0;
   const progress = Math.min(1, used / BUDGET_HOURS);
-  const preview = previewState(state, device);
+  const returning = state.mode === 'play' && state.step !== 'intro';
 
   let screen;
   switch (route) {
     case 'day':
       screen = (
-        <Day
-          key={day}
-          day={day ?? 1}
-          state={state}
-          dispatch={dispatch}
-          onRelease={(findings?: readonly PreflightFinding[]) => {
-            captureReleaseOrigin();
-            const action = { type: 'RELEASE' } as const;
-            setReleaseReport(
-              findings && state.preflightRun
-                ? {
-                    run: withRunQuery('', reducer(state, action)),
-                    findings,
-                  }
-                : undefined,
-            );
-            dispatch(action);
-          }}
-        />
+        <ReferenceBoundary key={day} message="Не удалось открыть главу">
+          <Suspense fallback={<p role="status">Открываем главу…</p>}>
+            <ChapterScreen
+              day={day ?? 1}
+              entering={
+                edited &&
+                STEP_IDS.indexOf(state.furthest) <= STEP_IDS.indexOf(state.step)
+              }
+              state={state}
+              dispatch={dispatch}
+              onRelease={(findings?: readonly PreflightFinding[]) => {
+                const action = { type: 'RELEASE' } as const;
+                const released = reducer(state, action);
+                if (released === state) return;
+                const run = withRunQuery('', released);
+                setReleaseCueRun(run);
+                setReleaseReport(
+                  findings && state.preflightRun
+                    ? {
+                        run,
+                        findings,
+                      }
+                    : undefined,
+                );
+                dispatch(action);
+              }}
+            />
+          </Suspense>
+        </ReferenceBoundary>
       );
       break;
     case 'release':
+    case 'finale': {
+      const run = withRunQuery('', state);
       screen = (
-        <Release state={preview} origin={releaseOrigin} navigate={navigate} />
+        <>
+          {releaseCueRun === run && <ReleaseCue />}
+          <Finale
+            state={state}
+            query={query}
+            preflightFindings={
+              releaseReport?.run === run ? releaseReport.findings : undefined
+            }
+            device={device}
+            onDeviceChange={setDevice}
+            onRestart={() =>
+              navigate('intro', undefined, { query: withoutRunQuery(query) })
+            }
+            onRevisit={() => dispatch({ type: 'GO_TO_STEP', step: 'day5' })}
+          />
+        </>
       );
       break;
-    case 'finale':
-      screen = (
-        <Finale
-          state={state}
-          query={query}
-          preflightFindings={
-            releaseReport?.run === withRunQuery('', state)
-              ? releaseReport.findings
-              : undefined
-          }
-          device={device}
-          onDeviceChange={setDevice}
-          onRestart={() =>
-            navigate('intro', undefined, { query: withoutRunQuery(query) })
-          }
-          onRevisit={() => dispatch({ type: 'GO_TO_STEP', step: 'day5' })}
-        />
-      );
-      break;
+    }
     case 'workflow':
     case 'stack':
       screen = (
@@ -173,15 +178,27 @@ function Journey() {
       break;
     default:
       screen = (
-        <Intro
+        <Opening
+          returning={returning}
           onStart={() => {
+            if (returning) {
+              const next = routeForStep(state.step);
+              navigate(next.route, next.params, { query });
+              return;
+            }
             setReleaseReport(undefined);
+            setReleaseCueRun(undefined);
             dispatch({
               type: 'LOAD_RUN',
-              state: { ...createRun(), step: 'day1', furthest: 'day1' },
+              state: {
+                ...createRun(),
+                kept: [...MANDATORY_FEATURE_IDS],
+                step: 'day1',
+                furthest: 'day1',
+              },
             });
           }}
-          onWatch={() =>
+          onRecruiter={() =>
             navigate('finale', undefined, {
               query: withRunQuery(query, MY_WEEK),
             })
@@ -229,9 +246,7 @@ function Journey() {
             }}
             menuButtonRef={menuButton}
           />
-          <div
-            className={`${styles.layout} ${showPreview ? '' : styles.layoutFull}`}
-          >
+          <div className={styles.layout}>
             <main id="main" tabIndex={-1} ref={main} className={styles.main}>
               {invalid && (
                 <p className={styles.restoreNotice} role="status">
@@ -240,16 +255,6 @@ function Journey() {
               )}
               {screen}
             </main>
-            {showPreview && (
-              <JourneyPreview
-                day={day ?? 1}
-                run={state}
-                edited={edited}
-                overBudget={hoursLeft(state) < 0}
-                state={preview}
-                onDeviceChange={setDevice}
-              />
-            )}
           </div>
         </div>
       </div>

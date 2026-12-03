@@ -1,0 +1,100 @@
+.inspectionIntro {
+  display: grid;
+  gap: var(--space-3);
+  padding: clamp(14px, 2.5vw, 25px);
+  border-block: 1px solid var(--ink);
+  border-inline-start: 2px solid var(--signal-ink);
+  background: var(--paper-2);
+}
+
+.inspectionIntro h2 {
+  margin: 0;
+  font-size: clamp(1.32rem, 3vw, 2.05rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.inspectionIntro > p {
+  max-inline-size: 47rem;
+}
+
+.scanStrip {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  padding-inline: 0;
+  padding-block: 8px;
+  border-block: 1px solid var(--rule);
+  list-style: none;
+  font: 400 var(--text-small) / 1.35 var(--font-mono);
+}
+
+.scanStrip li {
+  flex: auto;
+}
+
+.scanStrip::after {
+  position: absolute;
+  inset: auto 0 -1px;
+  block-size: 2px;
+  content: '';
+  background: var(--signal-ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.inspectionIntro[data-inspection-pass='recorded'] .scanStrip::after {
+  transform: scaleX(1);
+  animation: recorded 420ms var(--ease) both;
+}
+
+.inspectionIntro[data-inspection-pass='scanning'] .scanStrip::after {
+  transform: scaleX(0.35);
+}
+
+.resolved {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-inline-start: 2px solid var(--ok);
+  background-color: var(--paper-2);
+  color: var(--ink);
+}
+
+.stageProof {
+  position: relative;
+  isolation: isolate;
+}
+
+.stageTrace {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  inset: auto 0 0;
+  block-size: 2px;
+  background: var(--signal-ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.stageProof[data-inspection-pass='scanning'] .stageTrace {
+  transform: scaleX(0.35);
+}
+
+.stageProof[data-inspection-pass='recorded'] .stageTrace {
+  transform: scaleX(1);
+  animation: recorded var(--m-meter, var(--motion-standard)) var(--ease) both;
+}
+
+@keyframes recorded {
+  from {
+    transform: scaleX(0.35);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

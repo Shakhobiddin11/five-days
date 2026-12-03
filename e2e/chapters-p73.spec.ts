@@ -1,0 +1,172 @@
+import { expect, test, type Page } from '@playwright/test';
+import { withRunQuery } from '../src/app/runUrl';
+import { BRIEF, IDEAS, PROOF } from '../src/chapters/story/one.ru';
+import { OPENING } from '../src/chapters/story/opening.ru';
+import { TEAM } from '../src/chapters/story/two.ru';
+import { decisionCopy } from '../src/content/decisionsCopy.ru';
+import { COPY } from '../src/content/copy.ru';
+import { ALL_SELF_MIN } from '../src/engine/presets';
+import { finaleCopy } from '../src/finale/finaleCopy.ru';
+import {
+  beginWeek,
+  button,
+  chapterHeadings,
+  layerToggle,
+  nextAfterReview,
+  openTitle,
+  openingHeading,
+  submitAssignments,
+  submitLayers,
+  submitScope,
+} from './productionJourney';
+
+const noHorizontalScroll = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    await page.evaluate(() => document.documentElement.clientWidth),
+  );
+
+test('opening keeps both paths available during assembly and offers replay on return', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    openingHeading,
+  );
+  await expect(page.getByText(/^У вас 30 модельных часов/)).toBeVisible();
+  await expect(button(page, OPENING.start)).toBeEnabled();
+  await button(page, OPENING.recruiter).click();
+  await expect(page).toHaveURL(/#\/finale\?/);
+  await expect(
+    page.getByRole('heading', { name: finaleCopy.reasons }),
+  ).toBeVisible();
+
+  await page.goBack();
+  const stage = page.getByRole('region', {
+    name: 'Демонстрация: страница собирается сама',
+  });
+  await expect(stage.locator('[data-preview-block="share"]')).toHaveCount(1);
+  const replay = button(page, OPENING.replay);
+  await expect(replay).toBeVisible();
+  await replay.click();
+  await expect(stage.locator('[data-preview-block="share"]')).toHaveCount(0);
+  await button(page, OPENING.completeDemo).click();
+  await expect(stage.locator('[data-preview-block="share"]')).toHaveCount(1);
+  await expect(replay).toBeFocused();
+});
+
+test('chapter 1: the brief builds the page and the reveal cites records', async ({
+  page,
+}) => {
+  await page.goto('/#/');
+  await button(page, OPENING.start).click();
+  await expect(page).toHaveURL(/#\/day\/1\?run=v1\./);
+  await openTitle(page, 1, 'Бриф: что обязательно');
+  await button(page, /Каркас и публикация/).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: /Каркас и публикация/ }),
+  ).toBeVisible();
+  await expect(page.locator('[data-stage-note]').first()).toBeVisible();
+  await button(page, BRIEF.addAll).click();
+  await button(page, BRIEF.next).click();
+  await page.locator('[data-idea="chat"]').click();
+  await expect(
+    page.getByRole('status').filter({ hasText: /AI-чат.+\+8\s*ч/ }),
+  ).toBeVisible();
+  await button(page, IDEAS.confirm).click();
+  await button(page, PROOF.reveal).click();
+  await expect(
+    page.getByRole('heading', { name: 'Я не взял ни одной из шести идей' }),
+  ).toBeFocused();
+  await expect(
+    page.getByRole('link', { name: 'D-045', exact: true }),
+  ).toBeVisible();
+});
+
+test('saved Day 1 opens its ideas directly and the saved homepage can resume it', async ({
+  page,
+}) => {
+  const state = { ...ALL_SELF_MIN, step: 'day1', furthest: 'day1' } as const;
+  const query = withRunQuery('', state);
+  await page.goto(`/#/?${query}`);
+  await button(page, OPENING.resume).click();
+  await expect(page).toHaveURL((url) => url.hash === `#/day/1?${query}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    chapterHeadings[0],
+  );
+  await expect(page.locator('[data-idea="chat"]')).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    chapterHeadings[0],
+  );
+  await expect(button(page, BRIEF.addAll)).toHaveCount(0);
+});
+
+test('chapter 2: handing work to AI moves the card and marks the block', async ({
+  page,
+}) => {
+  await beginWeek(page);
+  await submitScope(page);
+  await expect(page.getByText('Codex', { exact: true }).first()).toBeVisible();
+  await button(page, /Поручить Codex · 3\s*ч/).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: /у Codex: −4\s*ч/ }),
+  ).toBeVisible();
+  await expect(
+    page.locator('[data-stage-note="Codex · не проверено"]').first(),
+  ).toBeVisible();
+  await button(page, TEAM.confirm).click();
+  await button(page, 'Показать, как было у меня').click();
+  await expect(
+    page.getByRole('link', { name: 's-2026-12-02-07' }).first(),
+  ).toBeVisible();
+  await expect(page.locator('main [data-draft]')).toHaveCount(0);
+});
+
+test('the whole week reaches the recap without horizontal scroll', async ({
+  page,
+}) => {
+  await beginWeek(page);
+  await submitScope(page);
+  await noHorizontalScroll(page);
+  await button(page, TEAM.allAi).click();
+  await submitAssignments(page);
+  await button(page, 'Назад в реконструкции').click();
+  await button(page, 'Показать после исправления').click();
+  await button(page, decisionCopy.skipReview).click();
+  await nextAfterReview(page).click();
+  await openTitle(page, 4, chapterHeadings[3]);
+  await noHorizontalScroll(page);
+
+  await button(page, /^Мобильная адаптация /).click();
+  await expect(
+    page.getByText('Демонстрация слоя: Мобильная адаптация'),
+  ).toBeVisible();
+  const wipe = page.getByRole('slider', { name: 'Граница до и после' });
+  await wipe.focus();
+  await page.keyboard.press('Home');
+  await expect(wipe).toHaveValue('0');
+  await layerToggle(page, 'mobile', 'Добавить').click();
+  await expect(
+    page.getByRole('status').filter({ hasText: /в релизе: −3\s*ч/ }),
+  ).toBeVisible();
+  await submitLayers(page);
+  await button(page, decisionCopy.run).click();
+  await expect(
+    page.getByRole('heading', { name: decisionCopy.resultHeading }),
+  ).toBeVisible();
+  await button(page, COPY.ship).click();
+  await button(page, decisionCopy.confirmShip).click();
+
+  const recap = page.getByRole('region', { name: 'Пять решений вашей недели' });
+  await expect(recap.getByRole('heading', { level: 3 })).toHaveCount(5);
+  await expect(recap.getByText(/не проверили|пропустили/i)).toBeVisible();
+  await expect(page.locator('[data-week="my-week"]')).toContainText('25,5');
+  await expect(
+    page.getByRole('region', { name: 'Ваша неделя / Моя неделя' }),
+  ).toHaveCount(1);
+  await noHorizontalScroll(page);
+});

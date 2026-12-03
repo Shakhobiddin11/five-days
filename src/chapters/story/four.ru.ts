@@ -1,0 +1,130 @@
+// Chapter 4 «Отделка». Real claims name their records (four.test.ts).
+import { LAYERS } from '../../content/scenario.ru';
+import { executorFor } from '../../engine/selectors';
+import type { LayerId, PreviewBlockId, RunState } from '../../engine/types';
+
+export interface LayerStory {
+  /** What it is, in plain words. */
+  what: string;
+  /** What to look at in the before/after. */
+  look: string;
+  /** What a visitor meets if it is skipped. */
+  without: string;
+  block: PreviewBlockId;
+}
+
+export const LAYER_STORY: Record<LayerId, LayerStory> = {
+  design: {
+    what: 'Единые шрифты, отступы и цвета на всех блоках.',
+    look: 'Слева блоки как будто из разных сайтов, справа — одна система.',
+    without: 'Сайт выглядит как черновик, даже если всё работает.',
+    block: 'hero',
+  },
+  motion: {
+    what: 'Блоки появляются плавно, и видно, что изменилось.',
+    look: 'Нажмите «Проиграть» и смотрите на правую половину.',
+    without: 'Изменения происходят рывком, и их легко не заметить.',
+    block: 'hero',
+  },
+  mobile: {
+    what: 'Сетка перестраивается под узкий экран телефона.',
+    look: 'Сравните сетку блока на узком экране. Переполнение можно будет проверить в пятой главе.',
+    without: 'На телефоне широкая сетка может потребовать прокрутки вбок.',
+    block: 'journey',
+  },
+  a11y: {
+    what: 'Читаемый контраст и заметный фокус для тех, кто ходит клавиатурой.',
+    look: 'Сравните серые подписи слева и справа.',
+    without: 'Тусклые подписи на светлом фоне легко пропустить.',
+    block: 'hero',
+  },
+  tests: {
+    what: 'Автоматические проверки основных сценариев после каждого изменения.',
+    look: 'Справа внизу — пример отметки об автотестах. В этом сравнении тесты не запускаются.',
+    without:
+      'Изменение может сломать знакомый сценарий и остаться незамеченным до релиза.',
+    block: 'footer',
+  },
+};
+
+export const POLISH = {
+  title: 'Работает — но ещё не продукт',
+  situation: {
+    now: 'Сайт делает то, что обещано в брифе. Выглядит он пока как черновик.',
+    stakes:
+      'У отделки пять слоёв. Часть меняет страницу, часть помогает её проверять. На каждый уйдут модельные часы.',
+    goal: 'Посмотрите, что меняет каждый слой, и решите, на что потратить оставшееся время.',
+  },
+  pick: 'Показать разницу',
+  showing: 'Демонстрация слоя',
+  add: (h: string) => `Добавить · ${h}`,
+  remove: 'Убрать',
+  added: (title: string, h: string) => `«${title}» в релизе: −${h}.`,
+  removed: (title: string, h: string) => `«${title}» убран: +${h} свободно.`,
+  cannot: (title: string, h: string) =>
+    `«${title}» стоит ${h} — столько уже не осталось. Уберите другой слой, если этот важнее.`,
+  left: (h: string) => `Свободно ${h}.`,
+  before: 'Без слоя',
+  after: 'Со слоем',
+  wipe: 'Граница до и после',
+  replay: 'Проиграть',
+  confirm: 'Утвердить отделку',
+  without: 'Без него',
+} as const;
+
+export const PROOF_FOUR = {
+  title: 'Конец четвёртой главы',
+  yours: (n: number) => `Слоёв в вашем релизе: ${n} из 5.`,
+  reveal: 'Показать, как было у меня',
+  real: {
+    title: 'Все пять слоёв — в настоящем сайте',
+    points: [
+      {
+        text: 'У самого сайта есть дизайн, моушн, мобильная версия, доступность и автотесты.',
+        refs: ['D-044'],
+      },
+      {
+        text: 'Claude Code проверил 288 состояний симуляции: 832 ожидаемые находки на месте, ни одной пропущенной и ни одной лишней.',
+        refs: ['s-2026-12-02-18'],
+      },
+    ],
+    model: {
+      text: 'В моей модельной неделе на качество ушло 14 ч — больше, чем на сборку (8 ч).',
+      refs: ['D-045'],
+    },
+    all: 'Вы тоже взяли все пять слоёв.',
+    visual:
+      'Часть отделки осталась за рамками. В пятой главе можно проверить остальные условия выпуска.',
+    risks: (names: string) =>
+      `За рамками остались ${names}. Возможные последствия этих пропусков попадут в проверку перед выпуском.`,
+    chronology:
+      'Пять слоёв описаны в решении D-044 от 2 декабря 2026 года; сверка 832 находок — сессия s-2026-12-02-18.',
+  },
+} as const;
+
+export function polishPrevious(state: RunState): string {
+  if (executorFor(state, 'journey') === 'self')
+    return 'Путь вы собрали сами. Ошибка с «Назад» осталась примером из проекта.';
+  if (state.featuredReview === 'found')
+    return 'Вы нашли и закрыли ошибку с «Назад».';
+  if (state.featuredReview === 'skipped')
+    return 'Вы пропустили проверку ошибки с «Назад» в своём плане.';
+  return 'Ревью позади. Пора решить, что улучшить перед выпуском.';
+}
+
+export function polishVerdict(selected: readonly LayerId[]): string {
+  const missing = LAYERS.filter((layer) => !selected.includes(layer.id));
+  if (missing.length === 0) return PROOF_FOUR.real.all;
+  const checked = missing.filter((layer) => layer.missingFinding);
+  return checked.length
+    ? PROOF_FOUR.real.risks(
+        checked.map((layer) => `«${layer.title}»`).join(', '),
+      )
+    : PROOF_FOUR.real.visual;
+}
+
+export const NEXT_FOUR = {
+  title: 'Выпуск',
+  text: 'Осталось выпустить. Перед этим — последний взгляд: что измерено, что принято как риск, а что не проверено.',
+  go: 'К пятой главе',
+} as const;
