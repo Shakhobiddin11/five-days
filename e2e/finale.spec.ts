@@ -364,7 +364,11 @@ test('the shortcut reaches hiring evidence directly and shares the canonical pro
     await expect(heading).toBeVisible();
     // On a phone the first reason leads the shortcut and the rest follow
     // in the same column, ahead of the contact note and evidence folds.
-    if (narrow && n > 1) await record.scrollIntoViewIfNeeded();
+    if (narrow && n > 1) {
+      await record.evaluate((element) =>
+        element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+      );
+    }
     await expect(record).toBeInViewport({ ratio: 1 });
   }
   await expect(reasons).toContainText('Samsung с Android');
