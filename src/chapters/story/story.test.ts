@@ -79,8 +79,11 @@ describe('P7.3 chapters rest on the record', () => {
     expect(decision('D-044')).toMatch(/five implemented quality layers/);
   });
 
-  it('only reason 1 is presented as approved', () => {
-    expect(REASONS.filter((r) => r.approved).map((r) => r.n)).toEqual([1]);
+  it('presents the four owner-approved reasons, worded as approved', () => {
+    expect(REASONS.filter((r) => r.approved).map((r) => r.n)).toEqual([
+      1, 2, 3, 5,
+    ]);
     expect(PROOF.real.reason).toBe(REASONS[0]!.text);
+    expect(PROOF_TWO.real.reason).toBe(REASONS[1]!.text);
   });
 });

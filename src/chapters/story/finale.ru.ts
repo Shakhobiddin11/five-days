@@ -1,5 +1,5 @@
 // The finale recap. Model weeks only, never real durations (D-045).
-// Reason 1 is approved by the owner; drafts stay marked until approved.
+// The owner approved reason 1 and, on 2026-12-03, reasons 2, 3 and 5 as written.
 
 export interface ReasonEntry {
   n: number;
@@ -20,7 +20,7 @@ export const REASONS: readonly ReasonEntry[] = [
   {
     n: 2,
     text: 'Я ускоряюсь с AI, но не отдаю ему ответственность.',
-    approved: false,
+    approved: true,
     proof:
       'Код писали Codex и Claude Code; задачи, одобрения, выкладку и проверку на телефоне делал я.',
     refs: ['D-008', 's-2026-12-02-11'],
@@ -28,7 +28,7 @@ export const REASONS: readonly ReasonEntry[] = [
   {
     n: 3,
     text: 'Я не верю отчёту AI на слово — я проверяю поведение.',
-    approved: false,
+    approved: true,
     proof:
       'Ошибку с «Назад» нашло независимое ревью, исправление проверено повторно.',
     refs: ['D-037', 's-2026-12-02-07', 's-2026-12-02-09'],
@@ -36,7 +36,7 @@ export const REASONS: readonly ReasonEntry[] = [
   {
     n: 5,
     text: 'Я выпускаю с названными рисками, а не наугад.',
-    approved: false,
+    approved: true,
     proof:
       'Перед выпуском — проверка: что измерено, что принято, что не проверено.',
     refs: ['D-044'],

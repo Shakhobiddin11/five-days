@@ -173,3 +173,124 @@
     transition: none;
   }
 }
+
+/* ---------- Compare: pages, side by side, edge note ---------- */
+
+.wipe {
+  container-type: inline-size;
+}
+
+.page {
+  position: relative;
+}
+
+/* What does not fit on the phone: a hatched strip on the screen's edge. */
+.edge {
+  position: absolute;
+  top: 42px;
+  right: 6px;
+  bottom: 6px;
+  width: 22px;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--signal) 0 4px,
+    transparent 4px 8px
+  );
+  border-left: 2px solid var(--signal-ink);
+  animation: ch-fade 400ms ease-out 300ms both;
+}
+
+.edge span {
+  writing-mode: vertical-rl;
+  padding: var(--space-2) 2px;
+  background: var(--signal-ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sideWindow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  height: var(--stage-h, 60svh);
+  overflow: hidden;
+  padding: var(--space-3);
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.side {
+  min-width: 0;
+  animation: ch-fade 300ms ease-out both;
+}
+
+.side[data-side='after'] {
+  box-shadow: -1px 0 0 var(--rule);
+  padding-left: var(--space-3);
+}
+
+.sideLabel {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.side[data-side='after'] .sideLabel {
+  color: var(--signal-ink);
+}
+
+.switch {
+  display: none;
+  gap: var(--space-1);
+}
+
+.switch button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.switch button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Too narrow for two pages: one at a time, switched. */
+@container (max-width: 520px) {
+  .switch {
+    display: flex;
+  }
+  .sideWindow {
+    grid-template-columns: 1fr;
+  }
+  .sideWindow[data-show='before'] [data-side='after'],
+  .sideWindow[data-show='after'] [data-side='before'] {
+    display: none;
+  }
+  .side[data-side='after'] {
+    box-shadow: none;
+    padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge,
+  .side {
+    animation: none !important;
+  }
+}

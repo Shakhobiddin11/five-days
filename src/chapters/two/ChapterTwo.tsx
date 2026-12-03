@@ -299,7 +299,7 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
               points={PROOF_TWO.real.points}
               model={PROOF_TWO.real.model}
               verdict={verdict}
-              reason={{ n: 2, text: PROOF_TWO.real.reason, draft: true }}
+              reason={{ n: 2, text: PROOF_TWO.real.reason }}
               chronology={PROOF_TWO.real.chronology}
             />
             <NextChapter
