@@ -113,6 +113,38 @@ test('budget segments preserve their width and expose exact short values', async
   expect(runAt(page)).toEqual(day2);
 });
 
+test('a full manual plan keeps the over-budget total and breakdown inside a narrow viewport', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const day2: RunState = { ...createRun(), step: 'day2', furthest: 'day2' };
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.goto(route(2, day2));
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const ruler = page
+    .getByRole('figure')
+    .filter({ hasText: 'Модельные часы сборки' });
+  const total = ruler.locator('figcaption strong');
+  const calculation = ruler.getByRole('button', { name: 'Расчёт часов' });
+  await expect(total).toHaveText(/41,5\sч из 30\sч · не помещается 11,5\sч/);
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 812 });
+    await expect(calculation).toBeInViewport({ ratio: 1 });
+    expect(
+      await total.evaluate((element) => {
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        const value = text.getBoundingClientRect();
+        const caption = element.closest('figcaption')!.getBoundingClientRect();
+        return value.left >= caption.left && value.right <= caption.right + 1;
+      }),
+    ).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+});
+
 test('scope estimates and bulk assignments reflect reversible visitor choices', async ({
   page,
 }) => {
