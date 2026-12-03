@@ -8,5 +8,4 @@ export { Ref, Refs, Reveal, type RevealProps } from './Reveal';
 export { Situation } from './Situation';
 export { Stage, type NoteTone, type StageNote } from './Stage';
 export { useFlip } from './useFlip';
-export { useSeen } from './useSeen';
 export { blockOf, blocksFor, stagePreview } from './preview';
