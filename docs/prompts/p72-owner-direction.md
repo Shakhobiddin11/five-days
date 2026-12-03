@@ -26,6 +26,6 @@
 
 ## Авторство концепции
 
-Подтверждение владельца от 3 декабря 2026 года, дословно:
+Резюме подготовил ChatGPT. Владелец одобрил его 3 декабря 2026 года.
 
-> The owner confirms that both ChatGPT and Claude Code contributed to concept development, with the owner participating in selection and making the final decisions.
+ChatGPT и Claude Code участвовали в разработке концепции. Владелец участвовал в выборе и принимал итоговые решения.
