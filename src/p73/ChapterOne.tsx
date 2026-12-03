@@ -82,6 +82,7 @@ export function ChapterOne({
   const heading = useRef<HTMLHeadingElement>(null);
   const revealHeading = useRef<HTMLHeadingElement>(null);
   const product = useRef<HTMLDivElement>(null);
+  const focusBriefNext = useRef(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -131,6 +132,7 @@ export function ChapterOne({
 
   function addAllRequired() {
     const missing = MANDATORY_FEATURE_IDS.filter((id) => !plan.includes(id));
+    focusBriefNext.current = true;
     setBriefFeatures([...briefFeatures, ...missing]);
     setFresh(missing.at(-1) ?? null);
     setJournal((j) => [
@@ -254,6 +256,12 @@ export function ChapterOne({
               <div className={styles.milestone} role="status">
                 <p>{BRIEF.doneTitle(h(used), h(BUDGET_HOURS - used))}</p>
                 <button
+                  ref={(button) => {
+                    if (!button || !focusBriefNext.current) return;
+                    focusBriefNext.current = false;
+                    button.focus({ preventScroll: true });
+                    button.scrollIntoView({ block: 'end' });
+                  }}
                   type="button"
                   className="button"
                   onClick={() => {

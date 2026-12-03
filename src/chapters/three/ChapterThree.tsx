@@ -22,11 +22,12 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
   const proof = useRef<HTMLHeadingElement>(null);
   const [phase, setPhase] = useState<ReplayPhase>('ready');
   const featuredReview = needsFeaturedReview(state);
-  const [showPlan, setShowPlan] = useState(() =>
+  const [planChoice, setPlanChoice] = useState<boolean>();
+  const showPlan =
+    planChoice ??
     Boolean(
       restored && (!featuredReview || state.featuredReview !== 'pending'),
-    ),
-  );
+    );
   const changedBeat = useRef(false);
   const [device, setDevice] = useState<PreviewState['device']>('phone');
   const [focus, setFocus] = useState<FeatureId>('journey');
@@ -62,7 +63,12 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
   function changeBeat(next: boolean) {
     changedBeat.current = true;
     if (!next) setPhase('ready');
-    setShowPlan(next);
+    setPlanChoice(next);
+  }
+
+  function focusReview(id: FeatureId) {
+    setPlanChoice(true);
+    setFocus(id);
   }
 
   const layout = (
@@ -89,7 +95,7 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
               <Day3Decisions
                 state={state}
                 dispatch={dispatch}
-                onReviewFocus={setFocus}
+                onReviewFocus={focusReview}
               />
               <button
                 type="button"

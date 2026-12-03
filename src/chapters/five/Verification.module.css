@@ -199,3 +199,6 @@
     animation: none;
   }
 }
+.releaseAction {
+  scroll-margin-block-end: var(--space-3);
+}

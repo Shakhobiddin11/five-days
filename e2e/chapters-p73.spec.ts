@@ -112,6 +112,7 @@ test('chapter 1: the brief builds the page and the reveal cites records', async 
   await expect(journal.getByText(/добавлено/)).toBeAttached();
   await expect(stage.locator('.p73-fresh')).toBeVisible();
   await button(page, BRIEF.addAll).click();
+  await expect(button(page, BRIEF.next)).toBeFocused();
   await button(page, BRIEF.next).click();
   await page.locator('[data-idea="chat"]').click();
   await expect(journal.getByText(/AI-чат.+\+8\s*ч/)).toBeAttached();

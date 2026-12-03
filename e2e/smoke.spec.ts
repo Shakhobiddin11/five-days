@@ -245,6 +245,7 @@ const journeyRoutes = [
     saved('/day/3', {
       ...ALL_AI_NO_REVIEW,
       step: 'day3',
+      furthest: 'day3',
       featuredReview: 'pending',
     }),
     chapterHeadings[2],

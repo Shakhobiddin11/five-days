@@ -51,6 +51,7 @@ export const fiveStory = {
     uncheckedConsequence:
       'В итогах будут правила модели и прогноз рисков. Замеров браузера в них не будет.',
     checkFromConfirmation: 'Сначала проверить',
+    goToReleaseDecision: 'К решению о выпуске',
   },
   proof: {
     title: 'Как проверяли реальный проект',

@@ -602,6 +602,21 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
             </div>
           )}
           {summary}
+          {!isConfirming && (
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={parts.linkButton}
+                aria-controls="release-action"
+                onClick={() => {
+                  releaseButton.current?.focus({ preventScroll: true });
+                  releaseButton.current?.scrollIntoView({ block: 'end' });
+                }}
+              >
+                {control.goToReleaseDecision}
+              </button>
+            </div>
+          )}
           {CHECK_GROUPS.map(({ id, title, guide, label, checks }) => (
             <section
               className={styles.checkGroup}
@@ -735,10 +750,9 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
       ) : (
         <div className={styles.actions}>
           <button
+            id="release-action"
             type="button"
-            className={
-              withoutMeasurements ? 'button button-secondary' : 'button'
-            }
+            className={`${withoutMeasurements ? 'button button-secondary' : 'button'} ${proofStyles.releaseAction}`}
             ref={releaseButton}
             aria-describedby="release-summary"
             disabled={preflight.pending}

@@ -439,6 +439,38 @@ test('a Chapter 3 plan with zero AI tasks can go straight to Chapter 4', async (
   expect(runAt(page)?.reviewed).toEqual([]);
 });
 
+test('a same-tab saved Chapter 3 follows its own stage and keeps a reopened review choice visible', async ({
+  page,
+}) => {
+  await page.goto(route(5, ALL_AI_NO_REVIEW));
+  await expect(
+    page.getByRole('heading', { name: chapterHeadings[4], exact: true }),
+  ).toBeVisible();
+  const day3: RunState = {
+    ...ALL_AI_NO_REVIEW,
+    step: 'day3',
+    furthest: 'day3',
+  };
+  await page.goto(route(3, { ...day3, featuredReview: 'pending' }));
+  await expect(
+    page.getByRole('heading', { name: chapterHeadings[2], exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Назад в реконструкции' }),
+  ).toBeVisible();
+
+  await page.goto(route(3, { ...day3, featuredReview: 'found' }));
+  const plan = page.getByRole('region', { name: 'Ревью в вашем плане' });
+  await expect(plan).toBeVisible();
+  await plan.getByRole('button', { name: 'Отменить ревью' }).click();
+  await expect(plan).toBeVisible();
+  await expect(nextAfterReview(page)).toBeDisabled();
+  await expect(
+    plan.getByRole('button', { name: decisionCopy.skipReview }),
+  ).toBeVisible();
+  await expect.poll(() => runAt(page).featuredReview).toBe('pending');
+});
+
 test('mixed AI reviews are visible and optional, and the next task and browser history keep the plan usable', async ({
   page,
 }) => {
@@ -809,6 +841,12 @@ test('release labels both kinds of successful checks and explains unchecked rele
     model.getByText(decisionCopy.checked, { exact: true }),
   ).toHaveCount(7);
   await expect(model.locator('[data-provenance="model"]')).toHaveCount(7);
+  await page
+    .getByRole('button', { name: fiveStory.control.goToReleaseDecision })
+    .click();
+  await expect(ship).toBeFocused();
+  await expect(ship).toBeInViewport({ ratio: 1 });
+  await expect(page).toHaveURL(/#\/day\/5\?/);
 
   await page.goto(route(5, ALL_AI_NO_REVIEW));
   await ship.click();
