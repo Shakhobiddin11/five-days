@@ -43,6 +43,8 @@
 
 ChatGPT участвовал в разборе задания MOX, поиске концепции, выборе архитектуры и этапов, анализе скриншотов, подготовке направления P7.1 и постановок для двух агентов. Он помог связать независимые обзоры с планом интеграции и приёмки. Записи `s-2026-12-02-62`–`s-2026-12-02-65` описывают этапы одной продолжавшейся беседы. Прямые выдержки подписаны отдельно от пересказа владельца. Решения и личную проверку выполнил владелец, изменения файлов подготовили Codex и Claude Code. [Материалы беседы](docs/prompts/p71-chatgpt-conversation.md)
 
+Концепцию разрабатывали вместе. ChatGPT разобрал задание MOX и обсудил с владельцем варианты, включая FIVE DAYS. Claude Code предложил и оценил девять вариантов, доработал выбранную концепцию и написал SPEC.md. Владелец участвовал в выборе и принимал итоговые решения. [Записи `s-2026-12-02-01`–`03`](#9-журнал-сессий) · [Подтверждение владельца](docs/prompts/p72-owner-direction.md#авторство-концепции)
+
 ## 4. Как я формировал контекст
 
 Контекст реализации: `SPEC.md`, `DECISIONS.md`, этот журнал и исходный промпт Phase 0. Ревью касалось PR #1 на `0055f5f`. Задание на исправления сохранило обнаруженные проблемы, ограничения и критерии проверки. Повторное ревью касалось `916ac13`.
@@ -935,7 +937,7 @@ key: false
 outcome: "ChatGPT выделил требования к интерактивности, трём причинам для найма, адаптивности, архитектуре, AI Workflow, стеку и журналу. Обсудил с владельцем альтернативные идеи и развитие FIVE DAYS, выбор React, TypeScript, Vite, CSS Modules и useReducer, этапы P0–P7 и разделение реализации Codex и ревью Claude Code."
 aiErrors: null
 myChanges: null
-verification: ["[Пересказ владельца о концепции и задании MOX](docs/prompts/p71-chatgpt-conversation.md#концепция-и-задание-mox)", "[Ранние записи о совместном обсуждении](AI_WORKLOG.md)"]
+verification: ["[Пересказ владельца о концепции и задании MOX](docs/prompts/p71-chatgpt-conversation.md#концепция-и-задание-mox)"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: []
 provenance: real
@@ -1017,7 +1019,7 @@ durationMin: null
 estimated: false
 phase: polish
 actor: claude-code
-model: null
+model: "Claude Opus 5.5 (claude-opus-5-5)"
 extensions: []
 task: "Переработать Workflow и «Стек» и исправить совместимость разметки журнала."
 context: "Отдельная ветка Claude Code. Задачи и границы работ описаны в контракте P7.1 и PR #9."
@@ -1027,7 +1029,7 @@ key: false
 outcome: "Claude Code сделал справочные экраны удобнее для чтения, добавил краткий обзор процесса и сохранил оригиналы записей. Принял записи с исходным русским заголовком без повторного перевода. Обозначил отдельно владельца, который принял решение, и AI-сессию, в которой его записали. Применил общую маркировку доказательств."
 aiErrors: ["Первый вариант теста требовал вручную добавлять перевод любого заголовка, включая уже записанные по-русски. После проверки совместимости в PR #9 это исправлено."]
 myChanges: null
-verification: ["[Отчёт Claude Code](docs/qa/p7.1/REPORT.md)", "[PR #9](https://github.com/Shakhobiddin11/five-days/pull/9)", "[Проверки исправления](https://github.com/Shakhobiddin11/five-days/actions/runs/46974072264)"]
+verification: ["[Отчёт Claude Code](docs/qa/p7.1/REPORT.md)", "[PR #9](https://github.com/Shakhobiddin11/five-days/pull/9)", "[Проверки исправления](https://github.com/Shakhobiddin11/five-days/actions/runs/46974072264)", "[Модель подтверждена Claude Code в PR #11](https://github.com/Shakhobiddin11/five-days/pull/11)"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: ["8d8a4d4", "24fd94e"]
 provenance: real
@@ -1043,14 +1045,14 @@ actor: me
 model: null
 extensions: []
 task: "Проверить P7.1 вручную и задать направление следующей итерации."
-context: "Владелец передал впечатления от прохождения кандидата c8bd6cb и дополнительно описал, как должны помогать детали взаимодействия."
+context: "Владелец лично проверил объединённого кандидата P7.1 c8bd6cb и оценил свой опыт примерно на 6,5 из 10."
 prompt: "Указания владельца по P7.2 и утверждённая записка автора."
 promptFile: "docs/prompts/p72-owner-direction.md"
 key: false
-outcome: "Владелец попросил улучшить обратную связь, понятность макета и финала. Он подтвердил редакционный стиль и полный текст записки, поручил расположить её рядом с контактами и разрешил адаптировать последнюю фразу для короткого пути."
+outcome: "Владелец задал направление и разрешил финальную доработку. Попросил дать более понятный контекст на всех пяти днях и сохранить редакционный стиль. Одобрил анимации, которые объясняют последствия действий или помогают почувствовать развитие истории. Утвердил текст авторской записки рядом с контактами и разрешил адаптировать последнюю фразу для короткого пути."
 aiErrors: null
 myChanges: null
-verification: ["[Пересказ ручной проверки, выдержка из указания и одобренная записка](docs/prompts/p72-owner-direction.md)"]
+verification: ["[Ручная проверка, указания владельца и одобренная записка](docs/prompts/p72-owner-direction.md)"]
 tokens: { input: null, output: null, total: null, source: unavailable }
 commits: []
 provenance: real
@@ -1073,8 +1075,8 @@ key: false
 outcome: "Добавлены пояснения к бюджету, изменениям макета и проверкам. Итог выпуска различает измеренный результат, принятые риски и выпуск без проверки. Сравнение использует две модельные шкалы, записанное время показано отдельно. В финале добавлена записка владельца."
 aiErrors: null
 myChanges: null
-verification: ["[Границы работы](docs/codex/P7.2-contract.md)", "[PR #10](https://github.com/Shakhobiddin11/five-days/pull/10)"]
+verification: ["[Границы работы](docs/codex/P7.2-contract.md)", "[PR #10](https://github.com/Shakhobiddin11/five-days/pull/10)", "[Проверки PR #10](https://github.com/Shakhobiddin11/five-days/actions/runs/46987781060)"]
 tokens: { input: null, output: null, total: null, source: unavailable }
-commits: ["8be17f1"]
+commits: ["8be17f1", "bba3353"]
 provenance: real
 ```
