@@ -20,12 +20,16 @@ import {
 import { budgetReason } from '../../journey/FlawHunt';
 import styles from '../../journey/Days345.module.css';
 import type { PreflightFinding } from '../../qa/runPreflight';
-import { ChapterLayout, Reveal, Situation, Stage } from '../kit';
+import { ChapterLayout, Reveal, Situation } from '../kit';
 import parts from '../parts.module.css';
 import { fiveStory } from '../story/five.ru';
 import type { ChapterProps } from '../types';
-import { InspectionProof, type TaggedMeasuredFinding } from './InspectionProof';
+import { InspectionProof } from './InspectionProof';
+import type { TaggedMeasuredFinding } from './inspectionTargets';
 import proofStyles from './Verification.module.css';
+import { VerificationStage, type InspectionPass } from './VerificationStage';
+
+const { control } = fiveStory;
 
 type MeasurementRequest = {
   planKey: string;
@@ -204,7 +208,11 @@ function FindingRow({
           </button>
         )}
         {accepted ? (
-          <span className={styles.muted} ref={acceptedLabel} tabIndex={-1}>
+          <span
+            className={proofStyles.accepted}
+            ref={acceptedLabel}
+            tabIndex={-1}
+          >
             {copy.accepted}
           </span>
         ) : (
@@ -267,6 +275,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     finding: PreflightFinding;
     plan: string;
   }>();
+  const [stageFocus, setStageFocus] = useState<string>();
   const [confirmation, setConfirmation] = useState(false);
   const releaseButton = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
@@ -280,15 +289,17 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     keys: string[];
   }>();
   const findings = preflight.result?.findings ?? undefined;
+  const currentFix =
+    lastFix?.plan === measurementKey(state) ? lastFix.finding : undefined;
   const resolvedFix =
     findings &&
-    lastFix?.plan === measurementKey(state) &&
+    currentFix &&
     !findings.some(
       ({ key, check, detection }) =>
-        key === lastFix.finding.key ||
-        (detection === 'unexpected' && check === lastFix.finding.check),
+        key === currentFix.key ||
+        (detection === 'unexpected' && check === currentFix.check),
     )
-      ? lastFix.finding
+      ? currentFix
       : undefined;
   const inspectedFinding =
     inspection &&
@@ -320,11 +331,24 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
   );
 
   const isConfirming = confirmation && unresolved > 0;
-  const phase = preflight.pending
+  const phase: InspectionPass = preflight.pending
     ? 'scanning'
     : findings
       ? 'recorded'
-      : 'ready';
+      : preflight.result?.findings === null
+        ? 'failed'
+        : 'ready';
+  const rechecking =
+    preflight.pending && Boolean(currentFix || state.preflightRun);
+  const measuredFindings = (findings ?? [])
+    .filter(
+      (finding): finding is TaggedMeasuredFinding =>
+        finding.detection === 'dom',
+    )
+    .map((finding) => ({
+      finding,
+      status: isAccepted(finding) ? ('accepted' as const) : ('open' as const),
+    }));
   useLayoutEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, []);
@@ -361,6 +385,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
         keys: [...localAccepted, finding.key],
       });
     } else {
+      if (finding.detection === 'dom') setStageFocus(finding.key);
       dispatch({ type: 'ACCEPT_FINDING', key: finding.key });
     }
   }
@@ -371,6 +396,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     focusResults.current = true;
     setInspection(null);
     setLastFix({ finding, plan: measurementKey(updated) });
+    setStageFocus(finding.key);
     preflight.run(updated);
     dispatch(action);
   }
@@ -445,14 +471,8 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
         aria-labelledby="inspection-intro-title"
         data-inspection-pass={phase}
       >
-        <h2 id="inspection-intro-title">
-          Посмотрите на сайт глазами посетителя
-        </h2>
-        <p>
-          Уместится ли страница на телефоне? Удобно ли нажимать кнопки? Браузер
-          проверит макет, а правила модели покажут, какие риски остались в вашем
-          плане.
-        </p>
+        <h2 id="inspection-intro-title">{control.introTitle}</h2>
+        <p>{control.intro}</p>
         <div className={styles.actions}>
           <button
             type="button"
@@ -462,14 +482,24 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
               focusResults.current = true;
               setInspection(null);
               setLastFix(undefined);
+              setStageFocus(undefined);
               preflight.run();
             }}
           >
             {findings ? copy.rerun : copy.run}
           </button>
           {preflight.pending && (
-            <p ref={progressLabel} tabIndex={-1} role="status">
-              {copy.running}
+            <p
+              ref={progressLabel}
+              tabIndex={-1}
+              role="status"
+              data-inspection-progress={rechecking ? 'rechecking' : 'checking'}
+            >
+              {currentFix
+                ? control.recheckingFix(currentFix.title)
+                : rechecking
+                  ? control.rechecking
+                  : copy.running}
             </p>
           )}
         </div>
@@ -507,8 +537,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
                 kind={resolvedFix.detection === 'rule' ? 'model' : 'measured'}
               />
               <span>
-                <strong>Устранено после повторной проверки.</strong>{' '}
-                {resolvedFix.title}.
+                <strong>{control.resolved}</strong> {resolvedFix.title}.
               </span>
             </p>
           )}
@@ -553,9 +582,10 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
                               accepted={isAccepted(finding)}
                               accept={() => accept(finding)}
                               onFix={fix}
-                              onInspect={(measured, trigger) =>
-                                setInspection({ key: measured.key, trigger })
-                              }
+                              onInspect={(measured, trigger) => {
+                                setStageFocus(measured.key);
+                                setInspection({ key: measured.key, trigger });
+                              }}
                             />
                           ))}
                         </>
@@ -643,15 +673,20 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
       kicker="Глава 5 из 5 · Выпуск"
       story={story}
       product={
-        <div className={proofStyles.stageProof} data-inspection-pass={phase}>
-          <Stage
-            preview={previewState(state, device)}
-            label="Предрелизный макет"
-            caption="Модель · Макет перед выпуском"
-            onDeviceChange={setDevice}
-          />
-          <span className={proofStyles.stageTrace} aria-hidden="true" />
-        </div>
+        <VerificationStage
+          preview={previewState(state, device)}
+          phase={phase}
+          findings={measuredFindings}
+          repaired={resolvedFix?.detection === 'dom' ? resolvedFix : undefined}
+          recheckingFinding={
+            rechecking && currentFix?.detection === 'dom'
+              ? currentFix
+              : undefined
+          }
+          focusKey={stageFocus}
+          rechecking={rechecking}
+          onDeviceChange={setDevice}
+        />
       }
     />
   );

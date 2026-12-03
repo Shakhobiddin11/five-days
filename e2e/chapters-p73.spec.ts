@@ -1,12 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { withRunQuery } from '../src/app/runUrl';
-import { BRIEF, IDEAS, PROOF } from '../src/chapters/story/one.ru';
-import { OPENING } from '../src/chapters/story/opening.ru';
 import { TEAM } from '../src/chapters/story/two.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
 import { COPY } from '../src/content/copy.ru';
 import { ALL_SELF_MIN } from '../src/engine/presets';
 import { finaleCopy } from '../src/finale/finaleCopy.ru';
+import { BRIEF, IDEAS, JOURNAL, OPENING, PROOF } from '../src/p73/story.ru';
 import {
   beginWeek,
   button,
@@ -25,7 +24,7 @@ const noHorizontalScroll = async (page: Page) =>
     await page.evaluate(() => document.documentElement.clientWidth),
   );
 
-test('opening keeps both paths available during assembly and offers replay on return', async ({
+test('opening keeps both paths available during assembly and replays the original sequence', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -33,7 +32,7 @@ test('opening keeps both paths available during assembly and offers replay on re
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     openingHeading,
   );
-  await expect(page.getByText(/^У вас 30 модельных часов/)).toBeVisible();
+  await expect(page.getByText(OPENING.honesty)).toBeVisible();
   await expect(button(page, OPENING.start)).toBeEnabled();
   await button(page, OPENING.recruiter).click();
   await expect(page).toHaveURL(/#\/finale\?/);
@@ -45,14 +44,15 @@ test('opening keeps both paths available during assembly and offers replay on re
   const stage = page.getByRole('region', {
     name: 'Демонстрация: страница собирается сама',
   });
-  await expect(stage.locator('[data-preview-block="share"]')).toHaveCount(1);
+  const share = stage.locator('[data-preview-block="share"]');
+  await expect(share).toHaveCount(1, { timeout: 8000 });
   const replay = button(page, OPENING.replay);
   await expect(replay).toBeVisible();
   await replay.click();
-  await expect(stage.locator('[data-preview-block="share"]')).toHaveCount(0);
-  await button(page, OPENING.completeDemo).click();
-  await expect(stage.locator('[data-preview-block="share"]')).toHaveCount(1);
-  await expect(replay).toBeFocused();
+  await expect(share).toHaveCount(0);
+  await expect(replay).toHaveCount(0);
+  await expect(share).toHaveCount(1, { timeout: 8000 });
+  await expect(replay).toBeVisible();
 });
 
 test('chapter 1: the brief builds the page and the reveal cites records', async ({
@@ -62,17 +62,22 @@ test('chapter 1: the brief builds the page and the reveal cites records', async 
   await button(page, OPENING.start).click();
   await expect(page).toHaveURL(/#\/day\/1\?run=v1\./);
   await openTitle(page, 1, 'Бриф: что обязательно');
-  await button(page, /Каркас и публикация/).click();
-  await expect(
-    page.getByRole('status').filter({ hasText: /Каркас и публикация/ }),
-  ).toBeVisible();
-  await expect(page.locator('[data-stage-note]').first()).toBeVisible();
+  const stage = page.getByRole('region', { name: 'Ваш продукт' });
+  const journal = page.getByRole('region', {
+    name: JOURNAL.title,
+    includeHidden: true,
+  });
+  const firstRequirement = page
+    .getByRole('region', { name: BRIEF.title })
+    .getByRole('button')
+    .first();
+  await firstRequirement.click();
+  await expect(journal.getByText(/добавлено/)).toBeAttached();
+  await expect(stage.locator('.p73-fresh')).toBeVisible();
   await button(page, BRIEF.addAll).click();
   await button(page, BRIEF.next).click();
   await page.locator('[data-idea="chat"]').click();
-  await expect(
-    page.getByRole('status').filter({ hasText: /AI-чат.+\+8\s*ч/ }),
-  ).toBeVisible();
+  await expect(journal.getByText(/AI-чат.+\+8\s*ч/)).toBeAttached();
   await button(page, IDEAS.confirm).click();
   await button(page, PROOF.reveal).click();
   await expect(
@@ -136,6 +141,7 @@ test('the whole week reaches the recap without horizontal scroll', async ({
   await submitAssignments(page);
   await button(page, 'Назад в реконструкции').click();
   await button(page, 'Показать после исправления').click();
+  await button(page, 'К плану ревью').click();
   await button(page, decisionCopy.skipReview).click();
   await nextAfterReview(page).click();
   await openTitle(page, 4, chapterHeadings[3]);
@@ -145,10 +151,7 @@ test('the whole week reaches the recap without horizontal scroll', async ({
   await expect(
     page.getByText('Демонстрация слоя: Мобильная адаптация'),
   ).toBeVisible();
-  const wipe = page.getByRole('slider', { name: 'Граница до и после' });
-  await wipe.focus();
-  await page.keyboard.press('Home');
-  await expect(wipe).toHaveValue('0');
+  await expect(page.locator('figure[data-mode="side"]')).toBeVisible();
   await layerToggle(page, 'mobile', 'Добавить').click();
   await expect(
     page.getByRole('status').filter({ hasText: /в релизе: −3\s*ч/ }),

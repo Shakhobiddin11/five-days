@@ -27,6 +27,7 @@ import {
 } from '../kit';
 import { REQUIREMENTS } from '../story/one.ru';
 import { NEXT_TWO, PROOF_TWO, ROLES, TEAM } from '../story/two.ru';
+import { reasonFor } from '../story/reasons.ru';
 import type { ChapterProps } from '../types';
 import styles from '../parts.module.css';
 
@@ -309,6 +310,7 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
               points={PROOF_TWO.real.points}
               model={PROOF_TWO.real.model}
               verdict={verdict}
+              reason={{ n: 2, text: reasonFor(2).text }}
               chronology={PROOF_TWO.real.chronology}
             />
             <NextChapter

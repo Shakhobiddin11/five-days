@@ -45,13 +45,20 @@
   transform-origin: left center;
 }
 
-.inspectionIntro[data-inspection-pass='recorded'] .scanStrip::after {
-  transform: scaleX(1);
-  animation: recorded 420ms var(--ease) both;
+.inspectionIntro[data-inspection-pass='scanning'] .scanStrip::after {
+  transform: scaleX(0.3);
 }
 
-.inspectionIntro[data-inspection-pass='scanning'] .scanStrip::after {
-  transform: scaleX(0.35);
+.inspectionIntro[data-inspection-pass='recorded'] .scanStrip::after {
+  transform: scaleX(1);
+  animation: record-check var(--m-meter) var(--m-ease) both;
+}
+
+.accepted {
+  padding: 4px var(--space-2);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  font: 400 var(--text-small) / 1.5 var(--font-mono);
 }
 
 .resolved {
@@ -70,31 +77,96 @@
   isolation: isolate;
 }
 
-.stageTrace {
+/* The window clips the sweep to the product, including when the page is panned. */
+.stageProof > section > :global(div:has(> div > [data-preview-frame]))::before {
   position: absolute;
   z-index: 1;
   pointer-events: none;
-  inset: auto 0 0;
-  block-size: 2px;
-  background: var(--signal-ink);
-  transform: scaleX(0);
-  transform-origin: left center;
+  inset: 0;
+  content: '';
+  opacity: 0;
+  background:
+    linear-gradient(
+      transparent calc(50% - 1px),
+      var(--signal-ink) 0 calc(50% + 1px),
+      transparent 0
+    ),
+    linear-gradient(transparent 35%, rgb(173 51 0 / 12%) 50%, transparent 50%);
 }
 
-.stageProof[data-inspection-pass='scanning'] .stageTrace {
-  transform: scaleX(0.35);
+.stageProof[data-inspection-pass='scanning']
+  > section
+  > :global(div:has(> div > [data-preview-frame]))::before {
+  opacity: 1;
+  animation: scan-start var(--m-arrive) linear both;
 }
 
-.stageProof[data-inspection-pass='recorded'] .stageTrace {
-  transform: scaleX(1);
-  animation: recorded var(--m-meter, var(--motion-standard)) var(--ease) both;
+.stageProof[data-inspection-pass='recorded']
+  > section
+  > :global(div:has(> div > [data-preview-frame]))::before {
+  animation: scan-finish var(--m-arrive) var(--m-ease) both;
 }
 
-@keyframes recorded {
+.stageProof :global([data-stage-note]) {
+  outline: none;
+  background-image: none;
+}
+
+.stageProof :global([data-stage-finding]) {
+  outline: 2px solid var(--signal-ink);
+  outline-offset: -2px;
+}
+
+.stageProof :global([data-stage-finding][data-source='layer:mobile']) {
+  outline-style: dashed;
+}
+
+.stageProof :global([data-stage-finding-state='accepted']) {
+  outline-color: var(--ink);
+  outline-style: dashed;
+}
+
+.stageProof :global([data-stage-finding-state='repaired']) {
+  outline-color: var(--ok);
+}
+
+@keyframes scan-start {
   from {
-    transform: scaleX(0.35);
+    transform: translateY(-42%);
   }
   to {
-    transform: scaleX(1);
+    transform: translateY(-14%);
+  }
+}
+
+@keyframes scan-finish {
+  from {
+    opacity: 1;
+    transform: translateY(-14%);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(48%);
+  }
+}
+
+@keyframes record-check {
+  from {
+    transform: scaleX(0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stageProof[data-inspection-pass]
+    > section
+    > :global(div:has(> div > [data-preview-frame]))::before {
+    animation: none;
+  }
+
+  .inspectionIntro[data-inspection-pass='recorded'] .scanStrip::after {
+    animation: none;
   }
 }

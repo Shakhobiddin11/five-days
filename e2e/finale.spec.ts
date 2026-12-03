@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { runHashChange } from '../src/app/router';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
-import { OPENING } from '../src/chapters/story/opening.ru';
+import { OPENING } from '../src/p73/story.ru';
+import { REASONS } from '../src/chapters/story/reasons.ru';
 import { TEAM } from '../src/chapters/story/two.ru';
 import { AUTHOR } from '../src/content/author.ru';
 import { COPY } from '../src/content/copy.ru';
@@ -25,10 +26,13 @@ import {
   beginWeek,
   button,
   chapterHeadings,
+  expectFinaleOutcome,
   layerToggle,
   nextAfterReview,
   openTitle,
+  openReviewPlan,
   openingHeading,
+  replayBackCase,
   submitAssignments,
   submitLayers,
   submitScope,
@@ -115,14 +119,11 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   await submitAssignments(page);
 
   await expect(heading).toHaveText(chapterHeadings[2]);
+  await replayBackCase(page);
   await details(page, 'Разобрать причину в коде').click();
   const featured = page.getByRole('region', { name: decisionCopy.featured });
   await expect(featured.getByText('РЕАЛЬНО', { exact: true })).toBeVisible();
-  const simulation = featured.getByRole('complementary', {
-    name: 'Последствия в симуляции',
-  });
-  await expect(simulation.getByText('МОДЕЛЬ', { exact: true })).toBeVisible();
-  await expect(simulation).toContainText(FEATURED_CASE_SIMULATION_NOTE);
+  const beforeReview = page.url();
   if (FEATURED_CASE.kind !== 'reviewLog') {
     const hotspot = FEATURED_CASE.hotspots?.find(({ correct }) => correct);
     expect(hotspot, 'The Flaw Hunt has a correct hotspot').toBeDefined();
@@ -142,6 +143,12 @@ test('a clean journey made through the UI reaches a personalized finale', async 
       3,
     );
   }
+  await expect(page).toHaveURL(beforeReview);
+  await openReviewPlan(page);
+  const plan = page.getByRole('region', { name: 'Ревью в вашем плане' });
+  await expect(plan.getByText('МОДЕЛЬ', { exact: true }).first()).toBeVisible();
+  await expect(plan).toContainText(FEATURED_CASE_SIMULATION_NOTE);
+  await plan.getByRole('button', { name: /^Учесть ревью/ }).click();
   const reviews = page.getByRole('checkbox', {
     name: new RegExp('^' + decisionCopy.review),
   });
@@ -173,7 +180,7 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   await expect(page).toHaveURL(
     (url) => url.hash === runHash('finale', released),
   );
-  await expect(heading).toHaveText(copy.cleanTitle);
+  await expectFinaleOutcome(page, 'clean');
 
   await expectInlineReleaseCue(page, true);
 
@@ -270,12 +277,20 @@ test('a clean journey made through the UI reaches a personalized finale', async 
     reasons.getByRole('heading', { name: copy.reasons }),
   ).toBeFocused();
   await expect(reasons).toBeVisible();
-  for (const { title, sources } of copy.reasonsList) {
-    const reason = page.getByRole('heading', { name: title, exact: true });
+  for (const { chapter, text, refs } of REASONS) {
+    const reason = page.getByRole('heading', { name: text, exact: true });
     await expect(reason).toBeVisible();
     const card = reasons.getByRole('article').filter({ has: reason });
     await card.locator('summary').click();
-    for (const [label, url] of sources) {
+    for (const id of refs) {
+      await expect(
+        card.getByRole('link', { name: id, exact: true }),
+      ).toHaveAttribute(
+        'href',
+        id.startsWith('D-') ? /\/DECISIONS\.md$/ : /\/AI_WORKLOG\.md$/,
+      );
+    }
+    for (const [label, url] of copy.reasonSourcesByChapter[chapter]) {
       expect(url).not.toBeNull();
       await expect(card.getByRole('link', { name: label })).toHaveAttribute(
         'href',
@@ -342,15 +357,15 @@ test('the shortcut reaches hiring evidence directly and shares the canonical pro
   await expect(page.locator('html[data-visited-release-route]')).toHaveCount(0);
   const reasons = page.getByRole('region', { name: copy.reasons });
   await expect(reasons.getByText('РЕАЛЬНО', { exact: true })).toBeVisible();
-  for (const { title, description } of copy.reasonsList) {
-    await expect(
-      reasons.getByRole('heading', { name: title }),
-    ).toBeInViewport();
-    await expect(
-      reasons.getByText(description, { exact: true }),
-    ).toBeInViewport({
-      ratio: 1,
-    });
+  const narrow = (page.viewportSize()?.width ?? 0) < 768;
+  for (const { n, text, proof } of REASONS) {
+    const heading = reasons.getByRole('heading', { name: text, exact: true });
+    const record = reasons.getByText(proof, { exact: true });
+    await expect(heading).toBeVisible();
+    // On a phone the first reason leads the shortcut and the rest follow
+    // in the same column, ahead of the contact note and evidence folds.
+    if (narrow && n > 1) await record.scrollIntoViewIfNeeded();
+    await expect(record).toBeInViewport({ ratio: 1 });
   }
   await expect(reasons).toContainText('Samsung с Android');
   await expect(reasons).toContainText('Claude Code сверил 832');
@@ -441,9 +456,7 @@ test('copies a canonical result link and offers a selected fallback when clipboa
   const summary = page.locator('[data-finale-summary]');
   await expect(summary).toContainText('6 из 12');
   await expect(summary).toContainText(/Задач для AI\s*6/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    copy.uncheckedTitle,
-  );
+  await expectFinaleOutcome(page, 'unchecked');
   await expect(page.getByText(copy.unchecked, { exact: true })).toBeVisible();
   await expect(summary.locator('[data-result="forecast"]')).toBeVisible();
   await expect(page.locator('[data-provenance="measured"]')).toHaveCount(0);
@@ -511,9 +524,7 @@ test('a legacy release link opens the finale and replaces its history entry', as
   const finale = runHash('finale', state, query);
   await page.goto('/' + runHash('release', state, query));
   await expect(page).toHaveURL((url) => url.hash === finale);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    copy.uncheckedTitle,
-  );
+  await expectFinaleOutcome(page, 'unchecked');
   await expect(page.locator('[data-release-cue]')).toHaveCount(0);
   await expect(
     page.locator('html[data-rendered-release-placeholder]'),
@@ -539,9 +550,7 @@ test('a reduced-motion release shows the result once after rapid activation', as
   const released = reducer(BALANCED_CLEAN, { type: 'RELEASE' });
   const finale = runHash('finale', released);
   await expect(page).toHaveURL((url) => url.hash === finale);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    copy.uncheckedTitle,
-  );
+  await expectFinaleOutcome(page, 'unchecked');
   await expectInlineReleaseCue(page, false);
   expect(await page.evaluate(() => history.length)).toBe(length + 1);
   await page.goBack();
@@ -551,9 +560,7 @@ test('a reduced-motion release shows the result once after rapid activation', as
   );
   await page.goForward();
   await expect(page).toHaveURL((url) => url.hash === finale);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    copy.uncheckedTitle,
-  );
+  await expectFinaleOutcome(page, 'unchecked');
   await expect(page.locator('[data-release-cue]')).toHaveCount(0);
 });
 
@@ -580,11 +587,10 @@ test('a checked risky release reports the live measurements and refreshes them a
     name: decisionCopy.confirmShip,
     exact: true,
   });
-  const outcome = page.getByRole('heading', { level: 1 });
   const measuredSummary = page.locator('[data-result="measured"]');
   await ship.click();
   await confirm.click();
-  await expect(outcome).toHaveText(copy.riskyTitle);
+  await expectFinaleOutcome(page, 'risky');
   await expect(measuredSummary).toContainText(
     `Находок в макете: ${measuredBefore}.`,
   );
@@ -603,7 +609,7 @@ test('a checked risky release reports the live measurements and refreshes them a
   await expect(core).toHaveCount(0);
   await ship.click();
   // The earlier release accepted the remaining risks, so no second confirmation is needed.
-  await expect(outcome).toHaveText(copy.riskyTitle);
+  await expectFinaleOutcome(page, 'risky');
   await expect(measuredSummary).toContainText(
     `Находок в макете: ${measuredBefore - 1}.`,
   );
@@ -612,7 +618,7 @@ test('a checked risky release reports the live measurements and refreshes them a
   expect(revised.preflightRun).toBe(true);
 
   await page.reload();
-  await expect(outcome).toHaveText(copy.riskyTitle);
+  await expectFinaleOutcome(page, 'risky');
   await expect(measuredSummary).toHaveCount(0);
   await expect(
     page.getByText(copy.restoredCheck, { exact: true }),
@@ -655,9 +661,7 @@ test('recruiter evidence, comparison and both preview sizes fit supported widths
     { type: 'RELEASE' },
   );
   await page.goto('/' + runHash('finale', saved));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    copy.restoredTitle,
-  );
+  await expectFinaleOutcome(page, 'restored');
   const comparison = page.getByRole('region', { name: comparisonTitle });
   await expect(comparison.locator('[data-week="model"]')).toBeVisible();
   await expect(comparison.locator('[data-week="my-week"]')).toBeVisible();

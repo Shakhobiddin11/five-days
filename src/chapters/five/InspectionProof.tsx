@@ -4,13 +4,13 @@ import { FEATURE_BY_ID, LAYER_BY_ID } from '../../content/scenario.ru';
 import { previewState } from '../../engine/selectors';
 import type { PreviewState, RunState } from '../../engine/types';
 import { DeviceFrame } from '../../preview/DeviceFrame';
-import type { PreflightFinding } from '../../qa/runPreflight';
 import styles from './InspectionProof.module.css';
-
-export type TaggedMeasuredFinding = Extract<
-  PreflightFinding,
-  { detection: 'dom' }
->;
+import {
+  findInspectionTarget,
+  measuredSource,
+  measuresDevice,
+  type TaggedMeasuredFinding,
+} from './inspectionTargets';
 
 type Props = {
   finding: TaggedMeasuredFinding | null;
@@ -32,13 +32,9 @@ function InspectionDialog({
   const detailsId = useId();
   const [device, setDevice] = useState<PreviewState['device']>('phone');
   const [located, setLocated] = useState<boolean>();
-  const phoneOnly =
-    finding.check === 'overflow' || finding.check === 'tapTarget';
+  const phoneOnly = !measuresDevice(finding, 'desktop');
   const { source } = finding;
-  const marker =
-    source.kind === 'defect'
-      ? `defect:${source.feature}`
-      : `layer:${source.layer}`;
+  const marker = measuredSource(finding);
   const sourceTitle =
     source.kind === 'defect'
       ? FEATURE_BY_ID[source.feature].title
@@ -72,15 +68,7 @@ function InspectionDialog({
   useEffect(() => {
     let target: HTMLElement | undefined;
     const raf = window.requestAnimationFrame(() => {
-      const candidates = frame.current?.querySelectorAll<HTMLElement>(
-        '[data-frame-viewport] [data-preview] [data-source]',
-      );
-      target = Array.from(candidates ?? []).find(
-        (node) =>
-          node.dataset.source === marker &&
-          node.getClientRects().length > 0 &&
-          window.getComputedStyle(node).visibility === 'visible',
-      );
+      target = findInspectionTarget(frame.current, marker);
 
       if (!target && device === 'phone' && !phoneOnly) {
         setDevice('desktop');

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { runHashChange } from '../src/app/router';
 import { decodeRunQuery } from '../src/app/runUrl';
 import { MANDATORY_FEATURE_IDS } from '../src/content/scenario.ru';
+import { OPENING } from '../src/p73/story.ru';
 
 const startLabel = 'Начать неделю';
 const projectLabel = 'Сразу к разбору проекта';
@@ -24,21 +25,19 @@ test('intro states the brief, explains the modeled week, and identifies the auth
       exact: true,
     }),
   ).toBeVisible();
-  await expect(page.getByText(/^У вас 30 модельных часов\./)).toBeVisible();
-  await expect(
-    page.getByText(/^Ваша роль — разработчик и руководитель проекта\./),
-  ).toBeVisible();
-  const roadmap = page.getByRole('list', { name: 'Пять глав' });
-  await expect(roadmap.getByRole('listitem')).toHaveCount(5);
+  await expect(page.getByText(OPENING.lead, { exact: true })).toBeVisible();
+  await expect(page.getByText(OPENING.honesty, { exact: true })).toBeVisible();
+  for (const { title, text } of OPENING.how) {
+    const step = page.getByRole('listitem').filter({ hasText: title });
+    await expect(step).toContainText(text);
+  }
   await expect(
     page.getByRole('region', {
       name: 'Демонстрация: страница собирается сама',
     }),
   ).toBeVisible();
   await expect(
-    page.getByText(
-      'Ваш продукт — уменьшенная копия сайта, который вы сейчас читаете.',
-    ),
+    page.getByText(OPENING.demoCaption, { exact: true }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Почта' })).toHaveAttribute(
     'href',
@@ -54,7 +53,7 @@ test('intro states the brief, explains the modeled week, and identifies the auth
   );
 });
 
-test('intro actions fit above the fold at target widths', async ({
+test('intro actions preserve the approved opening layout at target widths', async ({
   page,
 }, testInfo) => {
   const sizes =
@@ -77,12 +76,20 @@ test('intro actions fit above the fold at target widths', async ({
   for (const size of sizes) {
     await test.step(`${size.width} × ${size.height}`, async () => {
       await page.setViewportSize(size);
-      await expect(
-        page.getByRole('button', { name: startLabel }),
-      ).toBeInViewport({ ratio: 1 });
-      await expect(
-        page.getByRole('button', { name: projectLabel }),
-      ).toBeInViewport({ ratio: 1 });
+      for (const name of [startLabel, projectLabel]) {
+        const action = page.getByRole('button', { name, exact: true });
+        if (size.width === 320) {
+          // The approved 676dd16 opening puts both buttons just below the
+          // first 568px view. Keep the three-line opening and both targets.
+          const box = await action.boundingBox();
+          expect(box).toBeTruthy();
+          expect(
+            box!.y + box!.height + (await page.evaluate(() => window.scrollY)),
+          ).toBeLessThan(920);
+          await action.scrollIntoViewIfNeeded();
+        }
+        await expect(action).toBeInViewport({ ratio: 1 });
+      }
       const { scrollWidth, clientWidth } = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,
@@ -116,8 +123,11 @@ test('the simulation entry opens Day 1 with the required scope only', async ({
     name: /Раздел «Стек» о технологиях/,
   });
   await stackRequirement.click();
-  await expect(stackRequirement).toBeDisabled();
+  await expect(stackRequirement).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-preview-block="stack"]')).toHaveCount(1);
+  await stackRequirement.click();
+  await expect(stackRequirement).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-preview-block="stack"]')).toHaveCount(0);
   expect(
     decodeRunQuery(new URL(page.url()).hash.split('?')[1] ?? '').state.kept,
   ).toEqual(MANDATORY_FEATURE_IDS);

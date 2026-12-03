@@ -99,9 +99,11 @@ function HoursBar({
 export function WeekComparison({
   state,
   evidence = comparisonEvidence,
+  workflowHref = '#/workflow',
 }: {
   state: RunState;
   evidence?: ComparisonEvidence;
+  workflowHref?: string;
 }) {
   const myWeek = state.mode === 'myWeek';
   const candidate = hoursBreakdown(MY_WEEK);
@@ -189,10 +191,14 @@ export function WeekComparison({
             </>
           ) : (
             <p className={styles.empty}>
-              Нет доступных записей о длительности.
+              Нет доступных записей о длительности. Этапы и источники собраны в{' '}
+              <a className={styles.source} href={workflowHref}>
+                AI Workflow
+              </a>
+              .
             </p>
           )}
-          {evidence.sessions.length > 0 && (
+          {actual.recorded > 0 && evidence.sessions.length > 0 && (
             <p className={styles.meta}>
               Записей без длительности: {actual.missing}.
               {actual.estimated > 0 &&
@@ -204,6 +210,12 @@ export function WeekComparison({
 
       <details className={styles.archive} open={myWeek}>
         <summary>Решения об объёме и ошибки из журнала</summary>
+        {actual.recorded === 0 && evidence.sessions.length > 0 && (
+          <p className={styles.meta}>
+            Записей без длительности: {actual.missing}.
+            {actual.estimated > 0 && ` Оценки исключены: ${actual.estimated}.`}
+          </p>
+        )}
         <section
           className={styles.subsection}
           aria-labelledby="scope-comparison-title"

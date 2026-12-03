@@ -65,7 +65,7 @@
 
 .coldLine[data-line='2'][data-animate] {
   background-size: 0 0.12em;
-  animation: ch-underline 700ms var(--m-ease) forwards;
+  animation: var(--kf-underline) 700ms var(--m-ease) forwards;
 }
 
 .lead {

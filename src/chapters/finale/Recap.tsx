@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Provenance } from '../../components/Provenance';
 import type { RunState } from '../../engine/types';
 import type { PreflightFinding } from '../../qa/runPreflight';
@@ -12,8 +13,31 @@ export function Recap({
   state: RunState;
   preflightFindings?: readonly PreflightFinding[];
 }) {
+  const section = useRef<HTMLElement>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const node = section.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        setRevealed(true);
+      },
+      { rootMargin: '0px 0px -32px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className={styles.recap} aria-labelledby="recap-title">
+    <section
+      ref={section}
+      className={styles.recap}
+      aria-labelledby="recap-title"
+      data-recap-revealed={revealed || undefined}
+    >
       <h2 id="recap-title" className={styles.title}>
         {RECAP.title}
       </h2>
@@ -25,7 +49,12 @@ export function Recap({
             className={styles.proof}
             data-chapter-proof={proof.n}
           >
-            <h3>{proof.title}</h3>
+            <h3>
+              <span className={styles.editionNumber} aria-hidden="true">
+                {String(proof.n).padStart(2, '0')}
+              </span>
+              {proof.title}
+            </h3>
             <dl>
               <div>
                 <dt>{RECAP.yours}</dt>

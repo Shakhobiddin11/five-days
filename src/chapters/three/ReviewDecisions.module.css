@@ -1,3 +1,15 @@
+.beat {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  margin-block-start: var(--space-4);
+}
+
+.beat > section,
+.beat > aside {
+  width: 100%;
+}
+
 .disclosure {
   border-block: 1px solid var(--rule);
 }
@@ -13,13 +25,25 @@
   margin-block-end: 8px;
 }
 
-.reviewDecision {
+.planHeader {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.planHeader p {
+  color: var(--ink-2);
+}
+
+.reviewDecision {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-3);
   border-inline-start: 2px solid var(--signal-ink);
-  padding-inline-start: var(--space-3);
+  background: var(--paper-2);
 }
 
 .reviewDecision > p {

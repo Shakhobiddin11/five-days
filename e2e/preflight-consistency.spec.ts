@@ -72,6 +72,11 @@ test('Day 5 reconciles actual DOM measurements by source and identifies model ru
   const ruleRows = results.locator('[data-finding-detection="rule"]');
   const unexpected = results.locator('[data-finding-detection="unexpected"]');
   await expect(results).toBeVisible();
+  await expect(
+    stage.locator(
+      '[data-stage-finding="defect:core"], [data-stage-finding="missingLayer:mobile"]',
+    ),
+  ).toHaveCount(0);
   expect(
     JSON.parse(
       (await page.locator('html').getAttribute('data-preflight-fixtures')) ??
@@ -145,6 +150,24 @@ test('Day 5 reconciles actual DOM measurements by source and identifies model ru
   await expect(results).toBeVisible();
   await expect.poll(() => rowKeys(domRows)).toEqual(domKeys);
 
+  const core = results.locator('[data-finding-key="defect:core"]');
+  const coreMarker = stage.locator('[data-source="defect:core"]');
+  const panels = stage.locator('.preview-panels');
+  await expect(coreMarker).toHaveAttribute('data-stage-finding', 'defect:core');
+  await expect(coreMarker).toHaveAttribute('data-stage-finding-state', 'open');
+  await expect(panels).toHaveAttribute('data-source', 'layer:mobile');
+  await expect(panels).toHaveAttribute(
+    'data-stage-finding',
+    'missingLayer:mobile',
+  );
+  await expect(panels).toHaveAttribute('data-stage-finding-state', 'open');
+
+  await core.getByRole('button', { name: copy.accept, exact: true }).click();
+  await expect(coreMarker).toHaveAttribute(
+    'data-stage-finding-state',
+    'accepted',
+  );
+
   const mobile = results.locator('[data-finding-key="missingLayer:mobile"]');
   await mobile
     .getByRole('button', { name: new RegExp(copy.layerAction) })
@@ -158,9 +181,17 @@ test('Day 5 reconciles actual DOM measurements by source and identifies model ru
   );
   await expect(resolved).toContainText('Устранено после повторной проверки');
   await expect(resolved.locator('[data-provenance="measured"]')).toBeVisible();
-  await expect(
-    results.locator('[data-finding-key="defect:core"]'),
-  ).toBeVisible();
+  await expect(panels).not.toHaveAttribute('data-source', 'layer:mobile');
+  await expect(panels).toHaveAttribute(
+    'data-stage-finding',
+    'missingLayer:mobile',
+  );
+  await expect(panels).toHaveAttribute('data-stage-finding-state', 'repaired');
+  await expect(coreMarker).toHaveAttribute(
+    'data-stage-finding-state',
+    'accepted',
+  );
+  await expect(core).toBeVisible();
   await expect(unexpected).toHaveCount(0);
   await expect
     .poll(() => {

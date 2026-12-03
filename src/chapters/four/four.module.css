@@ -177,3 +177,126 @@
     transition: none;
   }
 }
+
+/* ---------- Side by side (layout-changing layers) ---------- */
+
+.wipe {
+  container-type: inline-size;
+}
+
+.sideWindow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: var(--stage-h, 60svh);
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.side[data-side='after'] {
+  border-left: 1px solid var(--rule);
+}
+
+.sideLabel {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: var(--space-2) var(--space-3) 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.side[data-side='after'] .sideLabel {
+  color: var(--signal-ink);
+}
+
+.sidePage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* What does not fit on the phone: a hatched strip on the screen's edge. */
+.edge {
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-3);
+  bottom: var(--space-3);
+  width: 22px;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--signal) 0 4px,
+    transparent 4px 8px
+  );
+  border-left: 2px solid var(--signal-ink);
+  animation: var(--kf-fade) 400ms ease-out 300ms both;
+}
+
+.edge span {
+  writing-mode: vertical-rl;
+  padding: var(--space-2) 2px;
+  background: var(--signal-ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.switch {
+  display: none;
+  gap: var(--space-1);
+}
+
+.switch button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.switch button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Too narrow for two pages: one at a time, switched. */
+@container (max-width: 520px) {
+  .switch {
+    display: flex;
+  }
+  .sideWindow {
+    grid-template-columns: 1fr;
+  }
+  .sideWindow[data-show='before'] [data-side='after'],
+  .sideWindow[data-show='after'] [data-side='before'] {
+    display: none;
+  }
+  .side[data-side='after'] {
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge {
+    animation: none !important;
+  }
+}

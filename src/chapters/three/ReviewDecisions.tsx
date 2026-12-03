@@ -1,6 +1,7 @@
 import { useEffect, useRef, type Dispatch } from 'react';
 import { Provenance } from '../../components/Provenance';
 import { decisionCopy as copy } from '../../content/decisionsCopy.ru';
+import { FEATURED_CASE_SIMULATION_NOTE } from '../../content/featuredCase.ru';
 import { FEATURES, FEATURE_BY_ID } from '../../content/scenario.ru';
 import type { Action } from '../../engine/actions';
 import {
@@ -9,9 +10,8 @@ import {
   needsFeaturedReview,
 } from '../../engine/selectors';
 import type { FeatureId, RunState } from '../../engine/types';
-import { budgetReason, FlawHunt } from '../../journey/FlawHunt';
+import { budgetReason } from '../../journey/FlawHunt';
 import styles from '../../journey/Days345.module.css';
-import { BackReplay } from './BackReplay';
 import proofStyles from './ReviewDecisions.module.css';
 
 type DecisionsProps = {
@@ -25,13 +25,12 @@ export function Day3Decisions({
   dispatch,
   onReviewFocus,
 }: DecisionsProps) {
-  const analysis = useRef<HTMLDetailsElement>(null);
-  const summary = useRef<HTMLElement>(null);
   const reviewResult = useRef<HTMLParagraphElement>(null);
   const focusDecision = useRef(false);
   const hasFeaturedReview = needsFeaturedReview(state);
   const left = hoursLeft(state);
   const reviewHours = FEATURE_BY_ID.journey.aiFailure.reviewHours;
+  const featuredBudget = budgetReason(reviewHours, left);
   const reviewable = FEATURES.filter(
     ({ id }) =>
       state.kept.includes(id) &&
@@ -41,9 +40,7 @@ export function Day3Decisions({
   const blocked =
     (hasFeaturedReview &&
       state.featuredReview !== 'found' &&
-      Boolean(
-        budgetReason(FEATURE_BY_ID.journey.aiFailure.reviewHours, left),
-      )) ||
+      Boolean(featuredBudget)) ||
     reviewable.some(
       ({ id, aiFailure }) =>
         !state.reviewed.includes(id) &&
@@ -54,50 +51,67 @@ export function Day3Decisions({
   ).length;
 
   useEffect(() => {
-    if (!focusDecision.current || state.featuredReview === 'pending') return;
+    if (!focusDecision.current) return;
     reviewResult.current?.focus();
     focusDecision.current = false;
   }, [state.featuredReview]);
 
-  function inspectCause() {
-    onReviewFocus?.('journey');
-    if (analysis.current) analysis.current.open = true;
-    summary.current?.focus();
-  }
-
-  function recordReview(result: 'found' | 'skipped') {
+  function recordReview(result: RunState['featuredReview']) {
     onReviewFocus?.('journey');
     focusDecision.current = true;
     dispatch({ type: 'SET_FEATURED_REVIEW', result });
   }
 
   return (
-    <div className={styles.group}>
-      <BackReplay
-        onInspect={inspectCause}
-        review={
-          hasFeaturedReview &&
-          state.featuredReview !== 'found' &&
-          reviewHours <= left
-            ? {
-                label: `Учесть ревью · ${copy.hours(reviewHours)} по модели`,
-                onConfirm: () => recordReview('found'),
-              }
-            : undefined
-        }
-      />
-      <details className={proofStyles.disclosure} ref={analysis}>
-        <summary ref={summary}>Разобрать причину в коде</summary>
-        <FlawHunt state={state} dispatch={dispatch} />
-      </details>
-      {hasFeaturedReview && (
-        <div className={proofStyles.reviewDecision}>
-          {state.featuredReview === 'pending' ? (
-            <>
-              <p>
-                Проверка кода тратит {copy.hours(reviewHours)} по модели. Вы
-                можете продолжить и вернуться к ревью позже.
-              </p>
+    <section className={styles.group} aria-labelledby="review-plan-title">
+      <div className={proofStyles.planHeader}>
+        <h2 id="review-plan-title">Ревью в вашем плане</h2>
+        <p>
+          Осталось <strong data-review-hours-left>{copy.hours(left)}</strong>
+        </p>
+      </div>
+      {hasFeaturedReview ? (
+        <article className={proofStyles.reviewDecision}>
+          <div className={styles.row}>
+            <h3>Сценарий пяти дней</h3>
+            <Provenance kind="model" />
+          </div>
+          <p>У навигации свой риск в модели. {FEATURED_CASE_SIMULATION_NOTE}</p>
+          <p tabIndex={-1} ref={reviewResult} role="status">
+            {state.featuredReview === 'found' ? (
+              <>
+                <strong>Проверка учтена.</strong> Кнопки сохранят обычный
+                размер.
+              </>
+            ) : state.featuredReview === 'skipped' ? (
+              'Ревью пропущено. Риск останется в макете.'
+            ) : (
+              'Выберите, выделять ли часы на проверку.'
+            )}
+          </p>
+          <div className={styles.actions}>
+            {state.featuredReview === 'found' ? (
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={() => recordReview('pending')}
+              >
+                Отменить ревью
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="button"
+                disabled={!!featuredBudget}
+                aria-describedby={
+                  featuredBudget ? 'featured-review-budget' : undefined
+                }
+                onClick={() => recordReview('found')}
+              >
+                Учесть ревью · {copy.hours(reviewHours)} по модели
+              </button>
+            )}
+            {state.featuredReview === 'pending' && (
               <button
                 type="button"
                 className="button button-secondary"
@@ -105,23 +119,21 @@ export function Day3Decisions({
               >
                 {copy.skipReview}
               </button>
-            </>
-          ) : state.featuredReview === 'skipped' ? (
-            <p tabIndex={-1} ref={reviewResult} role="status">
-              Ревью пропущено. В модели риск остаётся в макете, а проверку можно
-              пройти позже.
-            </p>
-          ) : (
-            <p tabIndex={-1} ref={reviewResult} role="status">
-              <strong>Проверка учтена.</strong> Риск маленькой кнопки не
-              появится в вашем макете.
+            )}
+          </div>
+          {state.featuredReview !== 'found' && featuredBudget && (
+            <p id="featured-review-budget" className={styles.reason}>
+              {featuredBudget}
             </p>
           )}
-        </div>
-      )}
-      {reviewable.length === 0 ? (
-        <p>{copy.noReview}</p>
+        </article>
       ) : (
+        <p>
+          Сценарий собран вручную. В вашем плане для него отдельная проверка AI
+          не нужна.
+        </p>
+      )}
+      {reviewable.length > 0 && (
         <details className={proofStyles.disclosure}>
           <summary>
             {copy.reviewSection} · {reviewedCount} из {reviewable.length}
@@ -195,6 +207,6 @@ export function Day3Decisions({
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

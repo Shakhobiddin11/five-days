@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
+import { LAYER_BY_ID } from '../src/content/scenario.ru';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
 import { FEATURED_CASE } from '../src/content/featuredCase.ru';
@@ -16,10 +17,14 @@ import {
   predictedFindings,
 } from '../src/engine/selectors';
 import type { RunState } from '../src/engine/types';
+import { JOURNAL, RULER } from '../src/p73/story.ru';
 import {
   confirmAssignments,
+  continueAfterScope,
   layerToggle,
   nextAfterReview,
+  openReviewPlan,
+  replayBackCase,
 } from './productionJourney';
 
 const route = (day: number, state: RunState) =>
@@ -36,10 +41,12 @@ test('scope estimates and bulk assignments reflect reversible visitor choices', 
   const ideas = page.getByRole('region', {
     name: 'Идеи, которые просятся в релиз',
   });
-  const ruler = page
-    .getByRole('figure')
-    .filter({ hasText: 'Часы недели · вручную' });
-  await expect(ruler.getByText(/41,5\sч из 30\sч/)).toBeVisible();
+  const ruler = page.getByRole('figure').filter({ hasText: RULER.label });
+  const journal = page.getByRole('region', {
+    name: JOURNAL.title,
+    includeHidden: true,
+  });
+  await expect(ruler.getByText(/41,5\sч вручную/)).toBeVisible();
   await expect(ruler.getByText(/с AI ≈ 17\sч/)).toBeVisible();
   const chat = ideas.locator('[data-idea="chat"]');
   const chatInStage = page.locator('[data-preview-block="chat"]');
@@ -48,14 +55,14 @@ test('scope estimates and bulk assignments reflect reversible visitor choices', 
   await chat.click();
   await expect(chat).toHaveAttribute('aria-pressed', 'false');
   await expect(chatInStage).toHaveCount(0);
-  await expect(ruler.getByText(/33,5\sч из 30\sч/)).toBeVisible();
+  await expect(ruler.getByText(/33,5\sч вручную/)).toBeVisible();
   await expect(ruler.getByText(/с AI ≈ 14\sч/)).toBeVisible();
-  await expect(ideas.getByRole('status')).toContainText(/убрано: −8\sч/);
+  await expect(journal.getByText(/убрано «AI-чат.+−8\sч/)).toBeAttached();
   await expect.poll(() => runAt(page).kept.length).toBe(11);
   await chat.click();
   await expect(chat).toHaveAttribute('aria-pressed', 'true');
   await expect(chatInStage).toHaveCount(1);
-  await expect(ideas.getByRole('status')).toContainText(/добавлено: \+8\sч/);
+  await expect(journal.getByText(/добавлено «AI-чат.+\+8\sч/)).toBeAttached();
   await expect.poll(() => runAt(page).kept.length).toBe(12);
 
   await page
@@ -67,9 +74,7 @@ test('scope estimates and bulk assignments reflect reversible visitor choices', 
   await expect(
     page.getByRole('heading', { name: 'Я не взял ни одной из шести идей' }),
   ).toBeFocused();
-  await page
-    .getByRole('button', { name: 'К второй главе', exact: true })
-    .click();
+  await continueAfterScope(page).click();
   await expect(page).toHaveURL(/#\/day\/2\?/);
 
   const confirm = confirmAssignments(page);
@@ -186,7 +191,8 @@ test('the real bug case offers a keyboard hint and focuses the result without co
   await expect(hunt).toBeHidden();
   await replay.getByRole('button', { name: 'Назад в реконструкции' }).click();
   await expect(replay).toHaveAttribute('data-back-replay', 'loop');
-  await expect(replay.locator('[data-back-replay-screen]')).toHaveAttribute(
+  const reconstructedScreen = page.locator('[data-back-replay-screen]');
+  await expect(reconstructedScreen).toHaveAttribute(
     'data-back-replay-screen',
     'finale',
   );
@@ -194,18 +200,13 @@ test('the real bug case offers a keyboard hint and focuses the result without co
     .getByRole('button', { name: 'Показать после исправления' })
     .click();
   await expect(replay).toHaveAttribute('data-back-replay', 'fixed');
-  await expect(replay.locator('[data-back-replay-screen]')).toHaveAttribute(
+  await expect(reconstructedScreen).toHaveAttribute(
     'data-back-replay-screen',
     'day5',
   );
   await expect(page).toHaveURL(original);
   await replay.getByRole('button', { name: 'Разобрать код' }).click();
   await expect(hunt.locator('[data-provenance="real"]')).toBeVisible();
-  await expect(
-    hunt
-      .getByRole('complementary', { name: 'Последствия в симуляции' })
-      .getByText(/18 × 18 px/),
-  ).toBeVisible();
   const hint = hunt.getByRole('button', {
     name: decisionCopy.hint,
     exact: true,
@@ -257,9 +258,15 @@ test('the real bug case offers a keyboard hint and focuses the result without co
   await expect(correct).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(
-    hunt.getByRole('status').filter({ hasText: decisionCopy.reviewFound }),
+    hunt.getByRole('status').filter({ hasText: 'Причина найдена.' }),
   ).toBeFocused();
   await expect(hunt.getByText(/replace: true/)).toBeVisible();
+  await expect(page).toHaveURL(original);
+  await openReviewPlan(page);
+  const plan = page.getByRole('region', { name: 'Ревью в вашем плане' });
+  await expect(plan.getByText(/18 × 18 px/)).toBeVisible();
+  await expect(nextAfterReview(page)).toBeDisabled();
+  await plan.getByRole('button', { name: /^Учесть ревью/ }).click();
   await expect(nextAfterReview(page)).toBeEnabled();
 });
 
@@ -272,39 +279,53 @@ test('quality controls compare preview geometry and recover the same model budge
   await expect(
     page.getByText('Демонстрация слоя: Мобильная адаптация'),
   ).toBeVisible();
-  const wipe = page.getByRole('slider', { name: 'Граница до и после' });
-  await wipe.press('Home');
-  await expect(wipe).toHaveValue('0');
-  await wipe.press('End');
-  await expect(wipe).toHaveValue('100');
-
-  const before = page.locator('[data-preview][data-layer-mobile="off"]');
-  const after = page.locator(
-    '[data-after] [data-preview][data-layer-mobile="on"]',
+  const comparison = page.locator('figure[data-mode="side"]');
+  const switcher = comparison.getByRole('group', { name: 'Показать страницу' });
+  const before = comparison.locator(
+    '[data-side="before"] [data-preview][data-layer-mobile="off"]',
   );
-  await expect(before).toHaveCount(1);
-  await expect(after).toHaveCount(1);
+  const after = comparison.locator(
+    '[data-side="after"] [data-preview][data-layer-mobile="on"]',
+  );
+  const narrow = await switcher.isVisible();
+  if (narrow) {
+    await expect(before).toBeHidden();
+    await switcher.getByRole('button', { name: 'Без слоя' }).press('Space');
+    await expect(
+      switcher.getByRole('button', { name: 'Без слоя' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(after).toBeHidden();
+  }
+  await expect(before).toBeVisible();
   const scale = (preview: typeof before) =>
     preview.evaluate((element) =>
       Number(getComputedStyle(element).getPropertyValue('--preview-scale')),
     );
+  await expect.poll(() => scale(before)).toBeGreaterThan(0);
   const phoneScale = await scale(before);
-  expect(phoneScale).toBeGreaterThan(0);
-  await expect.poll(() => scale(after)).toBeCloseTo(phoneScale);
-  await wipe.press('Home');
-  await expect(wipe).toHaveValue('0');
-  expect(await scale(before)).toBeCloseTo(phoneScale);
-  expect(await scale(after)).toBeCloseTo(phoneScale);
   expect(
     await before.evaluate(
       (preview) => preview.scrollWidth > preview.clientWidth,
     ),
   ).toBe(true);
+  if (narrow)
+    await switcher.getByRole('button', { name: 'Со слоем' }).press('Space');
+  await expect(after).toBeVisible();
+  await expect.poll(() => scale(after)).toBeCloseTo(phoneScale);
   expect(
     await after.evaluate(
       (preview) => preview.scrollWidth <= preview.clientWidth,
     ),
   ).toBe(true);
+
+  await page
+    .getByRole('button', { name: new RegExp(`^${LAYER_BY_ID.a11y.title} `) })
+    .click();
+  const wipe = page.getByRole('slider', { name: 'Граница до и после' });
+  await wipe.press('Home');
+  await expect(wipe).toHaveValue('0');
+  await wipe.press('End');
+  await expect(wipe).toHaveValue('100');
 
   const remove = layerToggle(page, 'mobile', 'Убрать');
   const add = layerToggle(page, 'mobile', 'Добавить');
@@ -332,12 +353,9 @@ test('the visual review can be included in the plan without opening code', async
     featuredReview: 'pending',
   };
   await page.goto(route(3, day3));
-  const replay = page.locator('[data-back-replay]');
-  await replay.getByRole('button', { name: 'Назад в реконструкции' }).click();
-  await replay
-    .getByRole('button', { name: 'Показать после исправления' })
-    .click();
-  await replay.getByRole('button', { name: /^Учесть ревью/ }).click();
+  await replayBackCase(page);
+  await openReviewPlan(page);
+  await page.getByRole('button', { name: /^Учесть ревью/ }).click();
   await expect(
     page.getByText('Проверка учтена.', { exact: true }),
   ).toBeVisible();

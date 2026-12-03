@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { OPENING } from '../src/chapters/story/opening.ru';
+import { OPENING } from '../src/p73/story.ru';
 import { FEATURE_IDS, LAYER_IDS } from '../src/engine/types';
 
 const devPort = Number(process.env.FIVE_DAYS_E2E_DEV_PORT ?? 4174);

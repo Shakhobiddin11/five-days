@@ -14,7 +14,7 @@
   font-size: clamp(1.875rem, min(3.4vw + 0.5rem, 6svh), 3rem);
   line-height: 1.04;
   letter-spacing: var(--tracking-display);
-  animation: ch-rise 600ms var(--m-ease) both;
+  animation: var(--kf-rise) 600ms var(--m-ease) both;
 }
 
 .h1:focus {
@@ -150,7 +150,7 @@
 .milestone {
   border-left: 4px solid var(--ink);
   padding: var(--space-2) 0 var(--space-2) var(--space-4);
-  animation: ch-rise 500ms ease-out both;
+  animation: var(--kf-rise) 500ms ease-out both;
 }
 
 .milestone p {
@@ -282,7 +282,7 @@
 
 .requirement[data-guide='true'] {
   position: relative;
-  animation: ch-pulse 1.6s ease-in-out 3;
+  animation: var(--kf-pulse) 1.6s ease-in-out 3;
 }
 
 .requirement[data-guide='true']::after {
@@ -296,7 +296,7 @@
   border-radius: 50%;
   background: var(--signal);
   box-shadow: 0 0 0 4px rgb(255 79 0 / 0.25);
-  animation: ch-ghost 1.8s var(--m-ease) 600ms 2 both;
+  animation: var(--kf-ghost) 1.8s var(--m-ease) 600ms 2 both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -422,7 +422,7 @@
 }
 
 .taskAction[data-guide='true'] {
-  animation: ch-pulse 1.6s ease-in-out 3;
+  animation: var(--kf-pulse) 1.6s ease-in-out 3;
 }
 
 .row {

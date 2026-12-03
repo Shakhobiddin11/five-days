@@ -19,7 +19,6 @@ import { buildHash } from './app/router';
 import { RunProvider, useRun } from './app/RunProvider';
 import { withoutRunQuery, withRunQuery } from './app/runUrl';
 import { useHashRoute } from './app/useHashRoute';
-import { Opening } from './chapters/opening/Opening';
 import { TopBar } from './components/TopBar';
 import { Menu } from './components/Menu';
 import { COPY } from './content/copy.ru';
@@ -28,11 +27,13 @@ import { LINKS } from './content/links';
 import { BUDGET_HOURS, MANDATORY_FEATURE_IDS } from './content/scenario.ru';
 import { createRun, MY_WEEK } from './engine/presets';
 import { reducer } from './engine/reducer';
-import { hoursUsed, minBuildHours } from './engine/selectors';
+import { canAdvance, hoursUsed } from './engine/selectors';
 import { STEP_IDS, type PreviewState } from './engine/types';
 import { getDefaultPreviewDevice } from './preview/DeviceFrame';
+import { ChapterOne } from './p73/ChapterOne';
+import { Opening } from './p73/Opening';
+import protectedStyles from './p73/p73.module.css';
 import type { PreflightFinding } from './qa/runPreflight';
-import { ReleaseCue } from './screens/Release';
 import { Finale } from './screens/Finale';
 import styles from './components/Shell.module.css';
 
@@ -99,27 +100,51 @@ function Journey() {
 
   const day = route === 'day' ? params.day : undefined;
   const playedFinale = route === 'finale' && state.mode === 'play';
-  const used =
-    day === 1
-      ? minBuildHours(state)
-      : day || playedFinale
-        ? hoursUsed(state)
-        : 0;
+  const used = day || playedFinale ? hoursUsed(state) : 0;
   const progress = Math.min(1, used / BUDGET_HOURS);
   const returning = state.mode === 'play' && state.step !== 'intro';
+  const entering =
+    edited && STEP_IDS.indexOf(state.furthest) <= STEP_IDS.indexOf(state.step);
+
+  function openMenu() {
+    const current = routeForStep(state.step);
+    setMenuJourney(
+      journey.current ?? buildHash(current.route, current.params, query),
+    );
+    setMenuOpen(true);
+  }
 
   let screen;
   switch (route) {
-    case 'day':
+    case 'day': {
+      if (day === 1) {
+        const gate = canAdvance(state, 'day1');
+        const nextRun = reducer(state, { type: 'ADVANCE' });
+        screen = (
+          <ChapterOne
+            kept={state.kept}
+            restored={!entering || state.step !== 'day1'}
+            onToggleFeature={(feature) =>
+              dispatch({ type: 'TOGGLE_FEATURE', feature })
+            }
+            canAdvance={gate.allowed}
+            advanceReason={gate.reason}
+            continueHref={buildHash(
+              'day',
+              { day: 2 },
+              withRunQuery(query, nextRun),
+            )}
+            onContinue={() => dispatch({ type: 'ADVANCE' })}
+          />
+        );
+        break;
+      }
       screen = (
         <ReferenceBoundary key={day} message="Не удалось открыть главу">
           <Suspense fallback={<p role="status">Открываем главу…</p>}>
             <ChapterScreen
               day={day ?? 1}
-              entering={
-                edited &&
-                STEP_IDS.indexOf(state.furthest) <= STEP_IDS.indexOf(state.step)
-              }
+              entering={entering}
               state={state}
               dispatch={dispatch}
               onRelease={(findings?: readonly PreflightFinding[]) => {
@@ -143,26 +168,25 @@ function Journey() {
         </ReferenceBoundary>
       );
       break;
+    }
     case 'release':
     case 'finale': {
       const run = withRunQuery('', state);
       screen = (
-        <>
-          {releaseCueRun === run && <ReleaseCue />}
-          <Finale
-            state={state}
-            query={query}
-            preflightFindings={
-              releaseReport?.run === run ? releaseReport.findings : undefined
-            }
-            device={device}
-            onDeviceChange={setDevice}
-            onRestart={() =>
-              navigate('intro', undefined, { query: withoutRunQuery(query) })
-            }
-            onRevisit={() => dispatch({ type: 'GO_TO_STEP', step: 'day5' })}
-          />
-        </>
+        <Finale
+          state={state}
+          query={query}
+          showReleaseCue={releaseCueRun === run}
+          preflightFindings={
+            releaseReport?.run === run ? releaseReport.findings : undefined
+          }
+          device={device}
+          onDeviceChange={setDevice}
+          onRestart={() =>
+            navigate('intro', undefined, { query: withoutRunQuery(query) })
+          }
+          onRevisit={() => dispatch({ type: 'GO_TO_STEP', step: 'day5' })}
+        />
       );
       break;
     }
@@ -180,6 +204,9 @@ function Journey() {
       screen = (
         <Opening
           returning={returning}
+          resumeLabel={
+            state.step === 'day1' ? undefined : 'Продолжить с места остановки'
+          }
           onStart={() => {
             if (returning) {
               const next = routeForStep(state.step);
@@ -219,45 +246,81 @@ function Journey() {
       >
         {COPY.skipToMain}
       </a>
-      <div
-        className={styles.tint}
-        style={{ '--progress': progress } as CSSProperties}
-      >
-        <div className={styles.shell}>
-          <TopBar
-            day={day}
-            hours={
-              day
-                ? {
-                    used,
-                    budget: BUDGET_HOURS,
-                    estimate: day === 1,
-                  }
-                : undefined
-            }
-            menuOpen={menuOpen}
-            onMenu={() => {
-              const current = routeForStep(state.step);
-              setMenuJourney(
-                journey.current ??
-                  buildHash(current.route, current.params, query),
-              );
-              setMenuOpen(true);
-            }}
-            menuButtonRef={menuButton}
-          />
-          <div className={styles.layout}>
-            <main id="main" tabIndex={-1} ref={main} className={styles.main}>
-              {invalid && (
-                <p className={styles.restoreNotice} role="status">
-                  Ссылка устарела. Можно начать новую симуляцию.
-                </p>
-              )}
-              {screen}
-            </main>
+      {route === 'intro' || day === 1 ? (
+        <div className={protectedStyles.shell}>
+          <header className={protectedStyles.top}>
+            <a
+              href={buildHash('intro', undefined, query)}
+              className={protectedStyles.wordmark}
+            >
+              {COPY.wordmark}
+            </a>
+            <span className={protectedStyles.badge}>Проект для MOX</span>
+            {day === 1 && (
+              <ol className={protectedStyles.chapters} aria-label="Главы">
+                {['Обещание', 'Команда', 'Ошибка', 'Отделка', 'Выпуск'].map(
+                  (name, index) => (
+                    <li
+                      key={name}
+                      aria-current={index === 0 ? 'step' : undefined}
+                    >
+                      <span aria-hidden="true">{index + 1}</span>
+                      <span className={protectedStyles.chapterName}>
+                        {name}
+                      </span>
+                    </li>
+                  ),
+                )}
+              </ol>
+            )}
+            <button
+              ref={menuButton}
+              type="button"
+              className={`${protectedStyles.topLink} ${styles.protectedMenu}`}
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              aria-controls={menuOpen ? 'site-menu' : undefined}
+              onClick={openMenu}
+            >
+              {COPY.menu}
+            </button>
+          </header>
+          <main
+            id="main"
+            tabIndex={-1}
+            ref={main}
+            className={protectedStyles.main}
+          >
+            {invalid && <RestoreNotice />}
+            {screen}
+          </main>
+        </div>
+      ) : (
+        <div
+          className={styles.tint}
+          style={{ '--progress': progress } as CSSProperties}
+        >
+          <div className={styles.shell}>
+            <TopBar
+              day={day}
+              hours={
+                day
+                  ? { used, budget: BUDGET_HOURS, estimate: false }
+                  : undefined
+              }
+              menuOpen={menuOpen}
+              onMenu={openMenu}
+              menuButtonRef={menuButton}
+            />
+            <div className={styles.layout}>
+              <main id="main" tabIndex={-1} ref={main} className={styles.main}>
+                {invalid && <RestoreNotice />}
+                {screen}
+              </main>
+            </div>
           </div>
         </div>
-      </div>
+      )}
       {menuOpen && (
         <Menu
           query={query}
@@ -273,5 +336,13 @@ function Journey() {
         />
       )}
     </>
+  );
+}
+
+function RestoreNotice() {
+  return (
+    <p className={styles.restoreNotice} role="status">
+      Ссылка устарела. Можно начать новую симуляцию.
+    </p>
   );
 }

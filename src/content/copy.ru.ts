@@ -15,7 +15,7 @@ export const COPY = {
   worklog: 'AI_WORKLOG.md',
   preview: 'Макет релиза',
   skipToMain: 'К содержимому',
-  daySlate: (day: number) => `ДЕНЬ ${day} / 5`,
+  daySlate: (day: number) => `ГЛАВА ${day} / 5`,
   headline: typography('Пять дней, чтобы создать продукт'),
   introHeadline: 'Соберите релиз за пять дней',
   start: 'Пройти симуляцию',

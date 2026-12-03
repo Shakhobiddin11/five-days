@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { buildHash } from '../app/router';
 import { Recap } from '../chapters/finale/Recap';
+import { Refs } from '../chapters/kit/Reveal';
+import { REASONS } from '../chapters/story/reasons.ru';
 import { AuthorContacts } from '../components/AuthorContacts';
 import { Provenance } from '../components/Provenance';
 import { AUTHOR } from '../content/author.ru';
@@ -21,6 +23,7 @@ import { ShareResult } from '../finale/ShareResult';
 import { WeekComparison } from '../finale/WeekComparison';
 import { DeviceFrame } from '../preview/DeviceFrame';
 import type { PreflightFinding } from '../qa/runPreflight';
+import { ReleaseCue } from './Release';
 import styles from '../finale/Finale.module.css';
 
 type Props = {
@@ -30,6 +33,7 @@ type Props = {
   onDeviceChange: (device: PreviewState['device']) => void;
   onRestart: () => void;
   onRevisit: () => void;
+  showReleaseCue?: boolean;
   preflightFindings?: readonly PreflightFinding[];
 };
 
@@ -44,6 +48,7 @@ export function Finale({
   onDeviceChange,
   onRestart,
   onRevisit,
+  showReleaseCue,
   preflightFindings,
 }: Props) {
   const reasonHeading = useRef<HTMLHeadingElement>(null);
@@ -73,15 +78,16 @@ export function Finale({
       (!report || report.some((finding) => finding.key === key)),
   );
   const unresolved = (report?.length ?? findings.length) > 0;
-  const title = !state.preflightRun
-    ? copy.uncheckedTitle
+  const outcome = !state.preflightRun
+    ? 'unchecked'
     : accepted.length > 0
-      ? copy.riskyTitle
+      ? 'risky'
       : unresolved
-        ? copy.findingsTitle
+        ? 'findings'
         : report
-          ? copy.cleanTitle
-          : copy.restoredTitle;
+          ? 'clean'
+          : 'restored';
+  const status = copy[`${outcome}Title`];
   const scope = `${features.length} из ${FEATURES.length} функций`;
   const summary = `В релизе ${scope}. AI — ${counted(ai.length, taskForms)}, на ревью проверено ${reviewed.length}.`;
   const decision = !state.preflightRun
@@ -94,23 +100,34 @@ export function Finale({
           ? 'Вы довели продукт до выпуска. Браузер проверил макет без замечаний, а по правилам модели рисков не осталось.'
           : 'Вы довели план до выпуска. По правилам модели замечаний не осталось.';
   const optionalCount = features.filter(({ mandatory }) => !mandatory).length;
-  const parallels = [
-    optionalCount > 0
-      ? unresolved
-        ? `Вы добавили ${counted(optionalCount, featureForms)} сверх ядра. Сравнение покажет, как вы распределили часы и с какими рисками выпустили продукт.`
-        : `Вы добавили ${counted(optionalCount, featureForms)} сверх ядра и довели расширенный план до выпуска без замечаний ${report ? 'в отчёте' : 'по модели'}.`
-      : 'Как и в этом проекте, вы оставили в релизе только основные функции. Сравните, как два плана распределили освободившиеся часы.',
-    ai.length > reviewed.length
-      ? 'В вашем плане есть задачи AI без ревью. Независимая проверка помогает отловить ошибки в таких задачах.'
-      : ai.length > 0
-        ? 'Вы также предусмотрели проверку каждой задачи AI.'
-        : 'Вы выбрали ручную сборку. При делегировании стоит выделять время на отдельное ревью.',
-    report
+  const workflowHref = buildHash('workflow', {}, query);
+  const parallels = {
+    1:
+      optionalCount > 0
+        ? unresolved
+          ? `Вы добавили ${counted(optionalCount, featureForms)} сверх ядра. Сравнение покажет, как вы распределили часы и с какими рисками выпустили продукт.`
+          : `Вы добавили ${counted(optionalCount, featureForms)} сверх ядра и довели расширенный план до выпуска без замечаний ${report ? 'в отчёте' : 'по модели'}.`
+        : 'Как и в этом проекте, вы оставили в релизе только основные функции. Сравните, как два плана распределили освободившиеся часы.',
+    2:
+      ai.length > reviewed.length
+        ? 'В вашем плане есть задачи AI без ревью. Независимая проверка помогает отловить ошибки в таких задачах.'
+        : ai.length > 0
+          ? 'Вы также предусмотрели проверку каждой задачи AI.'
+          : 'Вы выбрали ручную сборку. При делегировании стоит выделять время на отдельное ревью.',
+    3:
+      executorFor(state, 'journey') === 'self'
+        ? 'Вы собрали навигацию сами. В разборе кнопки «Назад» можно проследить, как независимый взгляд помог найти ошибку в реальном проекте.'
+        : state.featuredReview === 'found'
+          ? 'Вы выделили час на ревью навигации и устранили её риск в модели.'
+          : state.fixedDefects.includes('journey')
+            ? 'Вы делегировали навигацию и исправили её модельный дефект перед выпуском.'
+            : 'Вы делегировали навигацию и оставили её риск без отдельного ревью. Он отражён в модельных рисках релиза.',
+    5: report
       ? 'Вы тоже проверили макет в браузере перед выпуском.'
       : state.preflightRun
         ? 'В сохранённом прохождении отмечена выполненная проверка макета.'
         : 'В вашей неделе риски макета остались на уровне прогноза по плану.',
-  ];
+  };
 
   return (
     <article className={styles.finale}>
@@ -119,7 +136,17 @@ export function Finale({
           personal ? `${styles.hero} ${styles.playedHero}` : styles.hero
         }
       >
-        <h1 tabIndex={-1}>{personal ? title : copy.projectHeading}</h1>
+        {personal && (
+          <div className={styles.releaseLine}>
+            <p className={styles.outcomeLabel} data-finale-outcome={outcome}>
+              {status}
+            </p>
+            {showReleaseCue && <ReleaseCue />}
+          </div>
+        )}
+        <h1 tabIndex={-1}>
+          {personal ? copy.headlines[outcome] : copy.projectHeading}
+        </h1>
         {personal ? (
           <>
             <p className={styles.outcome}>{decision}</p>
@@ -190,7 +217,7 @@ export function Finale({
             Перейти к причинам работать со мной
           </button>
           <Recap state={state} preflightFindings={report} />
-          <WeekComparison state={state} />
+          <WeekComparison state={state} workflowHref={workflowHref} />
         </>
       )}
 
@@ -205,19 +232,20 @@ export function Finale({
           <Provenance kind="real" />
         </div>
         <div className={styles.reasons}>
-          {copy.reasonsList.map(({ title, description, sources }, index) => (
-            <article className={styles.reason} key={title}>
-              <h3>{title}</h3>
-              <p>{description}</p>
+          {REASONS.map(({ chapter, text, proof, refs }) => (
+            <article className={styles.reason} key={chapter}>
+              <h3>{text}</h3>
+              <p>{proof}</p>
               {personal && (
-                <p className={styles.parallel}>{parallels[index]}</p>
+                <p className={styles.parallel}>{parallels[chapter]}</p>
               )}
               <details className={styles.sources}>
-                <summary aria-label={`${copy.reasonSources} · ${title}`}>
+                <summary aria-label={`${copy.reasonSources} · ${text}`}>
                   {copy.reasonSources}
                 </summary>
+                <Refs ids={refs} />
                 <ul>
-                  {sources.map(
+                  {copy.reasonSourcesByChapter[chapter].map(
                     ([label, url]) =>
                       url && (
                         <li key={label}>
@@ -324,7 +352,7 @@ export function Finale({
           <summary>
             <h2>{copy.compare}</h2>
           </summary>
-          <WeekComparison state={state} />
+          <WeekComparison state={state} workflowHref={workflowHref} />
         </details>
       )}
 
@@ -349,7 +377,7 @@ export function Finale({
           )}
         </div>
         <nav className={styles.links} aria-label="Материалы проекта">
-          <a href={buildHash('workflow', {}, query)}>{copy.workflow}</a>
+          <a href={workflowHref}>{copy.workflow}</a>
           <a href={buildHash('stack', {}, query)}>{copy.stack}</a>
           {LINKS.github && <a href={LINKS.github}>{copy.github}</a>}
           {LINKS.worklog && (

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
-import { OPENING } from '../src/chapters/story/opening.ru';
+import { JOURNAL, OPENING, RULER } from '../src/p73/story.ru';
 import { TEAM } from '../src/chapters/story/two.ru';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
@@ -20,10 +20,13 @@ import {
   button,
   chapterHeadings,
   confirmAssignments,
+  expectFinaleOutcome,
   layerToggle,
   nextAfterReview,
+  openReviewPlan,
   openTitle,
   openingHeading,
+  replayBackCase,
   submitAssignments,
   submitLayers,
   submitScope,
@@ -78,6 +81,9 @@ test('Intro → five days → Finale with choice gates and browser history', asy
   await submitAssignments(page);
 
   await expect(heading).toHaveText(chapterHeadings[2]);
+  await expect(nextAfterReview(page)).toHaveCount(0);
+  await replayBackCase(page);
+  await openReviewPlan(page);
   await expect(nextAfterReview(page)).toBeDisabled();
   await page.getByRole('button', { name: decisionCopy.skipReview }).click();
   await expect(nextAfterReview(page)).toBeEnabled();
@@ -95,7 +101,7 @@ test('Intro → five days → Finale with choice gates and browser history', asy
   await page.getByRole('button', { name: COPY.ship, exact: true }).click();
   await page.getByRole('button', { name: decisionCopy.confirmShip }).click();
   await expect(page).toHaveURL(/#\/finale\?run=v1\./);
-  await expect(heading).toHaveText(finaleCopy.riskyTitle);
+  await expectFinaleOutcome(page, 'risky');
 });
 
 test('skip path lands on Finale', async ({ page }) => {
@@ -162,7 +168,7 @@ for (const [label, query] of [
     await page.goto('/' + day);
     await page.getByRole('button', { name: COPY.ship, exact: true }).click();
     await expect(page).toHaveURL((url) => url.hash === finale);
-    await expect(heading).toHaveText(finaleCopy.uncheckedTitle);
+    await expectFinaleOutcome(page, 'unchecked');
 
     await page.goBack();
     await expect(page).toHaveURL((url) => url.hash === day);
@@ -170,7 +176,7 @@ for (const [label, query] of [
 
     await page.goForward();
     await expect(page).toHaveURL((url) => url.hash === finale);
-    await expect(heading).toHaveText(finaleCopy.uncheckedTitle);
+    await expectFinaleOutcome(page, 'unchecked');
   });
 }
 
@@ -215,13 +221,25 @@ const journeyRoutes = [
 ] as const;
 
 const outcomeRoutes = [
-  [saved('/release', cleanRelease), finaleCopy.uncheckedTitle],
+  [saved('/release', cleanRelease), finaleCopy.headlines.unchecked],
   ['#/finale', finaleCopy.projectHeading],
   ['#/workflow', COPY.workflowTitle],
   ['#/stack', COPY.stack],
 ] as const;
 
 async function checkTargets(page: Page) {
+  // Sample the settled controls after finite entry motion. A transform can
+  // temporarily shrink a target's client rect by a fraction of a CSS pixel.
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) =>
+          Number.isFinite(animation.effect?.getComputedTiming().endTime),
+        )
+        .map((animation) => animation.finished),
+    );
+  });
   const controls = page.locator(
     ':is(button, a, summary, label:has(input)):visible:not([data-preview] *)',
   );
@@ -282,7 +300,7 @@ test('mobile Stage expands inline by keyboard without adding a history entry', a
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/#/');
-  const hash = saved('/day/1', { ...ALL_SELF_MIN, step: 'day1' });
+  const hash = saved('/day/2', { ...ALL_SELF_MIN, step: 'day2' });
   await page.goto('/' + hash);
   const stage = page.getByRole('region', { name: 'Ваш продукт' });
   const expand = stage.getByRole('button', { name: 'Вся страница' });
@@ -312,11 +330,9 @@ test('budget and preview show the effect of a scope decision', async ({
   await page.setViewportSize({ width: 1366, height: 768 });
   const state: RunState = { ...createRun(), step: 'day1', furthest: 'day1' };
   await page.goto('/' + saved('/day/1', state));
-  const hours = page
-    .getByRole('figure')
-    .filter({ hasText: 'Часы недели · вручную' });
+  const hours = page.getByRole('figure').filter({ hasText: RULER.label });
   await expect(hours).toContainText(
-    new RegExp(`\\b${hoursUsed(state)}\\s*ч из 30\\s*ч`),
+    new RegExp(`\\b${hoursUsed(state)}\\s*ч вручную`),
   );
   const stage = page.getByRole('region', { name: 'Ваш продукт' });
   await expect(stage.locator('[data-preview-block="chat"]')).toHaveCount(1);
@@ -324,11 +340,13 @@ test('budget and preview show the effect of a scope decision', async ({
   await chat.click();
   const changed = reducer(state, { type: 'TOGGLE_FEATURE', feature: 'chat' });
   await expect(hours).toContainText(
-    new RegExp(`\\b${hoursUsed(changed)}\\s*ч из 30\\s*ч`),
+    new RegExp(`\\b${hoursUsed(changed)}\\s*ч вручную`),
   );
   await expect(
-    page.getByRole('status').filter({ hasText: /AI-чат с посетителем»/ }),
-  ).toContainText('AI-чат с посетителем» убран');
+    page
+      .getByRole('region', { name: JOURNAL.title })
+      .getByText(/убрано «AI-чат с посетителем»/),
+  ).toBeVisible();
   await expect(stage.locator('[data-preview-block="chat"]')).toHaveCount(0);
 
   await page.evaluate(
@@ -339,7 +357,7 @@ test('budget and preview show the effect of a scope decision', async ({
   );
   await expect(stage.locator('[data-preview-block="chat"]')).toHaveCount(1);
   await expect(hours).toContainText(
-    new RegExp(`\\b${hoursUsed(state)}\\s*ч из 30\\s*ч`),
+    new RegExp(`\\b${hoursUsed(state)}\\s*ч вручную`),
   );
 });
 
@@ -361,17 +379,25 @@ test('mobile budget and quality controls explain their effect on the product', a
   await page.goto('/' + saved('/day/4', { ...ALL_AI_NO_REVIEW, step: 'day4' }));
   await expect(
     page.getByText(
-      'Слева блоки как будто из разных сайтов, справа — одна система.',
+      'Без слоя блоки как будто из разных сайтов, со слоем — одна система шрифтов и отступов.',
     ),
   ).toBeVisible();
-  const comparison = page.getByRole('slider', { name: 'Граница до и после' });
-  await comparison.focus();
-  await page.keyboard.press('Home');
-  await expect(comparison).toHaveValue('0');
-  await expect(page.locator('[data-after] [data-preview]')).toHaveAttribute(
-    'data-layer-design',
-    'on',
-  );
+  const comparison = page.locator('figure[data-mode="side"]');
+  const switcher = comparison.getByRole('group', { name: 'Показать страницу' });
+  await switcher.getByRole('button', { name: 'Без слоя' }).press('Space');
+  await expect(
+    comparison.locator('[data-side="before"] [data-preview]'),
+  ).toBeVisible();
+  await expect(
+    comparison.locator('[data-side="after"] [data-preview]'),
+  ).toBeHidden();
+  await switcher.getByRole('button', { name: 'Со слоем' }).press('Space');
+  await expect(
+    comparison.locator('[data-side="after"] [data-preview]'),
+  ).toBeVisible();
+  await expect(
+    comparison.locator('[data-side="after"] [data-preview]'),
+  ).toHaveAttribute('data-layer-design', 'on');
   await expect(
     page.locator('[data-preview][data-layer-design="off"]'),
   ).toHaveCount(1);
@@ -436,11 +462,11 @@ test('mobile keyboard focus clears the sticky header while navigating ideas', as
       document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2),
     );
   };
-  expect(await theme.evaluate(focusedCenterIsVisible)).toBe(true);
+  await expect.poll(() => theme.evaluate(focusedCenterIsVisible)).toBe(true);
   await page.locator('[data-idea="english"]').scrollIntoViewIfNeeded();
   await page.keyboard.press('Shift+Tab');
   await expect(scene).toBeFocused();
-  expect(await scene.evaluate(focusedCenterIsVisible)).toBe(true);
+  await expect.poll(() => scene.evaluate(focusedCenterIsVisible)).toBe(true);
 });
 
 test('opaque query survives navigation, menu, reload and release; unknown routes fall back', async ({

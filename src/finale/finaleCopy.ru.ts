@@ -19,6 +19,13 @@ export const finaleCopy = {
   riskyTitle: 'Релиз с принятыми рисками',
   uncheckedTitle: 'Релиз без проверки',
   findingsTitle: 'Релиз с замечаниями',
+  headlines: {
+    clean: 'Обещание стало проверенным релизом.',
+    restored: 'Ваша неделя в пяти решениях.',
+    risky: 'Вы выпустили продукт с открытыми глазами.',
+    unchecked: 'Продукт выпущен. Проверка ещё впереди.',
+    findings: 'Релиз готов. Видно, что улучшить дальше.',
+  },
   unchecked:
     'Вы выпустили продукт без браузерной проверки макета. Риски рассчитаны по модели.',
   restoredCheck:
@@ -34,38 +41,29 @@ export const finaleCopy = {
   compare: 'Сравнить недели и изучить ошибки',
   reasons: 'Причины работать со мной',
   reasonSources: 'Источники',
-  reasonsList: [
-    {
-      title: 'Ограничиваю объём релиза',
-      description:
-        'Я сокращаю объём раньше, чем он съест время на проверку. В релизе оставил симуляцию, сравнение и обмен ссылкой. AI-чат и английский остались в модели.',
-      sources: [
-        ['D-006 · Статическое приложение', source('DECISIONS.md#L56-L62')],
-        ['D-009 · Русский интерфейс', source('DECISIONS.md#L86-L92')],
-        ['D-016 · Объём релиза', source('DECISIONS.md#L159-L165')],
+  reasonSourcesByChapter: {
+    1: [
+      ['D-006 · Статическое приложение', source('DECISIONS.md#L56-L62')],
+      ['D-009 · Русский интерфейс', source('DECISIONS.md#L86-L92')],
+      ['D-016 · Объём релиза', source('DECISIONS.md#L159-L165')],
+    ],
+    2: [
+      [
+        'Независимое ревью первой фазы',
+        source('docs/codex/P0-fixes-prompt.md'),
       ],
-    },
-    {
-      title: 'Организую ревью работы AI',
-      description:
-        'Claude Code нашёл петлю кнопки «Назад» после релиза. Codex воспроизвёл её в Chromium, исправил переход и проверил его тестами.',
-      sources: [
-        ['Отчёт Codex об исправлении', source('docs/codex/P0-fixes-report.md')],
+    ],
+    3: [
+      ['Отчёт Codex об исправлении', source('docs/codex/P0-fixes-report.md')],
+    ],
+    5: [
+      ['Моя проверка на Samsung', source('docs/prompts/s-2026-12-02-11.md')],
+      [
+        'Независимый браузерный прогон',
+        source('docs/qa/preflight-sweep/README.md#results'),
       ],
-    },
-    {
-      title: 'Проверяю качество по фактам',
-      description:
-        'На Samsung с Android я проверил отображение первой сборки. Claude Code сверил 832 браузерных замера на 288 состояниях без расхождений.',
-      sources: [
-        ['Моя проверка на Samsung', source('docs/prompts/s-2026-12-02-11.md')],
-        [
-          'Независимый браузерный прогон',
-          source('docs/qa/preflight-sweep/README.md#results'),
-        ],
-      ],
-    },
-  ],
+    ],
+  },
   workflow: 'AI Workflow — как это было на самом деле',
   stack: 'Стек',
   github: 'Код на GitHub',

@@ -4,11 +4,11 @@ import {
   type ChapterNumber,
 } from '../src/chapters/story/chapters.ru';
 import { NEXT_FOUR, POLISH, PROOF_FOUR } from '../src/chapters/story/four.ru';
-import { BRIEF, IDEAS, NEXT_ONE, PROOF } from '../src/chapters/story/one.ru';
-import { OPENING } from '../src/chapters/story/opening.ru';
 import { NEXT_TWO, PROOF_TWO, TEAM } from '../src/chapters/story/two.ru';
 import { LAYER_BY_ID } from '../src/content/scenario.ru';
 import type { LayerId } from '../src/engine/types';
+import { finaleCopy } from '../src/finale/finaleCopy.ru';
+import { BRIEF, CHAPTER_ONE, IDEAS, OPENING, PROOF } from '../src/p73/story.ru';
 
 export const openingHeading = OPENING.lines.join(' ');
 export const chapterHeadings = [
@@ -21,6 +21,18 @@ export const chapterHeadings = [
 
 export const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: true });
+
+export async function expectFinaleOutcome(
+  page: Page,
+  outcome: keyof typeof finaleCopy.headlines,
+) {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    finaleCopy.headlines[outcome],
+  );
+  await expect(page.locator(`[data-finale-outcome="${outcome}"]`)).toHaveText(
+    finaleCopy[`${outcome}Title`],
+  );
+}
 
 export async function beginWeek(page: Page) {
   await page.goto('/#/');
@@ -42,7 +54,7 @@ export async function openTitle(
   actionHeading: string,
 ) {
   const { cta } = CHAPTER_TITLES[n];
-  const title = button(page, cta);
+  const title = button(page, n === 1 ? CHAPTER_ONE.open : cta);
   const action = page.getByRole('heading', { name: actionHeading, level: 1 });
   await expect(title.or(action)).toBeVisible();
   if (await title.isVisible()) await title.click();
@@ -51,9 +63,12 @@ export async function openTitle(
 export async function submitScope(page: Page) {
   await button(page, IDEAS.confirm).click();
   await button(page, PROOF.reveal).click();
-  await button(page, NEXT_ONE.go).click();
+  await continueAfterScope(page).click();
   await openTitle(page, 2, chapterHeadings[1]);
 }
+
+export const continueAfterScope = (page: Page) =>
+  page.getByRole('link', { name: 'Ко второй главе →', exact: true });
 
 export function confirmAssignments(page: Page) {
   return button(page, TEAM.confirm);
@@ -68,6 +83,14 @@ export async function submitAssignments(page: Page) {
 
 export const nextAfterReview = (page: Page) =>
   button(page, 'К четвёртой главе');
+
+export async function replayBackCase(page: Page) {
+  await button(page, 'Назад в реконструкции').click();
+  await button(page, 'Показать после исправления').click();
+}
+
+export const openReviewPlan = (page: Page) =>
+  button(page, 'К плану ревью').click();
 
 export function layerToggle(
   page: Page,

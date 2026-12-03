@@ -31,25 +31,53 @@
   border: 1px solid var(--ink);
   background: var(--paper);
   padding: var(--space-3);
-  animation: ch-rise var(--m-arrive) var(--m-ease) both;
 }
 
-.proof:nth-child(2) {
-  animation-delay: 80ms;
+@media (prefers-reduced-motion: no-preference) {
+  [data-recap-revealed] .proof {
+    animation: proof-entry var(--m-arrive, 520ms) var(--m-ease, ease-out) both;
+  }
+
+  [data-recap-revealed] .proof:nth-child(2) {
+    animation-delay: 70ms;
+  }
+
+  [data-recap-revealed] .proof:nth-child(3) {
+    animation-delay: 140ms;
+  }
+
+  [data-recap-revealed] .proof:nth-child(4) {
+    animation-delay: 210ms;
+  }
+
+  [data-recap-revealed] .proof:nth-child(5) {
+    animation-delay: 280ms;
+  }
 }
-.proof:nth-child(3) {
-  animation-delay: 160ms;
-}
-.proof:nth-child(4) {
-  animation-delay: 240ms;
-}
-.proof:nth-child(5) {
-  animation-delay: 320ms;
+
+@keyframes proof-entry {
+  from {
+    opacity: 0.54;
+    transform: translateY(9px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .proof h3 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
   margin: 0;
   font-size: 1.125rem;
+}
+
+.editionNumber {
+  color: var(--signal-ink);
+  font: 600 var(--text-mono) / 1 var(--font-mono);
 }
 
 .proof dl {
@@ -73,10 +101,4 @@
 .proof dl > div {
   display: grid;
   gap: var(--space-1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .proof {
-    animation: none !important;
-  }
 }

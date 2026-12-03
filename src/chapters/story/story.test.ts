@@ -7,10 +7,13 @@ import {
   BALANCED_CLEAN,
 } from '../../engine/presets';
 import { predictedFindings } from '../../engine/selectors';
+import { PROOF } from '../../p73/story.ru';
 import type { PreflightFinding } from '../../qa/runPreflight';
+import { fiveStory } from './five.ru';
 import { RECAP, recapRows } from './finale.ru';
 import { PROOF_FOUR, polishPrevious, polishVerdict } from './four.ru';
-import { PROOF } from './one.ru';
+import { REASONS } from './reasons.ru';
+import { threeStory } from './three.ru';
 import { PROOF_TWO, ROLES } from './two.ru';
 
 const decisions = readFileSync('DECISIONS.md', 'utf8');
@@ -25,14 +28,17 @@ const session = (id: string) => {
 };
 
 const ALL_REFS = [
-  ...PROOF.real.points.flatMap((p) => p.refs),
-  ...PROOF.real.model.refs,
-  ...PROOF.realRefs,
+  ...PROOF.mine.flatMap((p) => p.refs),
+  ...PROOF.modelWeekRefs,
+  ...PROOF.chronologyRefs,
   ...PROOF_TWO.real.points.flatMap((p) => p.refs),
   ...PROOF_TWO.real.model.refs,
   ...PROOF_FOUR.real.points.flatMap((p) => p.refs),
   ...PROOF_FOUR.real.model.refs,
   ...RECAP.chapters.flatMap((chapter) => chapter.refs),
+  ...threeStory.proof.points.flatMap(({ refs }) => refs),
+  ...fiveStory.proof.points.flatMap(({ refs }) => refs),
+  ...REASONS.flatMap(({ refs }) => refs),
 ];
 
 describe('P7.3 chapters rest on the record', () => {
@@ -57,7 +63,7 @@ describe('P7.3 chapters rest on the record', () => {
     expect(decision('D-045')).toMatch(
       /25\.5 model hours, with 8 for build, 3\.5 for review and 14 for quality/,
     );
-    expect(PROOF.real.model.text).toMatch(/25,5 ч.*8 ч.*17,5 ч/);
+    expect(PROOF.modelWeek).toMatch(/25,5 ч.*8 ч.*17,5 ч/);
     expect(PROOF_TWO.real.model.text).toMatch(/8 ч на сборку вместо 18 ч/);
     expect(PROOF_FOUR.real.model.text).toMatch(/14 ч.*8 ч/);
     // 18 h is the manual cost of the six mandatory features in the model.
@@ -86,11 +92,14 @@ describe('P7.3 chapters rest on the record', () => {
     expect(decision('D-044')).toMatch(/five implemented quality layers/);
   });
 
-  it('keeps the approved scope reason and omits the draft team reason', () => {
-    expect(PROOF.real.reason).toBe(
-      'Я сокращаю объём раньше, чем он съест время на проверку.',
-    );
-    expect(PROOF_TWO.real).not.toHaveProperty('reason');
+  it('keeps the protected scope reason and uses the four approved quotes', () => {
+    expect(REASONS.map(({ chapter }) => chapter)).toEqual([1, 2, 3, 5]);
+    expect(REASONS.map(({ text }) => text)).toEqual([
+      PROOF.reasonText,
+      'Я ускоряюсь с AI, но не отдаю ему ответственность.',
+      'Я не верю отчёту AI на слово — я проверяю поведение.',
+      'Я выпускаю с названными рисками, а не наугад.',
+    ]);
   });
 
   it('uses the actual review decision in chapter 4 and its recap', () => {

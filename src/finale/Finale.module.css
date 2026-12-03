@@ -25,6 +25,27 @@
   font-size: clamp(2.15rem, 5.4vw, 4.25rem);
 }
 
+.releaseLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  justify-content: space-between;
+  border-block-end: 1px solid var(--ink);
+  padding-block-end: var(--space-2);
+}
+
+.outcomeLabel {
+  margin: 0;
+  color: var(--ink-2);
+  font: 600 var(--text-mono) / 1.5 var(--font-mono);
+}
+
+.outcomeLabel[data-finale-outcome='risky'],
+.outcomeLabel[data-finale-outcome='unchecked'] {
+  color: var(--signal-ink);
+}
+
 .outcome {
   max-width: 56ch;
   font-size: clamp(1.05rem, 2vw, 1.3rem);
@@ -386,9 +407,12 @@
 }
 
 @media (min-width: 768px) {
-  .manifest,
-  .reasons {
+  .manifest {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .reasons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .reason {
@@ -412,6 +436,12 @@
 
   .note {
     grid-area: note;
+  }
+}
+
+@media (min-width: 1150px) {
+  .reasons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

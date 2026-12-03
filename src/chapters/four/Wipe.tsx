@@ -4,14 +4,24 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
 } from 'react';
 import { DeviceFrame } from '../../preview/DeviceFrame';
 import type { PreviewBlockId, PreviewState } from '../../engine/types';
 import styles from './four.module.css';
 
+export type CompareMode = 'wipe' | 'side';
+
 /**
- * Both previews have the same viewport and pan. The handle only clips the
- * after layer, so dragging it never scales or stretches either preview.
+ * Before and after, with the same viewport and pan.
+ *
+ * `wipe`: the handle only clips the after layer, so dragging never scales
+ * or stretches either preview. Honest when both share a layout (contrast,
+ * motion, a test mark).
+ *
+ * `side`: for layers that change the layout (type system, mobile grid) a
+ * shutter would cut two different pages into one jumble, so the pages
+ * stand side by side; on a narrow screen, a two-state switch.
  */
 export function Wipe({
   before,
@@ -19,14 +29,20 @@ export function Wipe({
   labels,
   replay = 0,
   focusBlock,
+  mode = 'wipe',
+  edge,
 }: {
   before: PreviewState;
   after: PreviewState;
-  labels: { before: string; after: string; handle: string };
+  labels: { before: string; after: string; handle: string; switch: string };
   replay?: number;
   focusBlock: PreviewBlockId;
+  mode?: CompareMode;
+  /** Pinned to the before page's right edge, e.g. what does not fit. */
+  edge?: ReactNode;
 }) {
   const [at, setAt] = useState(50);
+  const [show, setShow] = useState<'before' | 'after'>('after');
   const id = useId();
   const viewport = useRef<HTMLDivElement>(null);
   const beforeCanvas = useRef<HTMLDivElement>(null);
@@ -40,9 +56,9 @@ export function Wipe({
 
     function panToBlock() {
       if (!window || !first || !second) return;
-      const block = second.querySelector(
-        `[data-preview-block="${focusBlock}"]`,
-      );
+      // Pan by the page that is on screen (one may be switched off).
+      const page = second.offsetHeight ? second : first;
+      const block = page.querySelector(`[data-preview-block="${focusBlock}"]`);
       const bounds = block?.getBoundingClientRect();
       const height = window.clientHeight;
       const max = Math.max(
@@ -52,7 +68,7 @@ export function Wipe({
       );
       const top = bounds
         ? bounds.top -
-          second.getBoundingClientRect().top -
+          page.getBoundingClientRect().top -
           Math.max(0, (height - bounds.height) / 2)
         : 0;
       window.style.setProperty(
@@ -68,7 +84,55 @@ export function Wipe({
     observer.observe(first);
     observer.observe(second);
     return () => observer.disconnect();
-  }, [focusBlock, after.device, replay]);
+  }, [focusBlock, after.device, replay, mode, show]);
+
+  const edgeMark = edge ? (
+    <span className={styles.edge} aria-hidden="true">
+      <span>{edge}</span>
+    </span>
+  ) : null;
+
+  if (mode === 'side')
+    return (
+      <figure className={styles.wipe} data-mode="side">
+        <div className={styles.switch} role="group" aria-label={labels.switch}>
+          {(['before', 'after'] as const).map((side) => (
+            <button
+              key={side}
+              type="button"
+              aria-pressed={show === side}
+              onClick={() => setShow(side)}
+            >
+              {labels[side]}
+            </button>
+          ))}
+        </div>
+        <div
+          className={styles.sideWindow}
+          ref={viewport}
+          data-show={show}
+          aria-hidden="true"
+        >
+          <div className={styles.side} data-side="before">
+            <p className={styles.sideLabel}>{labels.before}</p>
+            <div className={styles.sidePage}>
+              <div className={styles.wipeCanvas} ref={beforeCanvas}>
+                <DeviceFrame state={before} showSummary={false} />
+              </div>
+              {edgeMark}
+            </div>
+          </div>
+          <div className={styles.side} data-side="after">
+            <p className={styles.sideLabel}>{labels.after}</p>
+            <div className={styles.sidePage}>
+              <div className={styles.wipeCanvas} ref={afterCanvas}>
+                <DeviceFrame state={after} showSummary={false} key={replay} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    );
 
   return (
     <figure className={styles.wipe}>
@@ -82,6 +146,7 @@ export function Wipe({
           <div className={styles.wipeCanvas} ref={beforeCanvas}>
             <DeviceFrame state={before} showSummary={false} />
           </div>
+          {edgeMark}
         </div>
         <div className={styles.wipeLayer} data-after>
           <div className={styles.wipeCanvas} ref={afterCanvas}>

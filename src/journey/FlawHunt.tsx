@@ -298,33 +298,41 @@ function Receipt({ featured }: { featured: FeaturedCase }) {
 export function FlawHunt({
   state,
   dispatch,
+  historicalOnly = false,
 }: {
   state: RunState;
   dispatch: Dispatch<Action>;
+  historicalOnly?: boolean;
 }) {
   const [feedback, setFeedback] = useState('');
   const [hinted, setHinted] = useState(false);
+  const [foundCause, setFoundCause] = useState(false);
   const result = useRef<HTMLParagraphElement>(null);
   const focusResult = useRef(false);
   const featured = FEATURED_CASE;
   const real = featured.provenance === 'real';
-  const review = needsFeaturedReview(state);
-  const found = review && state.featuredReview === 'found';
+  const review = !historicalOnly && needsFeaturedReview(state);
+  const found = historicalOnly
+    ? foundCause
+    : review && state.featuredReview === 'found';
   const reviewHours = FEATURE_BY_ID.journey.aiFailure.reviewHours;
-  const reason = budgetReason(reviewHours, hoursLeft(state));
-  const canChoose = review && !found && !reason;
+  const reason = historicalOnly
+    ? ''
+    : budgetReason(reviewHours, hoursLeft(state));
+  const canChoose = (historicalOnly || review) && !found && !reason;
 
   useEffect(() => {
     if (!focusResult.current) return;
     result.current?.focus();
     focusResult.current = false;
-  }, [state.featuredReview]);
+  }, [foundCause, state.featuredReview]);
 
   const choose = canChoose
     ? (spot: Hotspot) => {
         if (spot.correct) {
           focusResult.current = true;
-          dispatch({ type: 'SET_FEATURED_REVIEW', result: 'found' });
+          if (historicalOnly) setFoundCause(true);
+          else dispatch({ type: 'SET_FEATURED_REVIEW', result: 'found' });
         } else {
           setFeedback(spot.explanation);
         }
@@ -349,13 +357,18 @@ export function FlawHunt({
       ) : (
         <>
           {!real && <p className={styles.muted}>{copy.placeholder}</p>}
-          {!review && <p>{real ? copy.noEffect : copy.modelNoEffect}</p>}
+          {!historicalOnly && !review && (
+            <p>{real ? copy.noEffect : copy.modelNoEffect}</p>
+          )}
           {canChoose && (
             <p>
-              {real && featured.kind === 'code'
-                ? copy.playInstruction
-                : copy.modelInstruction}{' '}
-              Ревью стоит {copy.hours(reviewHours)}.
+              {historicalOnly
+                ? 'Выберите строку, которая снова открывала финал. Разбор не расходует модельные часы.'
+                : `${
+                    real && featured.kind === 'code'
+                      ? copy.playInstruction
+                      : copy.modelInstruction
+                  } Ревью стоит ${copy.hours(reviewHours)}.`}
             </p>
           )}
           {toggleHint && (
@@ -375,16 +388,18 @@ export function FlawHunt({
               {real ? copy.hintRegion : 'Подходящая строка выделена.'}
             </p>
           )}
-          {(found || state.featuredReview === 'skipped') && review && (
+          {(found || (review && state.featuredReview === 'skipped')) && (
             <p
               className={styles.huntResult}
               ref={result}
               role="status"
               tabIndex={-1}
             >
-              {found
-                ? `${copy.reviewFound} На проверку выделено ${copy.hours(reviewHours)}.`
-                : copy.reviewSkipped}
+              {historicalOnly
+                ? 'Причина найдена.'
+                : found
+                  ? `${copy.reviewFound} На проверку выделено ${copy.hours(reviewHours)}.`
+                  : copy.reviewSkipped}
             </p>
           )}
           {featured.kind === 'visual' ? (
@@ -402,7 +417,7 @@ export function FlawHunt({
             <Receipt featured={featured} />
           ) : (
             <>
-              {review && (
+              {(review || historicalOnly) && (
                 <>
                   {reason && <p className={styles.reason}>{reason}</p>}
                   <p className={styles.feedback} role="status">
@@ -420,7 +435,7 @@ export function FlawHunt({
           )}
         </>
       )}
-      {real && FEATURED_CASE_SIMULATION_NOTE && (
+      {!historicalOnly && real && FEATURED_CASE_SIMULATION_NOTE && (
         <aside
           className={styles.simulationNote}
           aria-label="Последствия в симуляции"
