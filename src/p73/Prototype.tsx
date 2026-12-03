@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useSyncExternalStore } from 'react';
+import { useEffect, useReducer, useState, useSyncExternalStore } from 'react';
 import { ChapterScreen } from '../chapters/ChapterScreen';
 import { Recap } from '../chapters/finale/Recap';
 import { Opening } from '../chapters/opening/Opening';
@@ -46,6 +46,8 @@ function load(): RunState {
 export default function Prototype() {
   const play = useSyncExternalStore(subscribe, playing);
   const [state, dispatch] = useReducer(reducer, undefined, load);
+  // Like RunProvider's `edited`: false for a restored run.
+  const [entered, setEntered] = useState(false);
 
   useEffect(() => {
     try {
@@ -98,6 +100,7 @@ export default function Prototype() {
           <Opening
             returning={state.furthest !== 'day1'}
             onStart={() => {
+              setEntered(true);
               window.location.hash = '#/p73/play';
             }}
             onRecruiter={() => {
@@ -108,8 +111,12 @@ export default function Prototype() {
           <ChapterScreen
             key={state.step}
             day={day}
+            entered={entered}
             state={state}
-            dispatch={dispatch}
+            dispatch={(action) => {
+              setEntered(true);
+              dispatch(action);
+            }}
           />
         ) : (
           <>

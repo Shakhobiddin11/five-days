@@ -77,7 +77,7 @@ Everything is under `src/chapters/`.
 
 ```ts
 // kit/ — owned by Claude Code
-ChapterTitle      { n, title, lines, cta, onOpen }        // shown once per chapter; useSeen(`chapter-${n}`)
+ChapterTitle      { n, title, lines, cta, onOpen }        // shown when ChapterScreen's `entered` is true (RunProvider `edited`); no storage
 ChapterLayout     { kicker, story: ReactNode, product: ReactNode, phase? }
 Situation         { previously?, now, stakes, goal }
 Stage             { preview: PreviewState, fresh?: PreviewBlockId | null,
