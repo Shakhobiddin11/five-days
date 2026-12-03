@@ -1,39 +1,71 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { ChapterOne } from './ChapterOne';
-import { Opening } from './Opening';
+import { useEffect, useReducer, useSyncExternalStore } from 'react';
+import { ChapterScreen } from '../chapters/ChapterScreen';
+import { Recap } from '../chapters/finale/Recap';
+import { Opening } from '../chapters/opening/Opening';
+import { CHAPTER_TITLES } from '../chapters/story/chapters.ru';
+import { MANDATORY_FEATURE_IDS } from '../content/scenario.ru';
+import { createRun } from '../engine/presets';
+import { reducer } from '../engine/reducer';
+import { STEP_IDS, type RunState } from '../engine/types';
 import styles from './p73.module.css';
 
-// Isolated P7.3 prototype: #/p73 (opening) and #/p73/1 (Chapter 1).
-// It reuses the real scenario, preview blocks and run codec, and changes
-// nothing in the current journey.
-const STARTED = 'p73:started';
+// Temporary P7.3 harness (claude/p7.3-chapters only). It plays the real
+// chapters on the real engine until Codex wires them into App.tsx:
+// #/p73 is the opening, #/p73/play is the week.
+const KEY = 'p73:run';
 
 function subscribe(notify: () => void) {
   window.addEventListener('hashchange', notify);
   return () => window.removeEventListener('hashchange', notify);
 }
-const chapter = () =>
-  window.location.hash.split('?', 1)[0] === '#/p73/1' ? 1 : 0;
+const playing = () => window.location.hash.split('?', 1)[0] === '#/p73/play';
 
-function started() {
+function fresh(): RunState {
+  return {
+    ...createRun(),
+    step: 'day1',
+    furthest: 'day1',
+    kept: [...MANDATORY_FEATURE_IDS],
+  };
+}
+
+function load(): RunState {
   try {
-    return localStorage.getItem(STARTED) === '1';
+    const saved = sessionStorage.getItem(KEY);
+    if (saved)
+      return reducer(fresh(), {
+        type: 'LOAD_RUN',
+        state: JSON.parse(saved) as RunState,
+      });
   } catch {
-    return false;
+    /* start over */
   }
+  return fresh();
 }
 
 export default function Prototype() {
-  const current = useSyncExternalStore(subscribe, chapter);
-  const main = useRef<HTMLElement>(null);
+  const play = useSyncExternalStore(subscribe, playing);
+  const [state, dispatch] = useReducer(reducer, undefined, load);
 
   useEffect(() => {
-    document.title =
-      current === 0
-        ? 'ПЯТЬ ДНЕЙ — прототип P7.3'
-        : 'Глава 1. Обещание — ПЯТЬ ДНЕЙ, прототип P7.3';
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      /* ignore */
+    }
+  }, [state]);
+
+  const day = STEP_IDS.indexOf(state.step);
+  const inChapter = play && day >= 1 && day <= 5;
+
+  useEffect(() => {
+    document.title = !play
+      ? 'ПЯТЬ ДНЕЙ — P7.3'
+      : inChapter
+        ? `Глава ${day}. ${CHAPTER_TITLES[day as 1].title} — ПЯТЬ ДНЕЙ`
+        : 'Итоги недели — ПЯТЬ ДНЕЙ';
     window.scrollTo(0, 0);
-  }, [current]);
+  }, [play, inChapter, day]);
 
   return (
     <div className={styles.shell}>
@@ -44,41 +76,54 @@ export default function Prototype() {
         <a href="#/p73" className={styles.wordmark}>
           ПЯТЬ ДНЕЙ
         </a>
-        <span className={styles.badge}>Прототип P7.3</span>
-        {current > 0 && (
+        <span className={styles.badge}>Сборка P7.3</span>
+        {inChapter && (
           <ol className={styles.chapters} aria-label="Главы">
-            {['Обещание', 'Команда', 'Ошибка', 'Отделка', 'Выпуск'].map(
-              (name, i) => (
-                <li key={name} aria-current={i === 0 ? 'step' : undefined}>
-                  <span aria-hidden="true">{i + 1}</span>
-                  <span className={styles.chapterName}>{name}</span>
-                </li>
-              ),
-            )}
+            {([1, 2, 3, 4, 5] as const).map((n) => (
+              <li key={n} aria-current={n === day ? 'step' : undefined}>
+                <span aria-hidden="true">{n}</span>
+                <span className={styles.chapterName}>
+                  {CHAPTER_TITLES[n].title}
+                </span>
+              </li>
+            ))}
           </ol>
         )}
         <a href="#/" className={styles.topLink}>
           Текущая версия
         </a>
       </header>
-      <main id="p73-main" ref={main} className={styles.main}>
-        {current === 0 ? (
+      <main id="p73-main" className={styles.main}>
+        {!play ? (
           <Opening
-            returning={started()}
+            returning={state.furthest !== 'day1'}
             onStart={() => {
-              try {
-                localStorage.setItem(STARTED, '1');
-              } catch {
-                /* ignore */
-              }
-              window.location.hash = '#/p73/1';
+              window.location.hash = '#/p73/play';
             }}
             onRecruiter={() => {
               window.location.hash = '#/workflow';
             }}
           />
+        ) : inChapter ? (
+          <ChapterScreen
+            key={state.step}
+            day={day}
+            state={state}
+            dispatch={dispatch}
+          />
         ) : (
-          <ChapterOne />
+          <>
+            <Recap state={state} />
+            <p>
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={() => dispatch({ type: 'LOAD_RUN', state: fresh() })}
+              >
+                Пройти неделю заново
+              </button>
+            </p>
+          </>
         )}
       </main>
     </div>

@@ -1,0 +1,311 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  BUDGET_HOURS,
+  FEATURE_BY_ID,
+  FEATURES,
+  LAYER_BY_ID,
+  LAYERS,
+} from '../../content/scenario.ru';
+import {
+  canAdvance,
+  executorFor,
+  hoursBreakdown,
+  hoursLeft,
+} from '../../engine/selectors';
+import type { LayerId } from '../../engine/types';
+import {
+  ChapterLayout,
+  HourRuler,
+  hours,
+  NextChapter,
+  Reveal,
+  Situation,
+  stagePreview,
+  type Segment,
+} from '../kit';
+import { REQUIREMENTS } from '../story/one.ru';
+import { LAYER_STORY, NEXT_FOUR, POLISH, PROOF_FOUR } from '../story/four.ru';
+import type { ChapterProps } from '../types';
+import { Wipe } from './Wipe';
+import parts from '../parts.module.css';
+import styles from './four.module.css';
+
+type Phase = 'polish' | 'proof';
+const ORDER = FEATURES.map((f) => f.id);
+
+export function ChapterFour({ state, dispatch }: ChapterProps) {
+  const [phase, setPhase] = useState<Phase>('polish');
+  const [focus, setFocus] = useState<LayerId>('design');
+  const [message, setMessage] = useState('');
+  const [replay, setReplay] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const revealHeading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, [phase]);
+  useEffect(() => {
+    if (revealed) revealHeading.current?.focus();
+  }, [revealed]);
+
+  const plan = ORDER.filter((id) => state.kept.includes(id));
+  const left = hoursLeft(state);
+  const { review, fixes } = hoursBreakdown(state);
+
+  function toggle(id: LayerId) {
+    const on = state.layers.includes(id);
+    const layer = LAYER_BY_ID[id];
+    setFocus(id);
+    if (!on && layer.hours > left) {
+      setMessage(POLISH.cannot(layer.title, hours(layer.hours)));
+      return;
+    }
+    dispatch({ type: 'TOGGLE_LAYER', layer: id });
+    setMessage(
+      (on ? POLISH.removed : POLISH.added)(layer.title, hours(layer.hours)),
+    );
+  }
+
+  const segments: Segment[] = [
+    ...plan.map((id) => {
+      const isAi = executorFor(state, id) === 'ai';
+      return {
+        id,
+        hours: FEATURE_BY_ID[id].hours[isAi ? 'ai' : 'self'],
+        tone: isAi ? ('ai' as const) : ('self' as const),
+        label:
+          REQUIREMENTS.find((r) => r.feature === id)?.becomes ??
+          FEATURE_BY_ID[id].title,
+      };
+    }),
+    ...(review + fixes > 0
+      ? [
+          {
+            id: 'review',
+            hours: review + fixes,
+            tone: 'review' as const,
+            label: 'Проверка',
+          },
+        ]
+      : []),
+    ...LAYERS.filter((l) => state.layers.includes(l.id)).map((l) => ({
+      id: l.id,
+      hours: l.hours,
+      tone: 'quality' as const,
+      label: l.title,
+    })),
+  ];
+
+  const others = state.layers.filter((l) => l !== focus);
+  const shown = focus === 'mobile' ? 'phone' : device;
+  const before = stagePreview(plan, shown, {
+    stage: 'assembled',
+    layers: others,
+  });
+  const after = stagePreview(plan, shown, {
+    stage: 'assembled',
+    layers: [...others, focus],
+  });
+  const story4 = LAYER_STORY[focus];
+
+  const product = (
+    <>
+      <HourRuler
+        segments={segments}
+        fresh={state.layers.includes(focus) ? focus : null}
+        label="Вся неделя"
+        status={`${hours(BUDGET_HOURS - left)} из ${hours(BUDGET_HOURS)}`}
+      />
+      <div className={styles.demoBar}>
+        <p className={parts.mono}>
+          {POLISH.showing}: {LAYER_BY_ID[focus].title}
+        </p>
+        <div className={styles.demoTools}>
+          {focus === 'motion' && (
+            <button
+              type="button"
+              className={styles.tool}
+              onClick={() => setReplay((n) => n + 1)}
+            >
+              {POLISH.replay}
+            </button>
+          )}
+          {focus !== 'mobile' && (
+            <div
+              role="group"
+              aria-label="Устройство"
+              className={styles.demoTools}
+            >
+              {(['phone', 'desktop'] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  className={styles.tool}
+                  aria-pressed={device === d}
+                  onClick={() => setDevice(d)}
+                >
+                  {d === 'phone' ? 'Телефон' : 'Компьютер'}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      <Wipe
+        before={before}
+        after={after}
+        replay={replay}
+        labels={{
+          before: POLISH.before,
+          after: POLISH.after,
+          handle: POLISH.wipe,
+        }}
+      />
+      <p className={styles.look}>{story4.look}</p>
+    </>
+  );
+
+  let story;
+  if (phase === 'polish') {
+    story = (
+      <section aria-labelledby="ch4-polish">
+        <h1 id="ch4-polish" ref={heading} tabIndex={-1} className={parts.h1}>
+          {POLISH.title}
+        </h1>
+        <Situation {...POLISH.situation} />
+        <ul className={styles.layers}>
+          {LAYERS.map((l) => {
+            const on = state.layers.includes(l.id);
+            const s = LAYER_STORY[l.id];
+            return (
+              <li
+                key={l.id}
+                className={styles.layer}
+                data-on={on}
+                data-focus={focus === l.id}
+              >
+                <button
+                  type="button"
+                  className={styles.layerPick}
+                  aria-pressed={focus === l.id}
+                  onClick={() => setFocus(l.id)}
+                >
+                  <strong>{l.title}</strong>
+                  <span>{s.what}</span>
+                  <span className={styles.layerMeta}>
+                    {hours(l.hours)} · {POLISH.without.toLowerCase()}:{' '}
+                    {s.without.toLowerCase()}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.layerToggle}
+                  aria-pressed={on}
+                  aria-label={`${l.title}: ${on ? POLISH.remove : POLISH.add(hours(l.hours))}`}
+                  onClick={() => toggle(l.id)}
+                >
+                  {on ? `✓ ${POLISH.remove}` : POLISH.add(hours(l.hours))}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className={parts.status} role="status">
+          {message} {POLISH.left(hours(left))}
+        </p>
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
+            setMessage('');
+            setPhase('proof');
+          }}
+        >
+          {POLISH.confirm}
+        </button>
+      </section>
+    );
+  } else {
+    const gate = canAdvance(state, 'day4');
+    const missing = LAYERS.filter((l) => !state.layers.includes(l.id));
+    const verdict =
+      missing.length === 0
+        ? PROOF_FOUR.real.all
+        : missing.length === 1
+          ? PROOF_FOUR.real.some(missing[0]!.title)
+          : PROOF_FOUR.real.many(missing.length);
+    story = (
+      <section aria-labelledby="ch4-proof">
+        <h1 id="ch4-proof" ref={heading} tabIndex={-1} className={parts.h1}>
+          {PROOF_FOUR.title}
+        </h1>
+        <div className={parts.proofSheet}>
+          <p className={parts.mono}>Ваша отделка</p>
+          <p className={parts.proofLine}>
+            {PROOF_FOUR.yours(state.layers.length)}
+          </p>
+          <p>{POLISH.left(hours(left))}</p>
+        </div>
+        {!revealed ? (
+          <button
+            type="button"
+            className="button"
+            onClick={() => setRevealed(true)}
+          >
+            {PROOF_FOUR.reveal}
+          </button>
+        ) : (
+          <>
+            <Reveal
+              ref={revealHeading}
+              title={PROOF_FOUR.real.title}
+              points={PROOF_FOUR.real.points}
+              model={PROOF_FOUR.real.model}
+              verdict={verdict}
+              chronology={PROOF_FOUR.real.chronology}
+            />
+            <NextChapter
+              n={5}
+              title={NEXT_FOUR.title}
+              text={NEXT_FOUR.text}
+              action={
+                <>
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={!gate.allowed}
+                    onClick={() => dispatch({ type: 'ADVANCE' })}
+                  >
+                    {NEXT_FOUR.go}
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() => {
+                      setRevealed(false);
+                      setPhase('polish');
+                    }}
+                  >
+                    Изменить отделку
+                  </button>
+                </>
+              }
+            />
+          </>
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <ChapterLayout
+      kicker="Глава 4 из 5 · Отделка"
+      story={story}
+      product={product}
+      pinned={phase !== 'proof'}
+    />
+  );
+}

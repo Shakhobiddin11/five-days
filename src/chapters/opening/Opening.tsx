@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
-import { AuthorContacts } from '../components/AuthorContacts';
-import type { FeatureId } from '../engine/types';
-import { OPENING } from './story.ru';
-import { Stage } from './Stage';
-import styles from './p73.module.css';
+import { useEffect, useRef, useState } from 'react';
+import { AuthorContacts } from '../../components/AuthorContacts';
+import type { FeatureId } from '../../engine/types';
+import { Stage, blockOf, stagePreview } from '../kit';
+import { OPENING } from '../story/opening.ru';
+import styles from './opening.module.css';
 
 // The demo builds the real product in the order a visitor will meet it.
 const DEMO: readonly FeatureId[] = [
@@ -15,7 +15,6 @@ const DEMO: readonly FeatureId[] = [
   'share',
 ];
 const STEP_MS = 800;
-
 const reducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -30,6 +29,11 @@ export function Opening({
 }) {
   const [count, setCount] = useState(() => (reducedMotion() ? DEMO.length : 0));
   const [run, setRun] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     if (reducedMotion()) return;
@@ -43,13 +47,19 @@ export function Opening({
   }, [run]);
 
   const shown = DEMO.slice(0, count);
+  const last = shown.at(-1);
 
   return (
-    <section className={styles.opening} aria-labelledby="p73-opening-title">
-      <div className={styles.openingText}>
+    <section className={styles.opening} aria-labelledby="opening-title">
+      <div className={styles.text}>
         <p className={styles.mono}>{OPENING.byline}</p>
         <p className={styles.context}>{OPENING.context}</p>
-        <h1 id="p73-opening-title" className={styles.coldOpen} tabIndex={-1}>
+        <h1
+          id="opening-title"
+          ref={heading}
+          className={styles.coldOpen}
+          tabIndex={-1}
+        >
           {OPENING.lines.map((line, i) => (
             <span key={line} className={styles.coldLine} data-line={i}>
               {line}{' '}
@@ -69,26 +79,36 @@ export function Opening({
             {OPENING.recruiter}
           </button>
         </div>
-        <ol className={styles.how}>
-          {OPENING.how.map((step) => (
-            <li key={step.n}>
-              <span className={styles.howN} aria-hidden="true">
-                {step.n}
+        <dl className={styles.facts}>
+          <div>
+            <dt className={styles.mono}>Ваша роль</dt>
+            <dd>{OPENING.role}</dd>
+          </div>
+          <div>
+            <dt className={styles.mono}>Часы</dt>
+            <dd>{OPENING.hours}</dd>
+          </div>
+        </dl>
+        <ol className={styles.chapters} aria-label="Пять глав">
+          {OPENING.chapters.map((c) => (
+            <li key={c.n}>
+              <span className={styles.chapterN} aria-hidden="true">
+                {String(c.n).padStart(2, '0')}
               </span>
-              <strong>{step.title}</strong>
-              <span>{step.text}</span>
+              <strong>{c.title}</strong>
+              <span>{c.question}</span>
             </li>
           ))}
         </ol>
+        <p className={styles.discover}>{OPENING.discover}</p>
         <AuthorContacts variant="compact" />
-        <p className={styles.honesty}>{OPENING.honesty}</p>
       </div>
       <figure className={styles.demo}>
         <Stage
-          features={shown}
-          fresh={shown.at(-1) ?? null}
-          device="phone"
+          preview={stagePreview(shown, 'phone')}
+          fresh={last ? blockOf(last) : null}
           label="Демонстрация: страница собирается сама"
+          caption="Ваш продукт"
         />
         <figcaption className={styles.demoCaption}>
           <span>{OPENING.demoCaption}</span>

@@ -1,0 +1,133 @@
+.recap {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-h2);
+  line-height: 1.1;
+}
+
+.lead,
+.note {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ink-2);
+}
+
+.note {
+  font-size: var(--text-small);
+}
+
+.proofs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proof {
+  position: relative;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  padding: var(--space-3);
+  animation: ch-rise var(--m-arrive) var(--m-ease) both;
+}
+
+.proof:nth-child(2) {
+  animation-delay: 80ms;
+}
+.proof:nth-child(3) {
+  animation-delay: 160ms;
+}
+.proof:nth-child(4) {
+  animation-delay: 240ms;
+}
+.proof:nth-child(5) {
+  animation-delay: 320ms;
+}
+
+.proof h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.125rem;
+}
+
+.proof dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.proof dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.proof dd {
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+.n {
+  font-family: var(--font-mono);
+  color: var(--signal-ink);
+}
+
+.sub {
+  margin: var(--space-6) 0 0;
+  font-size: 1.375rem;
+}
+
+.reasons {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reason {
+  background: var(--ink);
+  color: var(--paper);
+  padding: var(--space-4) var(--space-6);
+}
+
+.reason[data-draft] {
+  outline: 2px dashed var(--signal);
+  outline-offset: 3px;
+}
+
+.reason a,
+.reason span {
+  color: var(--paper);
+}
+
+.reasonText {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.4vw + 0.7rem, 1.75rem);
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.draft {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--signal);
+  text-transform: uppercase;
+}
+
+.reasonProof {
+  margin: var(--space-2) 0 var(--space-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proof {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,175 @@
+/* Chapter 4: before/after on the product, one layer at a time. */
+
+.demoBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.demoTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.tool {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.tool[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.wipe {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.wipeWindow {
+  position: relative;
+  display: grid;
+  height: var(--stage-h, 60svh);
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.wipeLayer {
+  grid-area: 1 / 1;
+  padding: var(--space-3);
+  background: var(--paper-2);
+}
+
+.wipeLayer[data-after] {
+  clip-path: inset(0 0 0 var(--at, 50%));
+}
+
+.wipeLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--at, 50%);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--signal);
+  pointer-events: none;
+}
+
+.wipeLabels {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-mono);
+}
+
+.handle {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--signal-ink);
+}
+
+.look {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.layers {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  transition: box-shadow var(--m-meter) var(--m-ease);
+}
+
+.layer[data-focus='true'] {
+  box-shadow: inset 4px 0 0 var(--signal);
+}
+
+.layer[data-on='true'] {
+  background: var(--paper-2);
+}
+
+.layerPick {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.layerMeta {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.layerToggle {
+  min-width: 9.5rem;
+  min-height: 44px;
+  border: 0;
+  border-left: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.layerToggle[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (max-width: 599px) {
+  .layer {
+    grid-template-columns: 1fr;
+  }
+  .layerToggle {
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    transition: none;
+  }
+}
