@@ -326,9 +326,9 @@ test('budget and preview show the effect of a scope decision', async ({
   await expect(hours).toContainText(
     new RegExp(`\\b${hoursUsed(changed)}\\s*ч из 30\\s*ч`),
   );
-  await expect(page.getByRole('status')).toContainText(
-    'AI-чат с посетителем» убран',
-  );
+  await expect(
+    page.getByRole('status').filter({ hasText: /AI-чат с посетителем»/ }),
+  ).toContainText('AI-чат с посетителем» убран');
   await expect(stage.locator('[data-preview-block="chat"]')).toHaveCount(0);
 
   await page.evaluate(
@@ -382,9 +382,9 @@ test('mobile budget and quality controls explain their effect on the product', a
     'aria-pressed',
     'true',
   );
-  await expect(page.getByRole('status')).toContainText(
-    'Дизайн-система» в релизе',
-  );
+  await expect(
+    page.getByRole('status').filter({ hasText: /Дизайн-система»/ }),
+  ).toContainText('Дизайн-система» в релизе');
 });
 
 test('expanded Stage is readable and preserves the logical viewport', async ({

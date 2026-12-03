@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from 'react';
 
 export class ReferenceBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; message?: string },
   { failed: boolean }
 > {
   override state = { failed: false };
@@ -20,7 +20,7 @@ export class ReferenceBoundary extends Component<
     return (
       <div role="alert">
         <h1 ref={this.focusHeading} tabIndex={-1}>
-          Не удалось открыть справку
+          {this.props.message ?? 'Не удалось открыть справку'}
         </h1>
         <button
           className="button"

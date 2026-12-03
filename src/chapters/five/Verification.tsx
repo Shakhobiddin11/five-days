@@ -19,7 +19,7 @@ import {
 } from '../../engine/types';
 import { budgetReason } from '../../journey/FlawHunt';
 import styles from '../../journey/Days345.module.css';
-import { runPreflight, type PreflightFinding } from '../../qa/runPreflight';
+import type { PreflightFinding } from '../../qa/runPreflight';
 import { ChapterLayout, Reveal, Situation, Stage } from '../kit';
 import parts from '../parts.module.css';
 import { fiveStory } from '../story/five.ru';
@@ -80,17 +80,21 @@ function usePreflightResult({ state, dispatch }: ChapterProps) {
   useEffect(() => {
     if (!pending) return;
     const controller = new AbortController();
-    void runPreflight(state, { signal: controller.signal }).then(
-      (findings) => {
-        if (controller.signal.aborted) return;
-        setMeasurement({ planKey, attempt, findings });
-        dispatch({ type: 'RUN_PREFLIGHT' });
-      },
-      () => {
-        if (!controller.signal.aborted)
-          setMeasurement({ planKey, attempt, findings: null });
-      },
-    );
+    void import('../../qa/runPreflight')
+      .then(({ runPreflight }) =>
+        runPreflight(state, { signal: controller.signal }),
+      )
+      .then(
+        (findings) => {
+          if (controller.signal.aborted) return;
+          setMeasurement({ planKey, attempt, findings });
+          dispatch({ type: 'RUN_PREFLIGHT' });
+        },
+        () => {
+          if (!controller.signal.aborted)
+            setMeasurement({ planKey, attempt, findings: null });
+        },
+      );
     return () => controller.abort();
   }, [attempt, dispatch, pending, planKey, state]);
 

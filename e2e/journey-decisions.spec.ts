@@ -15,6 +15,11 @@ import {
   predictedFindings,
 } from '../src/engine/selectors';
 import type { RunState } from '../src/engine/types';
+import {
+  confirmAssignments,
+  layerToggle,
+  nextAfterReview,
+} from './productionJourney';
 
 const route = (day: number, state: RunState) =>
   `/#/day/${day}?${withRunQuery('', state)}`;
@@ -66,10 +71,7 @@ test('scope estimates and bulk assignments reflect reversible visitor choices', 
     .click();
   await expect(page).toHaveURL(/#\/day\/2\?/);
 
-  const confirm = page.getByRole('button', {
-    name: 'Утвердить распределение',
-    exact: true,
-  });
+  const confirm = confirmAssignments(page);
   const assigned = page.locator('[data-flip][data-executor="ai"]');
   const manual = page.locator('[data-flip][data-executor="self"]');
   await expect(confirm).toBeDisabled();
@@ -193,9 +195,7 @@ test('the real bug case offers a keyboard hint and focuses the result without co
     hunt.getByRole('status').filter({ hasText: decisionCopy.reviewFound }),
   ).toBeFocused();
   await expect(hunt.getByText(/replace: true/)).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'К четвёртой главе', exact: true }),
-  ).toBeEnabled();
+  await expect(nextAfterReview(page)).toBeEnabled();
 });
 
 test('quality controls compare preview geometry and recover the same model budget', async ({
@@ -230,13 +230,8 @@ test('quality controls compare preview geometry and recover the same model budge
     ),
   ).toBe(true);
 
-  const remove = page.getByRole('button', {
-    name: 'Мобильная адаптация: Убрать',
-    exact: true,
-  });
-  const add = page.getByRole('button', {
-    name: /^Мобильная адаптация: Добавить/,
-  });
+  const remove = layerToggle(page, 'mobile', 'Убрать');
+  const add = layerToggle(page, 'mobile', 'Добавить');
   await expect(remove).toHaveAttribute('aria-pressed', 'true');
   await remove.press('Space');
   await expect(add).toHaveAttribute('aria-pressed', 'false');
@@ -279,9 +274,7 @@ test('the visual review can be included in the plan without opening code', async
       return decodeRunQuery(query).state.featuredReview;
     })
     .toBe('found');
-  await expect(
-    page.getByRole('button', { name: 'К четвёртой главе', exact: true }),
-  ).toBeEnabled();
+  await expect(nextAfterReview(page)).toBeEnabled();
 });
 
 test('release labels both kinds of successful checks and explains unchecked release', async ({

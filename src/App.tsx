@@ -19,7 +19,6 @@ import { buildHash } from './app/router';
 import { RunProvider, useRun } from './app/RunProvider';
 import { withoutRunQuery, withRunQuery } from './app/runUrl';
 import { useHashRoute } from './app/useHashRoute';
-import { ChapterScreen } from './chapters/ChapterScreen';
 import { Opening } from './chapters/opening/Opening';
 import { TopBar } from './components/TopBar';
 import { Menu } from './components/Menu';
@@ -30,7 +29,7 @@ import { BUDGET_HOURS, MANDATORY_FEATURE_IDS } from './content/scenario.ru';
 import { createRun, MY_WEEK } from './engine/presets';
 import { reducer } from './engine/reducer';
 import { hoursUsed, minBuildHours } from './engine/selectors';
-import type { PreviewState } from './engine/types';
+import { STEP_IDS, type PreviewState } from './engine/types';
 import { getDefaultPreviewDevice } from './preview/DeviceFrame';
 import type { PreflightFinding } from './qa/runPreflight';
 import { ReleaseCue } from './screens/Release';
@@ -38,6 +37,11 @@ import { Finale } from './screens/Finale';
 import styles from './components/Shell.module.css';
 
 const ReferencePage = lazy(() => import('./app/ReferencePage'));
+const ChapterScreen = lazy(() =>
+  import('./chapters/ChapterScreen').then(({ ChapterScreen }) => ({
+    default: ChapterScreen,
+  })),
+);
 
 export function App() {
   return (
@@ -108,29 +112,35 @@ function Journey() {
   switch (route) {
     case 'day':
       screen = (
-        <ChapterScreen
-          key={day}
-          day={day ?? 1}
-          entering={edited}
-          state={state}
-          dispatch={dispatch}
-          onRelease={(findings?: readonly PreflightFinding[]) => {
-            const action = { type: 'RELEASE' } as const;
-            const released = reducer(state, action);
-            if (released === state) return;
-            const run = withRunQuery('', released);
-            setReleaseCueRun(run);
-            setReleaseReport(
-              findings && state.preflightRun
-                ? {
-                    run,
-                    findings,
-                  }
-                : undefined,
-            );
-            dispatch(action);
-          }}
-        />
+        <ReferenceBoundary key={day} message="Не удалось открыть главу">
+          <Suspense fallback={<p role="status">Открываем главу…</p>}>
+            <ChapterScreen
+              day={day ?? 1}
+              entering={
+                edited &&
+                STEP_IDS.indexOf(state.furthest) <= STEP_IDS.indexOf(state.step)
+              }
+              state={state}
+              dispatch={dispatch}
+              onRelease={(findings?: readonly PreflightFinding[]) => {
+                const action = { type: 'RELEASE' } as const;
+                const released = reducer(state, action);
+                if (released === state) return;
+                const run = withRunQuery('', released);
+                setReleaseCueRun(run);
+                setReleaseReport(
+                  findings && state.preflightRun
+                    ? {
+                        run,
+                        findings,
+                      }
+                    : undefined,
+                );
+                dispatch(action);
+              }}
+            />
+          </Suspense>
+        </ReferenceBoundary>
       );
       break;
     case 'release':

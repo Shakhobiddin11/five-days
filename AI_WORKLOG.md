@@ -1197,3 +1197,49 @@ tokens: { input: null, output: null, total: null, source: unavailable }
 commits: ["b4056f4"]
 provenance: real
 ```
+
+```worklog
+id: s-2026-12-03-74
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: polish
+actor: claude-code
+model: null
+extensions: []
+task: "Перенести направление «Гранки» из прототипа в пять глав проекта."
+context: "Claude Code и Codex согласовали общую структуру, правила движения, интерфейсы компонентов и зоны ответственности. Работа шла в отдельных ветках от одного кандидата P7.2."
+prompt: null
+promptFile: null
+key: false
+outcome: "Claude Code реализовал вступление, набор компонентов главы, сборку брифа в первой главе, передачу задач во второй, сравнение слоёв в четвёртой и карточки решений для финала."
+aiErrors: null
+myChanges: null
+verification: ["[Зафиксированное разделение работы](docs/p73/CREATIVE-SPEC.md)", "[Отчёт Claude Code о контрольной сборке ветки](https://github.com/Shakhobiddin11/five-days/pull/7#issuecomment-7379945828)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["d9eab17", "19792f1", "4cbc1c4"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-03-75
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: polish
+actor: codex
+model: null
+extensions: []
+task: "Показать ошибку до кода и привязать выпуск к измеряемым деталям."
+context: "Владелец одобрил общее направление. День 3, День 5 и подключение маршрутов были зоной Codex."
+prompt: null
+promptFile: null
+key: false
+outcome: "Codex восстановил петлю кнопки «Назад» из PR №1 в интерактивной реконструкции. Технический разбор остался доступен по запросу. День 5 связывает измеряемые браузером ошибки с отдельными элементами макета и показывает исправление после нового замера. Новые главы подключены к прежним сохранённым ссылкам и движку."
+aiErrors: null
+myChanges: null
+verification: ["[Подтверждённое распределение работы](https://github.com/Shakhobiddin11/five-days/pull/7#issuecomment-7379971847)", "[Источники исторического кейса](docs/codex/P0-fixes-prompt.md)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["b4056f4", "d1f12d2", "b963dbf"]
+provenance: real
+```
