@@ -152,7 +152,9 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   const reviews = page.getByRole('checkbox', {
     name: new RegExp('^' + decisionCopy.review),
   });
-  await details(page, decisionCopy.reviewSection).click();
+  await expect(
+    plan.getByRole('region', { name: decisionCopy.reviewSection }),
+  ).toBeVisible();
   await expect(reviews).toHaveCount(BALANCED_CLEAN.reviewed.length);
   for (const review of await reviews.all()) await review.check();
   await nextAfterReview(page).click();

@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
 import { fiveStory } from '../src/chapters/story/five.ru';
 import { POLISH } from '../src/chapters/story/four.ru';
-import { LAYER_BY_ID } from '../src/content/scenario.ru';
+import { threeStory } from '../src/chapters/story/three.ru';
+import { FEATURE_BY_ID, LAYER_BY_ID } from '../src/content/scenario.ru';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
 import { FEATURED_CASE } from '../src/content/featuredCase.ru';
@@ -371,13 +372,126 @@ test('the real bug case offers a keyboard hint and focuses the result without co
   await expect(projectProof).toHaveCount(0);
   await replay.getByRole('button', { name: 'Как было в проекте' }).click();
   await expect(projectProof).toBeFocused();
+  await expect(page.getByText(threeStory.plan.handoff)).toBeVisible();
   await expect(page).toHaveURL(original);
   await openReviewPlan(page);
+  await expect(
+    page.getByRole('heading', { name: threeStory.plan.heading }),
+  ).toBeFocused();
+  await expect(
+    page
+      .getByRole('list', { name: 'Этапы третьей главы' })
+      .locator('[aria-current="step"]'),
+  ).toContainText('Ваш план ревью');
   const plan = page.getByRole('region', { name: 'Ревью в вашем плане' });
   await expect(plan.getByText(/18 × 18 px/)).toBeVisible();
   await expect(nextAfterReview(page)).toBeDisabled();
+  await expect(nextAfterReview(page)).toHaveAccessibleDescription(
+    threeStory.plan.gate,
+  );
   await plan.getByRole('button', { name: /^Учесть ревью/ }).click();
   await expect(nextAfterReview(page)).toBeEnabled();
+});
+
+test('a Chapter 3 plan with zero AI tasks can go straight to Chapter 4', async ({
+  page,
+}) => {
+  const day3: RunState = { ...ALL_SELF_MIN, step: 'day3', furthest: 'day3' };
+  await page.goto(route(3, day3));
+  const plan = page.getByRole('region', { name: 'Ревью в вашем плане' });
+  await expect(plan.getByRole('status')).toHaveText(threeStory.plan.noAI);
+  await expect(plan.getByRole('checkbox')).toHaveCount(0);
+  await expect(nextAfterReview(page)).toBeEnabled();
+  await nextAfterReview(page).click();
+  await expect(page).toHaveURL(/#\/day\/4\?/);
+  expect(runAt(page)?.reviewed).toEqual([]);
+});
+
+test('mixed AI reviews are visible and optional, and the next task and browser history keep the plan usable', async ({
+  page,
+}) => {
+  const day3: RunState = {
+    ...ALL_SELF_MIN,
+    step: 'day3',
+    furthest: 'day3',
+    executors: { core: 'ai', workflow: 'ai' },
+  };
+  await page.goto(route(3, day3));
+  const plan = page.getByRole('region', { name: 'Ревью в вашем плане' });
+  await expect(plan.getByRole('status')).toHaveText(
+    threeStory.plan.decisionCount(2, 2),
+  );
+  await expect(nextAfterReview(page)).toHaveAccessibleDescription(
+    threeStory.plan.exitRisk(2),
+  );
+  const core = FEATURE_BY_ID.core;
+  await plan
+    .getByRole('button', { name: threeStory.plan.nextTask(core.title) })
+    .click();
+  await expect(
+    plan.getByRole('heading', { name: core.title, exact: true }),
+  ).toBeFocused();
+  await expect(
+    plan.getByRole('heading', { name: core.title, exact: true }),
+  ).toBeInViewport();
+  const review = plan.getByRole('checkbox').first();
+  await expect(review).toBeVisible();
+  await review.check();
+  await expect.poll(() => runAt(page)?.reviewed).toEqual(['core']);
+  expect(hoursUsed(runAt(page)!)).toBe(
+    hoursUsed(day3) + core.aiFailure.reviewHours,
+  );
+  await expect(plan.getByRole('status')).toHaveText(
+    threeStory.plan.decisionCount(1, 2),
+  );
+  await expect(nextAfterReview(page)).toHaveAccessibleDescription(
+    threeStory.plan.exitRisk(1),
+  );
+  await nextAfterReview(page).click();
+  await expect(page).toHaveURL(/#\/day\/4\?/);
+  await page.goBack();
+  await expect(plan.getByRole('status')).toHaveText(
+    threeStory.plan.decisionCount(1, 2),
+  );
+  await expect(review).toBeChecked();
+  await page.reload();
+  await expect(review).toBeChecked();
+  await expect(nextAfterReview(page)).toBeEnabled();
+});
+
+test('an unaffordable featured review still has a visible route to Chapter 4', async ({
+  page,
+}) => {
+  const day3: RunState = {
+    ...ALL_SELF_MIN,
+    kept: [...ALL_SELF_MIN.kept, 'chat', 'scene3d', 'darkTheme'],
+    step: 'day3',
+    furthest: 'day3',
+    executors: { journey: 'ai' },
+  };
+  expect(hoursUsed(day3)).toBe(30);
+  await page.goto(route(3, day3));
+  await page
+    .getByRole('button', { name: 'Пропустить реконструкцию', exact: true })
+    .click();
+  const plan = page.getByRole('region', { name: 'Ревью в вашем плане' });
+  await expect(
+    plan.getByText(threeStory.plan.decisionCount(1, 1)),
+  ).toBeVisible();
+  const include = plan.getByRole('button', { name: /^Учесть ревью/ });
+  await expect(include).toBeDisabled();
+  await expect(include).toHaveAccessibleDescription(/Доступно 0\sч/);
+  await expect(nextAfterReview(page)).toBeDisabled();
+  await expect(nextAfterReview(page)).toHaveAccessibleDescription(
+    threeStory.plan.gate,
+  );
+  await plan
+    .getByRole('button', { name: decisionCopy.skipReview, exact: true })
+    .click();
+  await expect(nextAfterReview(page)).toBeEnabled();
+  expect(runAt(page)?.featuredReview).toBe('skipped');
+  await nextAfterReview(page).click();
+  await expect(page).toHaveURL(/#\/day\/4\?/);
 });
 
 test('quality controls compare preview geometry and recover the same model budget', async ({

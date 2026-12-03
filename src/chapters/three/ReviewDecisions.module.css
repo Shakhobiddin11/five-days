@@ -37,6 +37,22 @@
   color: var(--ink-2);
 }
 
+.progress {
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--rule);
+  font-weight: 650;
+}
+
+.exit {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.exit p {
+  color: var(--ink-2);
+}
+
 .reviewDecision {
   display: grid;
   gap: var(--space-2);
@@ -48,4 +64,44 @@
 
 .reviewDecision > p {
   max-inline-size: 38rem;
+}
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.steps li {
+  padding-block: 4px;
+  border-block-end: 2px solid var(--rule);
+}
+
+.steps li[aria-current='step'] {
+  border-color: var(--signal);
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.steps span {
+  margin-inline-end: var(--space-1);
+  font-family: var(--font-mono);
+}
+
+.nextTask {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.nextTask:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.featuredNext {
+  box-shadow: inset 3px 0 var(--signal);
 }

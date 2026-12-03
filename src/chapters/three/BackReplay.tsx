@@ -197,6 +197,7 @@ export function BackReplay({
               )}
             </ul>
           </div>
+          <p>{threeStory.plan.handoff}</p>
         </>
       )}
       {action && beat && 'action' in beat && (
