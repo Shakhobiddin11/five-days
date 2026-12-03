@@ -230,12 +230,16 @@ const outcomeRoutes = [
 async function checkTargets(page: Page) {
   // Sample the settled controls after finite entry motion. A transform can
   // temporarily shrink a target's client rect by a fraction of a CSS pixel.
+  // View-timeline animations advance as the page scrolls.
   await page.evaluate(async () => {
     await Promise.allSettled(
       document
         .getAnimations()
-        .filter((animation) =>
-          Number.isFinite(animation.effect?.getComputedTiming().endTime),
+        .filter(
+          (animation) =>
+            animation.timeline === document.timeline &&
+            animation.playState === 'running' &&
+            Number.isFinite(animation.effect?.getComputedTiming().endTime),
         )
         .map((animation) => animation.finished),
     );
