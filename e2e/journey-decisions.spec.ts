@@ -122,12 +122,15 @@ test('scope estimates and bulk assignments reflect reversible visitor choices', 
     name: 'Идеи, которые просятся в релиз',
   });
   const ruler = page.getByRole('figure').filter({ hasText: RULER.label });
+  const manualTotal = ruler.locator('figcaption strong');
+  const scaleMarkers = ruler.locator('[data-protected-ruler] > span');
   const journal = page.getByRole('region', {
     name: JOURNAL.title,
     includeHidden: true,
   });
-  await expect(ruler.getByText(/41,5\sч вручную/)).toBeVisible();
-  await expect(ruler.getByText(/с AI ≈ 17\sч/)).toBeVisible();
+  await expect(manualTotal).toHaveText(/41,5\sч вручную/);
+  await expect(manualTotal).toBeVisible();
+  await expect(scaleMarkers.getByText(/с AI ≈ 17\sч/)).toBeVisible();
   const chat = ideas.locator('[data-idea="chat"]');
   const chatInStage = page.locator('[data-preview-block="chat"]');
   await expect(chat).toHaveAttribute('aria-pressed', 'true');
@@ -135,8 +138,9 @@ test('scope estimates and bulk assignments reflect reversible visitor choices', 
   await chat.click();
   await expect(chat).toHaveAttribute('aria-pressed', 'false');
   await expect(chatInStage).toHaveCount(0);
-  await expect(ruler.getByText(/33,5\sч вручную/)).toBeVisible();
-  await expect(ruler.getByText(/с AI ≈ 14\sч/)).toBeVisible();
+  await expect(manualTotal).toHaveText(/33,5\sч вручную/);
+  await expect(manualTotal).toBeVisible();
+  await expect(scaleMarkers.getByText(/с AI ≈ 14\sч/)).toBeVisible();
   await expect(journal.getByText(/убрано «AI-чат.+−8\sч/)).toBeAttached();
   await expect.poll(() => runAt(page).kept.length).toBe(11);
   await chat.click();
