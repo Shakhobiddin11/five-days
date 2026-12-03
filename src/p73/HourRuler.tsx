@@ -27,6 +27,7 @@ export function HourRuler({
   real?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
+  const caption = useRef<HTMLElement>(null);
   const [needsLabels, setNeedsLabels] = useState(false);
   const used = features.reduce((s, id) => s + FEATURE_BY_ID[id].hours.self, 0);
   const withAi = features.reduce((s, id) => s + FEATURE_BY_ID[id].hours.ai, 0);
@@ -54,7 +55,7 @@ export function HourRuler({
 
   return (
     <figure className={styles.ruler} data-over={over > 0} data-real={real}>
-      <figcaption className={styles.rulerHead}>
+      <figcaption className={styles.rulerHead} ref={caption} tabIndex={-1}>
         <span className={styles.mono}>{label}</span>
         <strong aria-live={real ? undefined : 'polite'}>
           {RULER.byHand(h(used))}
@@ -111,18 +112,18 @@ export function HourRuler({
             <span>{RULER.withAi(h(withAi))}</span>
           </span>
         )}
-        {needsLabels && (
-          <HourBreakdown
-            buttonClass={labels.trigger}
-            total={`${RULER.byHand(h(used))}. Бюджет ${h(BUDGET_HOURS)}.`}
-            estimate={RULER.withAi(h(withAi))}
-            rows={features.map((id) => ({
-              id,
-              label: FEATURE_BY_ID[id].title,
-              value: h(FEATURE_BY_ID[id].hours.self),
-            }))}
-          />
-        )}
+        <HourBreakdown
+          available={needsLabels}
+          fallbackFocus={caption}
+          buttonClass={labels.trigger}
+          total={`${RULER.byHand(h(used))}. Бюджет ${h(BUDGET_HOURS)}.`}
+          estimate={RULER.withAi(h(withAi))}
+          rows={features.map((id) => ({
+            id,
+            label: FEATURE_BY_ID[id].title,
+            value: h(FEATURE_BY_ID[id].hours.self),
+          }))}
+        />
       </div>
     </figure>
   );

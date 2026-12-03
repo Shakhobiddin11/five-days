@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
 import { fiveStory } from '../src/chapters/story/five.ru';
-import { POLISH } from '../src/chapters/story/four.ru';
+import { POLISH, PROOF_FOUR } from '../src/chapters/story/four.ru';
 import { threeStory } from '../src/chapters/story/three.ru';
 import { FEATURE_BY_ID, LAYER_BY_ID } from '../src/content/scenario.ru';
 import { COPY } from '../src/content/copy.ru';
@@ -608,6 +608,74 @@ test('an unaffordable layer leaves the release unchanged and explains how to con
     page.getByRole('button', { name: POLISH.confirm, exact: true }),
   ).toBeEnabled();
 });
+
+test('a short desktop can click the final quality layer without hitting confirmation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 650 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(
+    route(4, { ...ALL_AI_NO_REVIEW, step: 'day4', furthest: 'day4' }),
+  );
+  const add = layerToggle(page, 'tests', 'Добавить');
+  await expect(add).toBeVisible();
+  const initial = (await add.boundingBox())!;
+  await page.mouse.move(initial.x + initial.width / 2, 600);
+  await page.mouse.wheel(0, Math.round(initial.y + initial.height / 2 - 626));
+  await expect
+    .poll(async () => {
+      const box = (await add.boundingBox())!;
+      return Math.abs(box.y + box.height / 2 - 626);
+    })
+    .toBeLessThan(3);
+  const hit = await add.evaluate((button) => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    const center = { x: x + width / 2, y: y + height / 2 };
+    return {
+      ...center,
+      inside: button.contains(document.elementFromPoint(center.x, center.y)),
+    };
+  });
+  expect(hit.inside).toBe(true);
+  await page.mouse.click(hit.x, hit.y);
+  await expect(layerToggle(page, 'tests', 'Убрать')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(
+    page.getByRole('heading', { name: PROOF_FOUR.title }),
+  ).toHaveCount(0);
+  await expect.poll(() => runAt(page).layers).toEqual(['tests']);
+});
+
+for (const height of [650, 651]) {
+  test(`Chapter 4 confirmation scrolls the focused proof into view at 320 × ${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(
+      route(4, { ...ALL_AI_NO_REVIEW, step: 'day4', furthest: 'day4' }),
+    );
+    const confirm = page.getByRole('button', {
+      name: POLISH.confirm,
+      exact: true,
+    });
+    await confirm.focus();
+    await page.keyboard.press('Enter');
+    const proof = page.getByRole('heading', { name: PROOF_FOUR.title });
+    await expect(proof).toBeFocused();
+    await expect(proof).toBeInViewport({ ratio: 1 });
+    const centerIsVisible = await proof.evaluate((heading) => {
+      const { x, y, width, height } = heading.getBoundingClientRect();
+      return heading.contains(
+        document.elementFromPoint(x + width / 2, y + height / 2),
+      );
+    });
+    expect(centerIsVisible).toBe(true);
+    expect(runAt(page).layers).toEqual([]);
+  });
+}
 
 test('the visual review can be included in the plan without opening code', async ({
   page,

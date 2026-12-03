@@ -10,11 +10,13 @@ export function ChapterLayout({
   story,
   product,
   pinned = true,
+  className,
 }: {
   kicker: string;
   story: ReactNode;
   product: ReactNode;
   pinned?: boolean;
+  className?: string;
 }) {
   const panel = useRef<HTMLDivElement>(null);
 
@@ -39,12 +41,15 @@ export function ChapterLayout({
   }
 
   return (
-    <div className={styles.layout} data-pinned={pinned}>
+    <div
+      className={className ? `${styles.layout} ${className}` : styles.layout}
+      data-pinned={pinned}
+    >
       <div className={styles.story} onFocusCapture={showKeyboardFocus}>
         <p className={styles.mono}>{kicker}</p>
         {story}
       </div>
-      <div className={styles.product} ref={panel}>
+      <div className={styles.product} ref={panel} data-chapter-product="">
         {product}
       </div>
     </div>

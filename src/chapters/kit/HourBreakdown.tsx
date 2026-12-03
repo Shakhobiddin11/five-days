@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, useState, type RefObject } from 'react';
 import ruler from './HourRuler.module.css';
 
 export function HourBreakdown({
@@ -6,15 +6,22 @@ export function HourBreakdown({
   total,
   estimate,
   buttonClass,
+  available = true,
+  fallbackFocus,
 }: {
   rows: readonly { id: string; label: string; value: string }[];
   total: string;
   estimate?: string;
   buttonClass?: string;
+  available?: boolean;
+  fallbackFocus?: RefObject<HTMLElement | null>;
 }) {
   const heading = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+
+  if (!available && !open) return null;
 
   return (
     <>
@@ -23,7 +30,10 @@ export function HourBreakdown({
         type="button"
         className={`${ruler.detailsButton} ${buttonClass ?? ''}`}
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          dialog.current?.showModal();
+          setOpen(true);
+        }}
       >
         Расчёт часов
       </button>
@@ -31,7 +41,11 @@ export function HourBreakdown({
         className={ruler.details}
         ref={dialog}
         aria-labelledby={heading}
-        onClose={() => trigger.current?.focus({ preventScroll: true })}
+        onClose={() => {
+          setOpen(false);
+          const target = available ? trigger.current : fallbackFocus?.current;
+          target?.focus({ preventScroll: true });
+        }}
       >
         <div className={ruler.detailsHeader}>
           <h2 id={heading}>Расчёт часов</h2>

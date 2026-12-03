@@ -49,10 +49,14 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
   const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
   const heading = useRef<HTMLHeadingElement>(null);
   const revealHeading = useRef<HTMLHeadingElement>(null);
+  const previousPhase = useRef(phase);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const changed = previousPhase.current !== phase;
+    previousPhase.current = phase;
+    if (!changed) window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
+    if (changed) heading.current?.scrollIntoView({ block: 'start' });
   }, [phase]);
   useEffect(() => {
     if (revealed) revealHeading.current?.focus();
@@ -373,6 +377,7 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
 
   return (
     <ChapterLayout
+      className={styles.chapter}
       kicker="Глава 4 из 5 · Отделка"
       story={story}
       product={product}

@@ -1,5 +1,11 @@
 /* Chapter 4: before/after on the product, one layer at a time. */
 
+@media (min-width: 1024px) and (max-height: 720px) {
+  div.chapter[data-pinned] > [data-chapter-product] {
+    position: static;
+  }
+}
+
 .demoBar {
   display: flex;
   flex-wrap: wrap;
@@ -295,12 +301,9 @@
   }
 }
 
-/* ---------- Decide: the total and the way on, always in reach ---------- */
+/* ---------- Decide: the total and the way on, after the layer controls ---------- */
 
 .decide {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -573,10 +576,6 @@
   .look,
   .demoNote {
     display: none;
-  }
-  /* The pinned comparison already occupies the top of the story. */
-  .decide {
-    position: static;
   }
 }
 

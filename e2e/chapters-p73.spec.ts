@@ -191,11 +191,16 @@ test('the protected ruler offers exact clipped values without changing its segme
   await expect(dialog.getByText('1 ч', { exact: true })).toHaveCount(2);
   await page.keyboard.press('Escape');
   await expect(breakdown).toBeFocused();
+  await breakdown.click();
   await page.setViewportSize({ width: 1366, height: 768 });
-  await expect(breakdown).toHaveCount(0);
   await expect(
     track.locator('[data-protected-ruler-number]:visible'),
   ).toHaveCount(6);
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('1 ч', { exact: true })).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(breakdown).toHaveCount(0);
+  await expect(track.locator('..').locator('figcaption')).toBeFocused();
 });
 
 test('chapter 2: handing work to AI moves the card and marks the block', async ({
