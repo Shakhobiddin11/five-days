@@ -135,9 +135,13 @@ describe('Russian summaries match the real AI_WORKLOG.md', () => {
     expect(claude.did).toMatch(/девять концепций/);
     expect(byId.get('s-2026-12-02-62')!.outcome).toMatch(/FIVE DAYS/);
     expect(chatgpt.did).toMatch(/FIVE DAYS/);
-    // Neither is presented as the sole author of the concept.
+    // Neither is presented as the sole author of the concept; the owner
+    // took part in choosing it and made the final decisions.
     for (const role of [chatgpt, claude])
       expect(role.did).not.toMatch(/автор концепции|придумал/i);
+    const owner = ROLES.find((r) => r.actor === 'me')!;
+    expect(owner.did).toMatch(/выборе концепции/);
+    expect(owner.did).toMatch(/итоговые продуктовые решения/);
   });
 
   it('gives each role only to an actor present in the log', () => {

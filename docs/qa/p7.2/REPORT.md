@@ -16,8 +16,9 @@ The page design is unchanged: same palette, typography and editorial style. The 
   - The session field «Мои правки» is now «Мои решения», and the filter is «С моим решением». The owner's entries were never code changes.
 - **Concept work is attributed to both tools, from the evidence.**
   - Claude Code proposed and scored nine concepts, refined the chosen one and wrote SPEC.md (s-01..s-03).
-  - ChatGPT discussed the MOX brief and concept options with the owner, including FIVE DAYS (s-62, an owner retrospective).
-  - Neither is presented as the sole author. A test ties both role texts to their records. **The owner should confirm this wording** (see Open items).
+  - ChatGPT discussed the MOX brief and concept options with the owner, contributed to developing FIVE DAYS, and helped with product strategy, planning, UX analysis, creative direction and coordination (s-62..s-65, owner retrospectives).
+  - The owner took part in choosing the concept, made the final product decisions, directed the work and approved the implementation.
+  - Neither AI tool is presented as the sole author. The owner confirmed this attribution on 2026-12-03. A test ties the role texts to their records.
 
 ## Evidence presentation
 
@@ -78,10 +79,8 @@ Captured from the production build with `docs/qa/p7.2/shots.mjs`:
 
 ## Open items for the owner and Codex
 
-1. **Concept attribution.** Please confirm the wording, or give the exact split:
-   - ChatGPT: «Разбирал со мной задание MOX и варианты концепции, в том числе FIVE DAYS»;
-   - Claude Code: «Предложил и оценил девять концепций, доработал выбранную и написал SPEC.md».
-2. **Proposed record corrections, for Codex or the owner to apply. This branch does not edit records.**
-   - s-62: replace or remove the verification link `[Ранние записи о совместном обсуждении](AI_WORKLOG.md)`. It points to the journal itself. If the earlier records it means are s-01/s-02, name them.
-   - s-66: `model: null`. My P7.1 sessions ran on Claude Opus 5.5 (`claude-opus-5-5`), the same model recorded for my other sessions.
-3. The worklog entry for this branch is a proposal in the PR description. Duration and tokens are `null`, because neither was measured.
+1. **Concept attribution: confirmed by the owner on 2026-12-03.** The Workflow role texts follow that confirmation. Codex archived a confirmation in `docs/prompts/p72-owner-direction.md` («Авторство концепции»).
+2. **Record corrections approved by the owner: applied by Codex in `3b0bcf3`.** This branch's own commits don't edit records.
+   - s-62: the verification link to `AI_WORKLOG.md` itself is removed.
+   - s-66: `model: "Claude Opus 5.5 (claude-opus-5-5)"` is recorded. The owner approved this only if the model is verified for that exact session. It is verified: both of s-66's commits, `8d8a4d4` and `24fd94e`, carry the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+3. The worklog entry for this branch is a proposal in the PR description. `s-2026-12-02-67` and `-68` are now taken, so it is proposed as `s-2026-12-02-69`. Duration and tokens are `null`, because neither was measured.
