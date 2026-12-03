@@ -19,22 +19,40 @@
 /* ---------- Title card ---------- */
 
 .titleCard {
+  /* Fills what the shell leaves (header + main padding), never more, and
+     centres the composition so there is no empty band above the title. */
+  --shell-pad: clamp(24px, 5vw, 64px);
   position: relative;
   display: grid;
-  align-items: end;
-  min-height: min(calc(100svh - 96px), 760px);
-  padding-block: var(--space-8) var(--space-10);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'numeral' 'text';
+  align-content: center;
+  gap: var(--space-4);
+  min-height: min(
+    calc(100svh - var(--header-height) - 2 * var(--shell-pad)),
+    680px
+  );
   overflow: hidden;
 }
 
-/* The numeral shares the title's grid: its baseline sits on the same line
-   as the bottom of the text block, and its side bearing is compensated so
-   «01» reads as aligned to the right margin. */
+@media (min-width: 768px) {
+  .titleCard {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'text numeral';
+    align-items: end;
+    gap: var(--space-8);
+  }
+}
+
+/* The numeral is in the grid, not pinned to the viewport: its baseline
+   sits on the CTA row, and its side bearing is compensated so «01» reads
+   as aligned to the right margin. */
 .numeral {
-  position: absolute;
-  right: -0.07em;
-  bottom: calc(var(--space-10) - 0.11em);
-  font-size: clamp(9rem, min(34vw, 52svh), 30rem);
+  grid-area: numeral;
+  justify-self: end;
+  margin-right: -0.07em;
+  margin-bottom: -0.035em;
+  font-size: clamp(6.5rem, min(32vw, 46svh), 24rem);
   font-weight: 800;
   line-height: 0.74;
   letter-spacing: -0.06em;
@@ -43,23 +61,32 @@
   -webkit-text-stroke: 1.5px var(--rule);
   pointer-events: none;
   user-select: none;
-  animation: ch-fade 1200ms ease-out both;
+  animation: var(--kf-rise) 1100ms var(--m-ease) both;
+}
+
+@media (max-width: 767px) {
+  .numeral {
+    font-size: clamp(5.5rem, 34vw, 9rem);
+    margin-bottom: 0;
+  }
 }
 
 .titleText {
+  grid-area: text;
   position: relative;
   display: grid;
+  align-content: end;
   gap: var(--space-3);
   max-width: 36rem;
 }
 
 .chapterTitle {
   margin: 0;
-  font-size: clamp(3rem, min(11vw, 15svh), 8.5rem);
+  font-size: clamp(2.75rem, min(9vw, 13svh), 7.5rem);
   line-height: 0.92;
   letter-spacing: -0.035em;
   font-weight: 800;
-  animation: ch-rise 900ms var(--m-ease) 120ms both;
+  animation: var(--kf-rise) 900ms var(--m-ease) 120ms both;
 }
 
 .chapterTitle:focus {
@@ -71,7 +98,7 @@
   max-width: 34ch;
   font-size: clamp(1.0625rem, 1vw + 0.7rem, 1.4rem);
   line-height: 1.35;
-  animation: ch-rise var(--m-title) var(--m-ease) both;
+  animation: var(--kf-rise) var(--m-title) var(--m-ease) both;
 }
 .titleLine[data-line='0'] {
   animation-delay: 650ms;
@@ -84,7 +111,7 @@
 .titleCta {
   justify-self: start;
   margin-top: var(--space-4);
-  animation: ch-fade 500ms ease-out 1600ms both;
+  animation: var(--kf-fade) 500ms ease-out 1600ms both;
 }
 
 /* ---------- Layout ---------- */
@@ -157,7 +184,7 @@
   display: grid;
   gap: var(--space-2);
   margin: var(--space-3) 0 var(--space-6);
-  animation: ch-fade 500ms ease-out 100ms both;
+  animation: var(--kf-fade) 500ms ease-out 100ms both;
 }
 
 .situation p {
@@ -291,7 +318,7 @@
 }
 
 .ruler[data-over='true'] .track {
-  animation: ch-nudge var(--m-nudge) ease-in-out;
+  animation: var(--kf-nudge) var(--m-nudge) ease-in-out;
 }
 
 .segments {
@@ -337,7 +364,7 @@
 }
 
 .segment[data-fresh] {
-  animation: ch-grow 500ms var(--m-ease) both;
+  animation: var(--kf-grow) 500ms var(--m-ease) both;
 }
 
 .spill {
@@ -395,7 +422,7 @@
   border: 2px solid var(--ink);
   background: var(--paper);
   padding: clamp(var(--space-4), 3vw, var(--space-8));
-  animation: ch-stamp var(--m-stamp) var(--m-ease) both;
+  animation: var(--kf-stamp) var(--m-stamp) var(--m-ease) both;
 }
 
 .reveal h2 {
@@ -485,7 +512,7 @@
   margin-top: var(--space-10);
   border-top: 2px solid var(--ink);
   padding-top: var(--space-4);
-  animation: ch-fade 500ms ease-out 500ms both;
+  animation: var(--kf-fade) 500ms ease-out 500ms both;
 }
 
 .next p {

@@ -178,6 +178,9 @@ test('menu opens by keyboard, traps focus, closes with Escape and returns focus'
   page,
 }) => {
   await page.goto('/' + saved('/day/1', { ...ALL_SELF_MIN, step: 'day1' }));
+  // The chapter moves focus to its heading after mount; let that settle
+  // so it cannot steal focus from the menu trigger mid-test.
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   const trigger = page.getByRole('button', { name: COPY.menu, exact: true });
   await trigger.focus();
   await page.keyboard.press('Enter');
@@ -222,6 +225,20 @@ const outcomeRoutes = [
 ] as const;
 
 async function checkTargets(page: Page) {
+  // Entrance motion scales blocks for a moment; measure the settled layout.
+  // Paused or looping animations never finish, so the wait is capped.
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.playState === 'running')
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ]),
+  );
   const controls = page.locator(
     ':is(button, a, summary, label:has(input)):visible:not([data-preview] *)',
   );
@@ -361,16 +378,19 @@ test('mobile budget and quality controls explain their effect on the product', a
   await page.goto('/' + saved('/day/4', { ...ALL_AI_NO_REVIEW, step: 'day4' }));
   await expect(
     page.getByText(
-      'Слева блоки как будто из разных сайтов, справа — одна система.',
+      'Без слоя блоки как будто из разных сайтов, со слоем — одна система шрифтов и отступов.',
     ),
   ).toBeVisible();
-  const comparison = page.getByRole('slider', { name: 'Граница до и после' });
-  await comparison.focus();
-  await page.keyboard.press('Home');
-  await expect(comparison).toHaveValue('0');
-  await expect(page.locator('[data-after] [data-preview]')).toHaveAttribute(
-    'data-layer-design',
-    'on',
+  // Narrow screen: one page at a time, switched.
+  const pages = page.getByRole('group', { name: 'Показать страницу' });
+  await expect(pages).toBeVisible();
+  await expect(
+    page.locator('[data-side="after"] [data-preview]'),
+  ).toHaveAttribute('data-layer-design', 'on');
+  await pages.getByRole('button', { name: 'Без слоя' }).click();
+  await expect(pages.getByRole('button', { name: 'Без слоя' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
   );
   await expect(
     page.locator('[data-preview][data-layer-design="off"]'),

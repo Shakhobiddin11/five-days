@@ -31,7 +31,7 @@
   border: 1px solid var(--ink);
   background: var(--paper);
   padding: var(--space-3);
-  animation: ch-rise var(--m-arrive) var(--m-ease) both;
+  animation: var(--kf-rise) var(--m-arrive) var(--m-ease) both;
 }
 
 .proof:nth-child(2) {

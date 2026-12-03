@@ -9,6 +9,7 @@ import {
 import { predictedFindings } from '../../engine/selectors';
 import type { PreflightFinding } from '../../qa/runPreflight';
 import { RECAP, recapRows } from './finale.ru';
+import { REASONS } from './reasons.ru';
 import { PROOF_FOUR, polishPrevious, polishVerdict } from './four.ru';
 import { PROOF } from './one.ru';
 import { PROOF_TWO, ROLES } from './two.ru';
@@ -86,11 +87,20 @@ describe('P7.3 chapters rest on the record', () => {
     expect(decision('D-044')).toMatch(/five implemented quality layers/);
   });
 
-  it('keeps the approved scope reason and omits the draft team reason', () => {
-    expect(PROOF.real.reason).toBe(
+  it('words the reasons exactly as the owner approved them', () => {
+    // Owner approval: reason 1, then reasons 2, 3 and 5 "as written"
+    // (2026-12-03). Changing any wording needs the owner again.
+    expect(REASONS.map((r) => r.text)).toEqual([
       'Я сокращаю объём раньше, чем он съест время на проверку.',
-    );
-    expect(PROOF_TWO.real).not.toHaveProperty('reason');
+      'Я ускоряюсь с AI, но не отдаю ему ответственность.',
+      'Я не верю отчёту AI на слово — я проверяю поведение.',
+      'Я выпускаю с названными рисками, а не наугад.',
+    ]);
+    expect(REASONS.map((r) => r.chapter)).toEqual([1, 2, 3, 5]);
+    expect(PROOF.real.reason).toBe(REASONS[0]!.text);
+    for (const ref of REASONS.flatMap((r) => r.refs))
+      if (ref.startsWith('D-')) expect(decision(ref), ref).not.toBeNull();
+      else expect(session(ref), ref).not.toBeNull();
   });
 
   it('uses the actual review decision in chapter 4 and its recap', () => {

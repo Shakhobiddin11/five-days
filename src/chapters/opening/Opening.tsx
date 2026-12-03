@@ -14,7 +14,8 @@ const DEMO: readonly FeatureId[] = [
   'comparison',
   'share',
 ];
-const STEP_MS = 360;
+// Slow enough to follow each block land (≈4 s in all); skippable.
+const STEP_MS = 700;
 const FIRST_BLOCK = 1;
 const reducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,7 +62,11 @@ export function Opening({
   const last = shown.at(-1);
 
   return (
-    <section className={styles.opening} aria-labelledby="opening-title">
+    <section
+      className={styles.opening}
+      aria-labelledby="opening-title"
+      data-animate={animate || undefined}
+    >
       <div className={styles.text}>
         <p className={styles.mono}>{OPENING.byline}</p>
         <p className={styles.context}>{OPENING.context}</p>

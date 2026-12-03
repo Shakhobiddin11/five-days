@@ -1,0 +1,526 @@
+[
+  {
+    "w": 1366,
+    "name": "mine",
+    "tag": "0-opening",
+    "firstAction": "Начать неделю",
+    "actionBottom": 698,
+    "h1Top": 174,
+    "h1H": 326,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "mine",
+    "tag": "1-title",
+    "firstAction": "Открыть бриф",
+    "actionBottom": 709,
+    "h1Top": 380,
+    "h1H": 106,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "mine",
+    "tag": "1-body",
+    "firstAction": "MOXРаботающий сайт по публичной ссылке —",
+    "actionBottom": 442,
+    "h1Top": 135,
+    "h1H": 48,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "mine",
+    "tag": "1-ideas",
+    "firstAction": "+8 чAI-чат с посетителемПосетитель задаё",
+    "actionBottom": 593,
+    "h1Top": 135,
+    "h1H": 96,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "mine",
+    "tag": "1-reveal",
+    "firstAction": "К второй главе",
+    "actionBottom": 1536,
+    "h1Top": 135,
+    "h1H": 48,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "mine",
+    "tag": "2-title",
+    "firstAction": "Собрать команду",
+    "actionBottom": 709,
+    "h1Top": 380,
+    "h1H": 106,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "mine",
+    "tag": "2-body",
+    "firstAction": "Поручить Codex · 1 ч",
+    "actionBottom": 772,
+    "h1Top": 135,
+    "h1H": 48,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "mine",
+    "tag": "2-handoff",
+    "firstAction": "Поручить Codex · 1 ч",
+    "actionBottom": 272,
+    "h1Top": -365,
+    "h1H": 48,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "mine",
+    "tag": "2-reveal",
+    "firstAction": "К третьей главе",
+    "actionBottom": 1638,
+    "h1Top": 135,
+    "h1H": 48,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "mine",
+    "tag": "3-title",
+    "firstAction": "Посмотреть, что случилось",
+    "actionBottom": 709,
+    "h1Top": 441,
+    "h1H": 106,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "mine",
+    "tag": "3-body",
+    "firstAction": "Подсказка",
+    "actionBottom": 386,
+    "h1Top": 135,
+    "h1H": 48,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "mine",
+    "tag": "3-buttons",
+    "list": [
+      "Подсказка",
+      "5  useEffect(() => {Выбрать",
+      "6    navigate('finale');Выбрать",
+      "8  return null;Выбрать",
+      "Пропустить ревью",
+      "К четвёртой главе",
+      "Телефон",
+      "Компьютер",
+      "Вся страница",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ]
+  },
+  {
+    "w": 1366,
+    "name": "restore",
+    "tag": "0-opening",
+    "firstAction": "Начать неделю",
+    "actionBottom": 654,
+    "h1Top": 209,
+    "h1H": 278,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "restore",
+    "tag": "1-title",
+    "firstAction": "Открыть бриф",
+    "actionBottom": 596,
+    "h1Top": 282,
+    "h1H": 92,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "restore",
+    "tag": "1-body",
+    "firstAction": "MOXРаботающий сайт по публичной ссылке —",
+    "actionBottom": 509,
+    "h1Top": 202,
+    "h1H": 48,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "restore",
+    "tag": "1-ideas",
+    "firstAction": "+8 чAI-чат с посетителемПосетитель задаё",
+    "actionBottom": 660,
+    "h1Top": 202,
+    "h1H": 96,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "restore",
+    "tag": "1-reveal",
+    "firstAction": "К второй главе",
+    "actionBottom": 1690,
+    "h1Top": 202,
+    "h1H": 48,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "restore",
+    "tag": "2-title",
+    "firstAction": "Собрать команду",
+    "actionBottom": 596,
+    "h1Top": 282,
+    "h1H": 92,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "restore",
+    "tag": "2-body",
+    "firstAction": "Поручить Codex · 1 ч",
+    "actionBottom": 860,
+    "h1Top": 202,
+    "h1H": 48,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "restore",
+    "tag": "2-handoff",
+    "firstAction": "Поручить Codex · 1 ч",
+    "actionBottom": 316,
+    "h1Top": -342,
+    "h1H": 48,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "restore",
+    "tag": "2-reveal",
+    "firstAction": "К третьей главе",
+    "actionBottom": 1800,
+    "h1Top": 202,
+    "h1H": 48,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "restore",
+    "tag": "3-title",
+    "firstAction": "Посмотреть, что случилось",
+    "actionBottom": 566,
+    "h1Top": 312,
+    "h1H": 92,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "restore",
+    "tag": "3-body",
+    "firstAction": "← Назад",
+    "actionBottom": 707,
+    "h1Top": 202,
+    "h1H": 48,
+    "sw": 1366
+  },
+  {
+    "w": 1366,
+    "name": "restore",
+    "tag": "3-buttons",
+    "list": [
+      "← Назад",
+      "Подсказка",
+      "5  useEffect(() => {Выбрать",
+      "6    navigate('finale');Выбрать",
+      "8  return null;Выбрать",
+      "Пропустить ревью",
+      "К четвёртой главе",
+      "Телефон",
+      "Компьютер",
+      "Вся страница",
+      "1",
+      "2",
+      "3",
+      "4"
+    ]
+  },
+  {
+    "w": 375,
+    "name": "mine",
+    "tag": "0-opening",
+    "firstAction": "Начать неделю",
+    "actionBottom": 685,
+    "h1Top": 198,
+    "h1H": 218,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "mine",
+    "tag": "1-title",
+    "firstAction": "Открыть бриф",
+    "actionBottom": 753,
+    "h1Top": 515,
+    "h1H": 44,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "mine",
+    "tag": "1-body",
+    "firstAction": "MOXРаботающий сайт по публичной ссылке —",
+    "actionBottom": 906,
+    "h1Top": 520,
+    "h1H": 31,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "mine",
+    "tag": "1-ideas",
+    "firstAction": "+8 чAI-чат с посетителемПосетитель задаё",
+    "actionBottom": 307,
+    "h1Top": -163,
+    "h1H": 62,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "mine",
+    "tag": "1-reveal",
+    "firstAction": "К второй главе",
+    "actionBottom": 2030,
+    "h1Top": 479,
+    "h1H": 31,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "mine",
+    "tag": "2-title",
+    "firstAction": "Собрать команду",
+    "actionBottom": 753,
+    "h1Top": 515,
+    "h1H": 44,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "mine",
+    "tag": "2-body",
+    "firstAction": "Поручить Codex · 1 ч",
+    "actionBottom": 1301,
+    "h1Top": 520,
+    "h1H": 31,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "mine",
+    "tag": "2-handoff",
+    "firstAction": "Поручить Codex · 1 ч",
+    "actionBottom": 296,
+    "h1Top": -485,
+    "h1H": 31,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "mine",
+    "tag": "2-reveal",
+    "firstAction": "К третьей главе",
+    "actionBottom": 2126,
+    "h1Top": 455,
+    "h1H": 31,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "mine",
+    "tag": "3-title",
+    "firstAction": "Посмотреть, что случилось",
+    "actionBottom": 753,
+    "h1Top": 538,
+    "h1H": 44,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "mine",
+    "tag": "3-body",
+    "firstAction": "Подсказка",
+    "actionBottom": 667,
+    "h1Top": 421,
+    "h1H": 31,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "mine",
+    "tag": "3-buttons",
+    "list": [
+      "Подсказка",
+      "5  useEffect(() => {Выбрать",
+      "6    navigate('finale');Выбрать",
+      "8  return null;Выбрать",
+      "Пропустить ревью",
+      "К четвёртой главе",
+      "Телефон",
+      "Компьютер",
+      "Вся страница",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ]
+  },
+  {
+    "w": 375,
+    "name": "restore",
+    "tag": "0-opening",
+    "firstAction": "Начать неделю",
+    "actionBottom": 628,
+    "h1Top": 185,
+    "h1H": 204,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "restore",
+    "tag": "1-title",
+    "firstAction": "Открыть бриф",
+    "actionBottom": 623,
+    "h1Top": 389,
+    "h1H": 40,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "restore",
+    "tag": "1-body",
+    "firstAction": "MOXРаботающий сайт по публичной ссылке —",
+    "actionBottom": 915,
+    "h1Top": 511,
+    "h1H": 31,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "restore",
+    "tag": "1-ideas",
+    "firstAction": "+8 чAI-чат с посетителемПосетитель задаё",
+    "actionBottom": 346,
+    "h1Top": -123,
+    "h1H": 62,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "restore",
+    "tag": "1-reveal",
+    "firstAction": "К второй главе",
+    "actionBottom": 2158,
+    "h1Top": 504,
+    "h1H": 31,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "restore",
+    "tag": "2-title",
+    "firstAction": "Собрать команду",
+    "actionBottom": 635,
+    "h1Top": 378,
+    "h1H": 40,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "restore",
+    "tag": "2-body",
+    "firstAction": "Поручить Codex · 1 ч",
+    "actionBottom": 1292,
+    "h1Top": 537,
+    "h1H": 31,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "restore",
+    "tag": "2-handoff",
+    "firstAction": "Поручить Codex · 1 ч",
+    "actionBottom": 680,
+    "h1Top": -75,
+    "h1H": 31,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "restore",
+    "tag": "2-reveal",
+    "firstAction": "К третьей главе",
+    "actionBottom": 2314,
+    "h1Top": 456,
+    "h1H": 31,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "restore",
+    "tag": "3-title",
+    "firstAction": "Посмотреть, что случилось",
+    "actionBottom": 612,
+    "h1Top": 401,
+    "h1H": 40,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "restore",
+    "tag": "3-body",
+    "firstAction": "← Назад",
+    "actionBottom": 953,
+    "h1Top": 411,
+    "h1H": 31,
+    "sw": 375
+  },
+  {
+    "w": 375,
+    "name": "restore",
+    "tag": "3-buttons",
+    "list": [
+      "← Назад",
+      "Подсказка",
+      "5  useEffect(() => {Выбрать",
+      "6    navigate('finale');Выбрать",
+      "8  return null;Выбрать",
+      "Пропустить ревью",
+      "К четвёртой главе",
+      "Телефон",
+      "Компьютер",
+      "Вся страница",
+      "1",
+      "2",
+      "3",
+      "4"
+    ]
+  }
+]

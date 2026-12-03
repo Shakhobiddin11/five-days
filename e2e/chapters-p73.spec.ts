@@ -145,10 +145,7 @@ test('the whole week reaches the recap without horizontal scroll', async ({
   await expect(
     page.getByText('Демонстрация слоя: Мобильная адаптация'),
   ).toBeVisible();
-  const wipe = page.getByRole('slider', { name: 'Граница до и после' });
-  await wipe.focus();
-  await page.keyboard.press('Home');
-  await expect(wipe).toHaveValue('0');
+  await expect(page.locator('figure[data-mode="side"]')).toBeVisible();
   await layerToggle(page, 'mobile', 'Добавить').click();
   await expect(
     page.getByRole('status').filter({ hasText: /в релизе: −3\s*ч/ }),

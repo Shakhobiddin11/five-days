@@ -272,39 +272,54 @@ test('quality controls compare preview geometry and recover the same model budge
   await expect(
     page.getByText('Демонстрация слоя: Мобильная адаптация'),
   ).toBeVisible();
-  const wipe = page.getByRole('slider', { name: 'Граница до и после' });
-  await wipe.press('Home');
-  await expect(wipe).toHaveValue('0');
-  await wipe.press('End');
-  await expect(wipe).toHaveValue('100');
-
-  const before = page.locator('[data-preview][data-layer-mobile="off"]');
+  // A layout-changing layer is compared side by side (a switch on a
+  // narrow screen), never cut by the shutter.
+  await expect(page.locator('figure[data-mode="side"]')).toBeVisible();
+  await expect(
+    page.getByRole('slider', { name: 'Граница до и после' }),
+  ).toHaveCount(0);
+  const before = page.locator(
+    '[data-side="before"] [data-preview][data-layer-mobile="off"]',
+  );
   const after = page.locator(
-    '[data-after] [data-preview][data-layer-mobile="on"]',
+    '[data-side="after"] [data-preview][data-layer-mobile="on"]',
   );
   await expect(before).toHaveCount(1);
   await expect(after).toHaveCount(1);
+  const pages = page.getByRole('group', { name: 'Показать страницу' });
+  const narrow = await pages.isVisible();
+  const show = async (label: 'Без слоя' | 'Со слоем') => {
+    if (narrow) await pages.getByRole('button', { name: label }).click();
+  };
   const scale = (preview: typeof before) =>
     preview.evaluate((element) =>
       Number(getComputedStyle(element).getPropertyValue('--preview-scale')),
     );
+  await show('Без слоя');
+  await expect.poll(() => scale(before)).toBeGreaterThan(0);
   const phoneScale = await scale(before);
-  expect(phoneScale).toBeGreaterThan(0);
-  await expect.poll(() => scale(after)).toBeCloseTo(phoneScale);
-  await wipe.press('Home');
-  await expect(wipe).toHaveValue('0');
-  expect(await scale(before)).toBeCloseTo(phoneScale);
-  expect(await scale(after)).toBeCloseTo(phoneScale);
   expect(
     await before.evaluate(
       (preview) => preview.scrollWidth > preview.clientWidth,
     ),
   ).toBe(true);
+  await expect(page.getByText('шире экрана →')).toBeVisible();
+  await show('Со слоем');
+  await expect.poll(() => scale(after)).toBeCloseTo(phoneScale);
   expect(
     await after.evaluate(
       (preview) => preview.scrollWidth <= preview.clientWidth,
     ),
   ).toBe(true);
+
+  // A layer that keeps the layout uses the shutter.
+  await page.getByRole('button', { name: /^Доступность(?!:)/ }).click();
+  const wipe = page.getByRole('slider', { name: 'Граница до и после' });
+  await wipe.press('Home');
+  await expect(wipe).toHaveValue('0');
+  await wipe.press('End');
+  await expect(wipe).toHaveValue('100');
+  await page.getByRole('button', { name: /^Мобильная адаптация(?!:)/ }).click();
 
   const remove = layerToggle(page, 'mobile', 'Убрать');
   const add = layerToggle(page, 'mobile', 'Добавить');

@@ -19,6 +19,7 @@ import {
   stagePreview,
   type StageNote,
 } from '../kit';
+import { reasonFor } from '../story/reasons.ru';
 import type { ChapterProps } from '../types';
 import {
   BRIEF,
@@ -344,7 +345,7 @@ export function ChapterOne({ state, dispatch, restored }: ChapterProps) {
                   ? PROOF.real.same
                   : PROOF.real.different(ideas.length)
               }
-              reason={{ n: 1, text: PROOF.real.reason }}
+              reason={{ n: 1, text: reasonFor(1).text }}
               chronology={PROOF.real.chronology}
             />
             <NextChapter

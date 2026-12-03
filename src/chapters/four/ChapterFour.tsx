@@ -166,10 +166,18 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
         after={after}
         replay={replay}
         focusBlock={story4.block}
+        key={focus}
+        mode={focus === 'mobile' || focus === 'design' ? 'side' : 'wipe'}
+        edge={
+          focus === 'mobile' && !others.includes('mobile')
+            ? POLISH.edge
+            : undefined
+        }
         labels={{
           before: POLISH.before,
           after: POLISH.after,
           handle: POLISH.wipe,
+          switch: POLISH.switch,
         }}
       />
       <p className={styles.look}>{story4.look}</p>

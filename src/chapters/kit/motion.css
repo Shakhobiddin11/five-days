@@ -7,6 +7,18 @@
   --m-nudge: 420ms;
   --m-stamp: 650ms;
   --m-title: 700ms;
+
+  /* CSS Modules rename keyframe names in `animation`; modules reference
+     these tokens instead, e.g. `animation: var(--kf-rise) 600ms …`. */
+  --kf-rise: ch-rise;
+  --kf-fade: ch-fade;
+  --kf-arrive: ch-arrive;
+  --kf-grow: ch-grow;
+  --kf-nudge: ch-nudge;
+  --kf-stamp: ch-stamp;
+  --kf-underline: ch-underline;
+  --kf-pulse: ch-pulse;
+  --kf-ghost: ch-ghost;
 }
 
 @keyframes ch-rise {
@@ -95,14 +107,21 @@
   outline-offset: 3px;
 }
 
+/* The label sits on the block's top-left edge: blocks may run past the
+   canvas (no mobile layer), but they always start inside it. At
+   most (three lines), so a long note wraps instead of being cut off. */
 [data-stage-note]::after {
   content: attr(data-stage-note);
   position: absolute;
   z-index: 2;
-  top: 0;
-  right: 0;
-  transform: translateY(-55%);
-  max-width: 80%;
+  bottom: calc(100% + 3px);
+  left: -3px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  /* Logical px: always inside a 375 px phone canvas. */
+  max-width: min(100%, 340px);
   padding: 0.25em 0.6em;
   background: var(--note-color, var(--signal));
   color: var(--note-ink, var(--ink));
@@ -111,9 +130,8 @@
   line-height: 1.3;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 [data-stage-tone='add'] {
