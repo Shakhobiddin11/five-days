@@ -68,6 +68,22 @@
   background: var(--rule);
 }
 
+/* Reveal each bar as it enters view while retaining its shared scale. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bar > span {
+      animation: week-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+@keyframes week-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
 .build {
   background: var(--ink);
 }

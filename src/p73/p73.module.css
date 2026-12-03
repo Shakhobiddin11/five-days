@@ -203,6 +203,7 @@
 
 .how li {
   display: grid;
+  align-content: start;
   gap: 2px;
   border-top: 2px solid var(--ink);
   padding-top: var(--space-2);

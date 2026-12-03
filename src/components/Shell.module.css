@@ -55,9 +55,31 @@
   border-color: var(--ink-2);
 }
 .chapters li[aria-current='step'] {
+  position: relative;
   color: var(--ink);
   border-color: var(--signal);
   animation: slate-reveal var(--motion-day) var(--ease);
+}
+/* P7.5: arriving in a chapter draws its underline from the left, over the
+   grey rule — the week visibly advances one step. */
+@media (prefers-reduced-motion: no-preference) {
+  .chapters li[aria-current='step'] {
+    border-color: var(--rule);
+  }
+  .chapters li[aria-current='step']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -2px;
+    height: 2px;
+    background: var(--signal);
+    transform-origin: left;
+    animation: tab-draw 700ms var(--ease) 200ms both;
+  }
+}
+@keyframes tab-draw {
+  from {
+    transform: scaleX(0);
+  }
 }
 .chapterCount {
   display: none;

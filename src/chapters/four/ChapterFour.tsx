@@ -298,7 +298,7 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
           })}
         </ul>
         <div className={styles.decide}>
-          <p className={styles.total}>
+          <p className={styles.total} key={state.layers.length}>
             {POLISH.total(state.layers.length, hours(left))}
           </p>
           <button

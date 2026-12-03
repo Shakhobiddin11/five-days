@@ -318,8 +318,9 @@
 
 .roles dl {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--space-1) var(--space-4);
+  /* P7.5: one role per line; two columns broke each role over 3–4 lines. */
+  grid-template-columns: 1fr;
+  gap: var(--space-1);
   margin: var(--space-2) 0 0;
   font-size: var(--text-small);
   line-height: 1.35;

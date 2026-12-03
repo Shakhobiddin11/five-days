@@ -131,15 +131,21 @@
   .layout[data-pinned='true'] .rulerHead {
     flex-wrap: nowrap;
   }
-  .layout[data-pinned='true'] .rulerHead > strong {
-    flex: none;
+  /* P7.5: the ruler's caption is read, not shown, while pinned (the header
+     already says how many hours remain), so its total and «Расчёт часов»
+     share one row; a long over-budget total may still wrap. */
+  .layout[data-pinned='true'] .rulerHead > :first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
     white-space: nowrap;
   }
-  .layout[data-pinned='true'] .rulerHead > :first-child {
-    overflow: hidden;
+  .layout[data-pinned='true'] .rulerHead > :last-child {
+    flex: 1;
     min-width: 0;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    justify-content: space-between;
   }
   .layout[data-pinned='true'] .stageBar > .mono {
     display: none;

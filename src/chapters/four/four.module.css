@@ -434,6 +434,15 @@
   animation: var(--kf-seal) 1600ms var(--m-ease) both;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .wipe {
+    animation: var(--kf-rise) 360ms var(--m-ease) both;
+  }
+  .decide .total {
+    animation: var(--kf-stamp) var(--m-stamp) var(--m-ease) both;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .layer,
   .layer::before,
@@ -560,6 +569,9 @@
   }
   .side[data-side='after'] {
     border-left: 0;
+  }
+  .sideLabel {
+    display: none;
   }
 }
 
