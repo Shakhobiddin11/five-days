@@ -1,0 +1,33 @@
+.segment {
+  container: protected-ruler-segment / inline-size;
+}
+
+.number {
+  white-space: nowrap;
+}
+
+@container protected-ruler-segment (width < 1ch) {
+  .number[data-length='1'] {
+    visibility: hidden;
+  }
+}
+
+@container protected-ruler-segment (width < 2ch) {
+  .number[data-length='2'] {
+    visibility: hidden;
+  }
+}
+
+@container protected-ruler-segment (width < 3ch) {
+  .number[data-length='3'] {
+    visibility: hidden;
+  }
+}
+
+.trigger {
+  position: absolute;
+  inset-block-start: -36px;
+  inset-inline-start: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}

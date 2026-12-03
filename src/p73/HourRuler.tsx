@@ -1,6 +1,9 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { HourBreakdown } from '../chapters/kit/HourBreakdown';
 import { BUDGET_HOURS, FEATURE_BY_ID } from '../content/scenario.ru';
 import type { FeatureId } from '../engine/types';
 import { RULER } from './story.ru';
+import labels from './RulerLabels.module.css';
 import styles from './p73.module.css';
 
 const SCALE = 42; // just above the largest plan (41,5 ч by hand)
@@ -23,10 +26,31 @@ export function HourRuler({
   label?: string;
   real?: boolean;
 }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [needsLabels, setNeedsLabels] = useState(false);
   const used = features.reduce((s, id) => s + FEATURE_BY_ID[id].hours.self, 0);
   const withAi = features.reduce((s, id) => s + FEATURE_BY_ID[id].hours.ai, 0);
   const over = Math.max(0, used - BUDGET_HOURS);
   const pct = (value: number) => `${(value / SCALE) * 100}%`;
+
+  useLayoutEffect(() => {
+    const ruler = track.current;
+    if (!ruler) return;
+    const numbers = [
+      ...ruler.querySelectorAll('[data-protected-ruler-number]'),
+    ];
+    const measure = () =>
+      setNeedsLabels(
+        numbers.some(
+          (number) => getComputedStyle(number).visibility === 'hidden',
+        ),
+      );
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(ruler);
+    return () => observer.disconnect();
+  }, [features]);
 
   return (
     <figure className={styles.ruler} data-over={over > 0} data-real={real}>
@@ -39,33 +63,65 @@ export function HourRuler({
           )}
         </strong>
       </figcaption>
-      <div className={styles.track} aria-hidden="true">
-        <div className={styles.segments}>
-          {features.map((id) => (
-            <span
-              key={id}
-              className={styles.segment}
-              data-fresh={fresh === id || undefined}
-              data-optional={!FEATURE_BY_ID[id].mandatory || undefined}
-              style={{ flexBasis: pct(FEATURE_BY_ID[id].hours.self) }}
-            >
-              <span>{FEATURE_BY_ID[id].hours.self}</span>
-            </span>
-          ))}
+      <div className={styles.track} ref={track} data-protected-ruler="">
+        <div className={styles.segments} aria-hidden="true">
+          {features.map((id) => {
+            const feature = FEATURE_BY_ID[id];
+            const value = String(feature.hours.self);
+            return (
+              <span
+                key={id}
+                className={`${styles.segment} ${labels.segment}`}
+                data-fresh={fresh === id || undefined}
+                data-optional={!feature.mandatory || undefined}
+                style={{ flexBasis: pct(feature.hours.self) }}
+                title={`${feature.title} · ${h(feature.hours.self)}`}
+              >
+                <span
+                  className={labels.number}
+                  data-length={value.length}
+                  data-protected-ruler-number=""
+                >
+                  {value}
+                </span>
+              </span>
+            );
+          })}
         </div>
         {over > 0 && (
           <span
+            aria-hidden="true"
             className={styles.spill}
             style={{ left: pct(BUDGET_HOURS), width: pct(over) }}
           />
         )}
-        <span className={styles.budgetMark} style={{ left: pct(BUDGET_HOURS) }}>
+        <span
+          aria-hidden="true"
+          className={styles.budgetMark}
+          style={{ left: pct(BUDGET_HOURS) }}
+        >
           <span>{RULER.budget}</span>
         </span>
         {features.length > 0 && (
-          <span className={styles.aiMark} style={{ left: pct(withAi) }}>
+          <span
+            aria-hidden="true"
+            className={styles.aiMark}
+            style={{ left: pct(withAi) }}
+          >
             <span>{RULER.withAi(h(withAi))}</span>
           </span>
+        )}
+        {needsLabels && (
+          <HourBreakdown
+            buttonClass={labels.trigger}
+            total={`${RULER.byHand(h(used))}. Бюджет ${h(BUDGET_HOURS)}.`}
+            estimate={RULER.withAi(h(withAi))}
+            rows={features.map((id) => ({
+              id,
+              label: FEATURE_BY_ID[id].title,
+              value: h(FEATURE_BY_ID[id].hours.self),
+            }))}
+          />
         )}
       </div>
     </figure>

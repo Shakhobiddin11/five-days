@@ -1,4 +1,5 @@
-import { useId, useRef, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
+import { HourBreakdown } from './HourBreakdown';
 import ruler from './HourRuler.module.css';
 import styles from './kit.module.css';
 
@@ -34,9 +35,6 @@ export function HourRuler({
   fresh?: string | null;
   muted?: boolean;
 }) {
-  const heading = useId();
-  const breakdown = useRef<HTMLDialogElement>(null);
-  const breakdownButton = useRef<HTMLButtonElement>(null);
   const used = segments.reduce((s, x) => s + x.hours, 0);
   const over = Math.max(0, used - budget);
   const scale = Math.max(42, Math.ceil(used + 1));
@@ -56,15 +54,15 @@ export function HourRuler({
               </span>
             )}
           </strong>
-          <button
-            ref={breakdownButton}
-            type="button"
-            className={ruler.detailsButton}
-            aria-haspopup="dialog"
-            onClick={() => breakdown.current?.showModal()}
-          >
-            Расчёт часов
-          </button>
+          <HourBreakdown
+            total={`По модели ${hours(used)} из ${hours(budget)}.`}
+            estimate={marker?.text}
+            rows={segments.map(({ id, label, hours: amount }) => ({
+              id,
+              label: label ?? 'Работа по плану',
+              value: hours(amount),
+            }))}
+          />
         </div>
       </figcaption>
       <div className={styles.track} data-ruler-track="" aria-hidden="true">
@@ -121,35 +119,6 @@ export function HourRuler({
           </>
         )}
       </div>
-      <dialog
-        className={ruler.details}
-        ref={breakdown}
-        aria-labelledby={heading}
-        onClose={() => breakdownButton.current?.focus({ preventScroll: true })}
-      >
-        <div className={ruler.detailsHeader}>
-          <h2 id={heading}>Расчёт часов</h2>
-          <button
-            type="button"
-            className={ruler.detailsButton}
-            onClick={() => breakdown.current?.close()}
-          >
-            Закрыть
-          </button>
-        </div>
-        <p>
-          По модели {hours(used)} из {hours(budget)}.
-        </p>
-        {marker && <p>{marker.text}</p>}
-        <dl>
-          {segments.map((s) => (
-            <div key={s.id}>
-              <dt>{s.label ?? 'Работа по плану'}</dt>
-              <dd>{hours(s.hours)}</dd>
-            </div>
-          ))}
-        </dl>
-      </dialog>
     </figure>
   );
 }
