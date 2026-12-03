@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useEffect,
   useMemo,
   useRef,
@@ -11,6 +13,7 @@ import {
   restoreJourneyRun,
   routeForStep,
 } from './app/journeyRoute';
+import { ReferenceBoundary } from './app/ReferenceBoundary';
 import { buildHash } from './app/router';
 import { RunProvider, useRun } from './app/RunProvider';
 import { withoutRunQuery, withRunQuery } from './app/runUrl';
@@ -22,6 +25,7 @@ import { evidenceSourceUrl } from './content/evidence';
 import { LINKS } from './content/links';
 import { BUDGET_HOURS } from './content/scenario.ru';
 import { createRun, MY_WEEK } from './engine/presets';
+import { reducer } from './engine/reducer';
 import {
   hoursLeft,
   hoursUsed,
@@ -31,13 +35,14 @@ import {
 import type { PreviewState } from './engine/types';
 import { JourneyPreview } from './journey/JourneyPreview';
 import { getDefaultPreviewDevice } from './preview/DeviceFrame';
+import type { PreflightFinding } from './qa/runPreflight';
 import { Intro } from './screens/Intro';
 import { Day } from './screens/Day';
 import { Release } from './screens/Release';
 import { Finale } from './screens/Finale';
-import { Workflow } from './screens/Workflow';
-import { Stack } from './screens/Stack';
 import styles from './components/Shell.module.css';
+
+const ReferencePage = lazy(() => import('./app/ReferencePage'));
 
 export function App() {
   return (
@@ -54,13 +59,17 @@ function Journey() {
   const { hash, navigate } = useHashRoute();
   const { location, redirect } = useMemo(() => resolveJourney(hash), [hash]);
   const { route, params, query } = location;
-  const { state, invalid, dispatch } = useRun();
+  const { state, invalid, edited, dispatch } = useRun();
   const [device, setDevice] = useState<PreviewState['device']>(() =>
     getDefaultPreviewDevice(window.innerWidth),
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuJourney, setMenuJourney] = useState('#/');
   const [releaseOrigin, setReleaseOrigin] = useState<DOMRect | null>(null);
+  const [releaseReport, setReleaseReport] = useState<{
+    run: string;
+    findings: readonly PreflightFinding[];
+  }>();
   const menuButton = useRef<HTMLButtonElement>(null);
   const main = useRef<HTMLElement>(null);
   const journey = useRef<string>(null);
@@ -89,7 +98,7 @@ function Journey() {
   }, [route, params.day, query]);
 
   useEffect(() => {
-    if (route !== 'release') {
+    if (route !== 'release' && route !== 'workflow' && route !== 'stack') {
       main.current
         ?.querySelector<HTMLHeadingElement>('h1')
         ?.focus({ preventScroll: true });
@@ -99,7 +108,8 @@ function Journey() {
 
   const day = route === 'day' ? params.day : undefined;
   const showPreview = route === 'day';
-  const progress = day ? Math.min(1, hoursUsed(state) / BUDGET_HOURS) : 0;
+  const used = day === 1 ? minBuildHours(state) : day ? hoursUsed(state) : 0;
+  const progress = Math.min(1, used / BUDGET_HOURS);
   const preview = previewState(state, device);
 
   let screen;
@@ -111,9 +121,18 @@ function Journey() {
           day={day ?? 1}
           state={state}
           dispatch={dispatch}
-          onRelease={() => {
+          onRelease={(findings?: readonly PreflightFinding[]) => {
             captureReleaseOrigin();
-            dispatch({ type: 'RELEASE' });
+            const action = { type: 'RELEASE' } as const;
+            setReleaseReport(
+              findings && state.preflightRun
+                ? {
+                    run: withRunQuery('', reducer(state, action)),
+                    findings,
+                  }
+                : undefined,
+            );
+            dispatch(action);
           }}
         />
       );
@@ -128,6 +147,11 @@ function Journey() {
         <Finale
           state={state}
           query={query}
+          preflightFindings={
+            releaseReport?.run === withRunQuery('', state)
+              ? releaseReport.findings
+              : undefined
+          }
           device={device}
           onDeviceChange={setDevice}
           onRestart={() =>
@@ -138,20 +162,25 @@ function Journey() {
       );
       break;
     case 'workflow':
-      screen = <Workflow />;
-      break;
     case 'stack':
-      screen = <Stack />;
+      screen = (
+        <ReferenceBoundary key={route}>
+          <Suspense fallback={<p role="status">Загружаем справку…</p>}>
+            <ReferencePage route={route} />
+          </Suspense>
+        </ReferenceBoundary>
+      );
       break;
     default:
       screen = (
         <Intro
-          onStart={() =>
+          onStart={() => {
+            setReleaseReport(undefined);
             dispatch({
               type: 'LOAD_RUN',
               state: { ...createRun(), step: 'day1', furthest: 'day1' },
-            })
-          }
+            });
+          }}
           onWatch={() =>
             navigate('finale', undefined, {
               query: withRunQuery(query, MY_WEEK),
@@ -181,11 +210,13 @@ function Journey() {
           <TopBar
             day={day}
             hours={
-              day === 1
-                ? { minimum: minBuildHours(state), budget: BUDGET_HOURS }
-                : day
-                  ? { left: hoursLeft(state) }
-                  : undefined
+              day
+                ? {
+                    used,
+                    budget: BUDGET_HOURS,
+                    estimate: day === 1,
+                  }
+                : undefined
             }
             menuOpen={menuOpen}
             onMenu={() => {
@@ -210,7 +241,14 @@ function Journey() {
               {screen}
             </main>
             {showPreview && (
-              <JourneyPreview state={preview} onDeviceChange={setDevice} />
+              <JourneyPreview
+                day={day ?? 1}
+                run={state}
+                edited={edited}
+                overBudget={hoursLeft(state) < 0}
+                state={preview}
+                onDeviceChange={setDevice}
+              />
             )}
           </div>
         </div>

@@ -1032,3 +1032,49 @@ tokens: { input: null, output: null, total: null, source: unavailable }
 commits: ["8d8a4d4", "24fd94e"]
 provenance: real
 ```
+
+```worklog
+id: s-2026-12-02-67
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: polish
+actor: me
+model: null
+extensions: []
+task: "Проверить P7.1 вручную и задать направление следующей итерации."
+context: "Владелец передал впечатления от прохождения кандидата c8bd6cb и дополнительно описал, как должны помогать детали взаимодействия."
+prompt: "Указания владельца по P7.2 и утверждённая записка автора."
+promptFile: "docs/prompts/p72-owner-direction.md"
+key: false
+outcome: "Владелец попросил улучшить обратную связь, понятность макета и финала. Он подтвердил редакционный стиль и полный текст записки, поручил расположить её рядом с контактами и разрешил адаптировать последнюю фразу для короткого пути."
+aiErrors: null
+myChanges: null
+verification: ["[Пересказ ручной проверки, выдержка из указания и одобренная записка](docs/prompts/p72-owner-direction.md)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-02-68
+date: 2026-12-02
+durationMin: null
+estimated: false
+phase: polish
+actor: codex
+model: null
+extensions: []
+task: "Улучшить прохождение и финал в отдельной ветке P7.2."
+context: "За основу взят объединённый кандидат P7.1. Codex разделил работу над днями, макетом и финалом и сверил итог с требованиями владельца."
+prompt: null
+promptFile: null
+key: false
+outcome: "Добавлены пояснения к бюджету, изменениям макета и проверкам. Итог выпуска различает измеренный результат, принятые риски и выпуск без проверки. Сравнение использует две модельные шкалы, записанное время показано отдельно. В финале добавлена записка владельца."
+aiErrors: null
+myChanges: null
+verification: ["[Границы работы](docs/codex/P7.2-contract.md)", "[PR #10](https://github.com/Shakhobiddin11/five-days/pull/10)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["8be17f1"]
+provenance: real
+```

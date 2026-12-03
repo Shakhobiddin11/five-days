@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch } from 'react';
+import { useEffect, useId, useRef, useState, type Dispatch } from 'react';
 import { Provenance } from '../components/Provenance';
 import { decisionCopy as copy } from '../content/decisionsCopy.ru';
 import { EVIDENCE } from '../content/evidence';
@@ -30,11 +30,13 @@ function CodeLines({
   choose?: (spot: Hotspot) => void;
   hinted?: boolean;
 }) {
+  const codeId = useId();
   if (!featured.code) return null;
   return (
     <ol className={styles.code} aria-label={copy.codeLabel}>
       {featured.code.text.split('\n').map((line, index) => {
         const number = index + 1;
+        const lineId = `${codeId}-${number}`;
         const spot = featured.hotspots?.find(
           ({ lines }) => lines && lines.from <= number && lines.to >= number,
         );
@@ -42,7 +44,7 @@ function CodeLines({
         const text = (
           <>
             <span aria-hidden="true">{number}</span>
-            <code>{line || ' '}</code>
+            <code id={lineId}>{line || ' '}</code>
           </>
         );
         return (
@@ -50,8 +52,8 @@ function CodeLines({
             {choose && spot ? (
               <button
                 type="button"
-                aria-label={spot.label + ' · ' + copy.codeLine(number)}
-                aria-describedby={highlighted ? 'hunt-hint' : undefined}
+                aria-label={copy.codeLine(number)}
+                aria-describedby={highlighted ? `${lineId} hunt-hint` : lineId}
                 className={styles.codeLine}
                 data-hint={highlighted || undefined}
                 tabIndex={spot.lines?.from === number ? undefined : -1}
@@ -368,6 +370,11 @@ export function FlawHunt({
               </button>
             </div>
           )}
+          {canChoose && hinted && featured.kind === 'code' && (
+            <p id="hunt-hint" className={styles.muted} role="status">
+              {real ? copy.hintRegion : 'Подходящая строка выделена.'}
+            </p>
+          )}
           {(found || state.featuredReview === 'skipped') && review && (
             <p
               className={styles.huntResult}
@@ -375,7 +382,9 @@ export function FlawHunt({
               role="status"
               tabIndex={-1}
             >
-              {found ? copy.reviewFound : copy.reviewSkipped}
+              {found
+                ? `${copy.reviewFound} На проверку выделено ${copy.hours(reviewHours)}.`
+                : copy.reviewSkipped}
             </p>
           )}
           {featured.kind === 'visual' ? (
@@ -399,11 +408,6 @@ export function FlawHunt({
                   <p className={styles.feedback} role="status">
                     {feedback}
                   </p>
-                  {hinted && featured.kind === 'code' && (
-                    <p id="hunt-hint" className={styles.muted} role="status">
-                      {copy.hintRegion}
-                    </p>
-                  )}
                   <div className={styles.actions}>
                     {state.featuredReview !== 'skipped' && (
                       <button

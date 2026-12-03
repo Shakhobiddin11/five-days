@@ -71,11 +71,11 @@ A **live preview** (a miniature of this same application) assembles itself, or v
 
 | Term | Meaning | Where it lives |
 |---|---|---|
-| **Simulated hours** | The visitor's in-app budget (30 h) and the modelled task costs | `src/content/scenario.ru.ts`; always labelled `МОДЕЛЬ` |
+| **Simulated hours** | The visitor's in-app budget (30 h) and task costs, including the owner's approved 25.5 h mapped week | `src/content/scenario.ru.ts` and `MY_WEEK`; always labelled `МОДЕЛЬ` |
 | **Planned implementation hours** | This plan's estimate of the real work per phase (§12) | SPEC.md §12; worklog §2 "planned" column |
-| **Actual recorded time** | Real time logged per session (`durationMin`) | `AI_WORKLOG.md`; the only source for "Моя неделя" hours in the finale (labelled `РЕАЛЬНО`) |
+| **Actual recorded time** | Real time logged per session (`durationMin`) | `AI_WORKLOG.md`; shown separately from the model with the `РЕАЛЬНО` label |
 
-The finale's "My week" bar MUST use actual recorded time, never planned hours. Sessions with `durationMin: null` are excluded, and the UI shows how many were excluded.
+The finale compares the visitor's modeled hours with the owner's approved `MY_WEEK` mapping. Actual time comes from sessions with a recorded duration, and the UI gives the count of sessions with unknown duration. If all durations are unknown, the UI says so explicitly.
 
 ---
 
@@ -90,7 +90,7 @@ The finale's "My week" bar MUST use actual recorded time, never planned hours. S
 | R3 | Visitor choices deterministically change the hours budget, the preview, the pre-flight findings and the finale content. |
 | R4 | A live, self-assembling preview reflects the current run state at every step after Intro. |
 | R5 | Day 5 runs real DOM-measured quality checks against the rendered preview (§6.4). |
-| R6 | The finale shows the three reasons, the shipped result, and the "Твоя неделя / Моя неделя" comparison using real evidence. |
+| R6 | The finale shows the three reasons, the shipped result, and the "Ваша неделя / Моя неделя" model comparison with real evidence and a separate recorded-time disclosure. |
 | R7 | An **AI Workflow** screen covering all 10 items required by the assignment (§5.6). |
 | R8 | A **Стек** screen: technologies, why each was chosen, and what was deliberately not used. |
 | R9 | AI Workflow, Стек and GitHub are reachable from every screen in ≤ 1 tap/click (global menu). |
@@ -313,18 +313,14 @@ Direct routes: #/workflow, #/stack (state param preserved when navigating from a
 
 ### 3.8 Finale (`#/finale`)
 
-Sections begin with the outcome, the evidence-backed hiring reasons and contact
-options. The released preview, comparison and detailed evidence follow. The
-recruiter shortcut uses a project overview and labels the approved week as a
-model. The full journey describes the visitor's choices. Both retain sharing
-and replay.
+The full journey starts with the visitor's release outcome and model comparison. Both paths show the evidence-backed hiring reasons, contact options and the author's personal note. The recruiter shortcut opens a project overview with hiring reasons near the start. The approved week, released preview and detailed evidence are available there. Both paths retain sharing and replay.
 
 Required content:
 
-1. **Header:** «Релиз.» (Release.) plus a one-sentence summary generated from state (templated, deterministic), e.g. «Ты выпустил 6 из 12 фич, отдал AI 5 задач, проверил 4 и закрыл все проблемы.» (You shipped 6 of 12 features, gave AI 5 tasks, reviewed 4 and closed all issues.) No judgement words.
+1. **Header:** a deterministic release summary distinguishes a clean check, accepted risks, findings and an unchecked release. A saved run carries the plan and the preflight state. Browser measurements are available when the visitor reaches the finale with the original in-memory Day 5 report. A restored finale without the report can direct the visitor back to Day 5 for a fresh measurement.
 2. **«Что ушло в релиз»** (What went into the release): the final preview at full size, non-interactive, with a phone/desktop toggle. Plus a list of shipped features, applied layers and known issues (accepted risks).
-3. **«Твоя неделя / Моя неделя»** (Your week / My week):
-   - **Hours chart:** two horizontal stacked bars (Сборка / Ревью / Качество / Исправления, i.e. build / review / quality / fixes). The visitor's bar shows **simulated hours**, labelled `МОДЕЛЬ`. Mine shows **actual recorded time** from the worklog (§0.1), labelled `РЕАЛЬНО`, with an explicit note that the units differ: «у тебя — модельные часы, у меня — записанное время» (yours are model hours, mine are recorded time). The worklog-phase → bar-category mapping lives in `src/content/evidence.ts`.
+3. **«Ваша неделя / Моя неделя»** (Your week / My week):
+   - **Hours chart:** two horizontal stacked bars use the same scale and categories (Сборка / Ревью / Качество / Исправления). Both are labelled `МОДЕЛЬ`. The owner's approved mapping is 25.5 h (8 / 3.5 / 14 / 0, D-045). A separate `РЕАЛЬНО` row gives worklog time availability (§0.1). On the recruiter path the comparison shows the owner's modeled week and the recorded-time disclosure.
    - **Decision diff:** for each optional feature, a row «Ты: оставил/вырезал · Я: оставил/вырезал — причина» (You: kept/cut · Me: kept/cut — reason), with the real reason from `DECISIONS.md` and a link to evidence. Rows where we differ come first.
    - **«Мои ошибки за неделю»** (My mistakes this week): 2–4 real entries (AI errors *and* my own mistakes) from the worklog.
 4. **Three reason cards:** each has the reason title and a 1–2 sentence link to what the visitor just did (templated from their state, e.g. "You cut 4 features on Day 1 — that is exactly …"), plus a link to the supporting real evidence.
@@ -335,6 +331,7 @@ Required content:
    - «AI_WORKLOG.md»;
    - «Скопировать ссылку на свою неделю» (Copy the link to your week; uses the Clipboard API, falls back to a selectable text field);
    - «Пройти заново» (Start over).
+6. **Author's note:** place the approved Russian message beside the contact options. The final thank-you reflects whether the visitor completed the journey or came through the recruiter shortcut.
 
 ### 3.9 AI Workflow (`#/workflow`)
 

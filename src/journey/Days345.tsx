@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch } from 'react';
 import { Provenance } from '../components/Provenance';
 import { COPY } from '../content/copy.ru';
-import { decisionCopy as copy } from '../content/decisionsCopy.ru';
+import { decisionCopy as copy, layerBefore } from '../content/decisionsCopy.ru';
 import {
   FEATURES,
   FEATURE_BY_ID,
@@ -65,7 +65,7 @@ export function Day3Decisions({ state, dispatch }: DecisionsProps) {
             : budgetReason(aiFailure.reviewHours, left);
           const reasonId = 'review-budget-' + id;
           return (
-            <article key={id} className={styles.card}>
+            <article key={id} className={styles.card} data-reviewed={reviewed}>
               <div className={styles.row}>
                 <h3>{title}</h3>
                 <Provenance kind="model" />
@@ -129,10 +129,6 @@ export function Day4Decisions({ state, dispatch }: DecisionsProps) {
   return (
     <div className={styles.group}>
       <div className={styles.card}>
-        <p>
-          Выберите, во что вложить оставшиеся часы. Посмотрите, как меняется
-          превью. Риски от пропущенных слоёв видны в проверке перед релизом.
-        </p>
         <div className={styles.row}>
           <p>
             <strong>Доступно {copy.hours(Math.max(0, left))}</strong> · на
@@ -149,7 +145,13 @@ export function Day4Decisions({ state, dispatch }: DecisionsProps) {
         const reason = enabled ? '' : budgetReason(hours, left);
         const reasonId = 'layer-budget-' + id;
         return (
-          <article key={id} className={styles.card}>
+          <article
+            key={id}
+            className={styles.card}
+            data-layer-choice={
+              enabled ? 'enabled' : reason ? 'unavailable' : 'available'
+            }
+          >
             <label className={styles.toggle}>
               <input
                 type="checkbox"
@@ -161,14 +163,23 @@ export function Day4Decisions({ state, dispatch }: DecisionsProps) {
                   setFeedback(
                     enabled
                       ? `Слой «${title}» выключен. Освободилось ${copy.hours(hours)}.`
-                      : `Слой «${title}» добавлен. ${summary}`,
+                      : `Слой «${title}» включён. Остаток: ${copy.hours(left)} → ${copy.hours(left - hours)}.`,
                   );
                 }}
               />
               <span className={styles.toggleIndicator} aria-hidden="true" />
               {title} · +{copy.hours(hours)}
             </label>
-            <p>{summary}</p>
+            <div className={styles.layerEffect}>
+              <p data-current={!enabled}>
+                <strong>{enabled ? 'Если снять' : 'Сейчас без слоя'}</strong>
+                {layerBefore[id]}
+              </p>
+              <p data-current={enabled}>
+                <strong>{enabled ? 'Сейчас со слоем' : 'Если включить'}</strong>
+                {summary}
+              </p>
+            </div>
             {reason && (
               <p id={reasonId} className={styles.reason}>
                 {reason}
@@ -408,7 +419,9 @@ export function Day5Decisions({
   state,
   dispatch,
   onRelease,
-}: DecisionsProps & { onRelease: () => void }) {
+}: DecisionsProps & {
+  onRelease: (findings?: readonly PreflightFinding[]) => void;
+}) {
   const preflight = usePreflightResult({ state, dispatch });
   const left = hoursLeft(state);
   const [confirmation, setConfirmation] = useState(false);
@@ -423,7 +436,7 @@ export function Day5Decisions({
     snapshotId: number;
     keys: string[];
   }>();
-  const findings = preflight.result?.findings;
+  const findings = preflight.result?.findings ?? undefined;
   const localAccepted =
     unexpectedAccepted?.snapshotId === preflight.snapshotId
       ? unexpectedAccepted.keys
@@ -437,6 +450,9 @@ export function Day5Decisions({
     ? findings.filter((finding) => !isAccepted(finding)).length
     : forecast.filter(({ status }) => status === 'open').length;
   const findingTotal = findings?.length ?? forecast.length;
+  const acceptedTotal = findingTotal - unresolved;
+  const measuredTotal =
+    findings?.filter(({ detection }) => detection !== 'rule').length ?? 0;
   const fixesOutOfBudget = findings?.some(
     (finding) =>
       finding.detection !== 'unexpected' &&
@@ -463,7 +479,7 @@ export function Day5Decisions({
 
   function release() {
     if (unresolved > 0) setConfirmation(true);
-    else onRelease();
+    else onRelease(findings);
   }
 
   function accept(finding: PreflightFinding) {
@@ -485,10 +501,69 @@ export function Day5Decisions({
     dispatch(action);
   }
 
+  const summary = (
+    <div
+      className={styles.releaseReport}
+      role="group"
+      aria-label={findings ? copy.report : copy.forecastTitle}
+    >
+      {findings ? (
+        <dl className={styles.findingMetrics}>
+          <div>
+            <dt>{copy.totalLabel}</dt>
+            <dd>{findingTotal}</dd>
+          </div>
+          <div>
+            <dt>{copy.measuredCountLabel}</dt>
+            <dd>{measuredTotal}</dd>
+          </div>
+          <div>
+            <dt>{copy.ruleCountLabel}</dt>
+            <dd>{findingTotal - measuredTotal}</dd>
+          </div>
+        </dl>
+      ) : (
+        <div className={styles.row}>
+          <p>
+            <strong>
+              {copy.forecastCountLabel} · {findingTotal}
+            </strong>
+          </p>
+          <Provenance kind="model" />
+        </div>
+      )}
+      <dl className={styles.findingStatuses}>
+        <div>
+          <dt>
+            {findings ? copy.openCountLabel : 'Открытые риски по прогнозу'}
+          </dt>
+          <dd>{unresolved}</dd>
+        </div>
+        <div>
+          <dt>{copy.acceptedCountLabel}</dt>
+          <dd>{acceptedTotal}</dd>
+        </div>
+      </dl>
+      <p className={styles.muted}>
+        <strong>
+          {copy.defectsCountLabel} · {activeDefects(state).length}.
+        </strong>{' '}
+        {copy.countsGuide}
+      </p>
+      <p id="release-summary">
+        {findings
+          ? copy.resultStatus(unresolved, acceptedTotal)
+          : state.preflightRun
+            ? copy.restoredCheck
+            : copy.unchecked}
+      </p>
+    </div>
+  );
+
   return (
     <div className={styles.group}>
       <div className={styles.card}>
-        <p>{copy.releaseGuide}</p>
+        <p>Пять замеров интерфейса и семь правил модели. {copy.recheck}</p>
         <div className={styles.actions}>
           <button
             type="button"
@@ -518,11 +593,13 @@ export function Day5Decisions({
           {copy.failed}
         </p>
       )}
+      {!findings && summary}
       {findings && (
         <section className={styles.group} aria-labelledby="preflight-results">
           <h2 id="preflight-results" ref={resultHeading} tabIndex={-1}>
             {copy.resultHeading}
           </h2>
+          {summary}
           {CHECK_GROUPS.map(({ id, title, guide, label, checks }) => (
             <section
               className={styles.checkGroup}
@@ -592,30 +669,6 @@ export function Day5Decisions({
           </div>
         </div>
       )}
-      <div className={styles.card} id="release-summary">
-        <div className={styles.row}>
-          <p>
-            <strong>
-              Дефектов функций в превью: {activeDefects(state).length}
-            </strong>
-          </p>
-          <p>
-            <strong>
-              {findings ? 'Находок всего' : 'Находок по прогнозу'}:{' '}
-              {findingTotal}
-            </strong>
-          </p>
-        </div>
-        <p className={styles.muted}>{copy.countsGuide}</p>
-        {findings ? (
-          <p>
-            Открыто: {unresolved} · принято: {findingTotal - unresolved}.{' '}
-            {copy.recheck}
-          </p>
-        ) : (
-          <p>{state.preflightRun ? copy.restoredCheck : copy.unchecked}</p>
-        )}
-      </div>
       {isConfirming ? (
         <div className={styles.card}>
           <p role="status">
@@ -628,7 +681,7 @@ export function Day5Decisions({
               type="button"
               className="button"
               ref={confirmButton}
-              onClick={onRelease}
+              onClick={() => onRelease(findings)}
             >
               {copy.confirmShip}
             </button>
