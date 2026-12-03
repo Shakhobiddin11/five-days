@@ -59,7 +59,10 @@ export function Day3Decisions({
   const exitNote = !allowed
     ? plan.gate
     : undecided.length > 0
-      ? plan.exitRisk(undecided.length)
+      ? plan.exitRisk(
+          undecided.length,
+          undecided.some(({ id }) => !state.fixedDefects.includes(id)),
+        )
       : undefined;
   const blocked =
     (hasFeaturedReview &&
@@ -127,7 +130,11 @@ export function Day3Decisions({
                 размер.
               </>
             ) : state.featuredReview === 'skipped' ? (
-              'Ревью пропущено. Риск останется в макете.'
+              state.fixedDefects.includes('journey') ? (
+                'Ревью пропущено. Исправление уже учтено в макете.'
+              ) : (
+                'Ревью пропущено. Риск останется в макете.'
+              )
             ) : (
               'Выберите, выделять ли часы на проверку.'
             )}

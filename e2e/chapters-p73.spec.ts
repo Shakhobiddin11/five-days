@@ -191,6 +191,11 @@ test('the protected ruler offers exact clipped values without changing its segme
   await expect(dialog.getByText('1 ч', { exact: true })).toHaveCount(2);
   await page.keyboard.press('Escape');
   await expect(breakdown).toBeFocused();
+  const caption = track.locator('..').locator('figcaption');
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect(breakdown).toHaveCount(0);
+  await expect(caption).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 568 });
   await breakdown.click();
   await page.setViewportSize({ width: 1366, height: 768 });
   await expect(
@@ -200,7 +205,7 @@ test('the protected ruler offers exact clipped values without changing its segme
   await expect(dialog.getByText('1 ч', { exact: true })).toHaveCount(2);
   await page.keyboard.press('Escape');
   await expect(breakdown).toHaveCount(0);
-  await expect(track.locator('..').locator('figcaption')).toBeFocused();
+  await expect(caption).toBeFocused();
 });
 
 test('chapter 2: handing work to AI moves the card and marks the block', async ({
@@ -257,7 +262,9 @@ test('the whole week reaches the recap without horizontal scroll', async ({
   await noHorizontalScroll(page);
 
   await button(page, /^Мобильная адаптация /).click();
-  await expect(page.getByText('Сравнение · Мобильная адаптация')).toBeVisible();
+  const layerCaption = page.getByText('Сравнение · Мобильная адаптация');
+  await expect(layerCaption).toBeVisible();
+  expect((await layerCaption.boundingBox())!.width).toBeGreaterThan(50);
   await expect(page.locator('figure[data-mode="side"]')).toBeVisible();
   await layerToggle(page, 'mobile', 'Добавить').click();
   await expect(

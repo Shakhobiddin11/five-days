@@ -56,7 +56,11 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
     previousPhase.current = phase;
     if (!changed) window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
-    if (changed) heading.current?.scrollIntoView({ block: 'start' });
+    if (changed) {
+      heading.current?.scrollIntoView({
+        block: phase === 'proof' ? 'start' : 'end',
+      });
+    }
   }, [phase]);
   useEffect(() => {
     if (revealed) revealHeading.current?.focus();

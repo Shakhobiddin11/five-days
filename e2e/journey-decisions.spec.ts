@@ -454,7 +454,7 @@ test('mixed AI reviews are visible and optional, and the next task and browser h
     threeStory.plan.decisionCount(2, 2),
   );
   await expect(nextAfterReview(page)).toHaveAccessibleDescription(
-    threeStory.plan.exitRisk(2),
+    threeStory.plan.exitRisk(2, true),
   );
   const core = FEATURE_BY_ID.core;
   await plan
@@ -477,7 +477,7 @@ test('mixed AI reviews are visible and optional, and the next task and browser h
     threeStory.plan.decisionCount(1, 2),
   );
   await expect(nextAfterReview(page)).toHaveAccessibleDescription(
-    threeStory.plan.exitRisk(1),
+    threeStory.plan.exitRisk(1, true),
   );
   await nextAfterReview(page).click();
   await expect(page).toHaveURL(/#\/day\/4\?/);
@@ -489,6 +489,26 @@ test('mixed AI reviews are visible and optional, and the next task and browser h
   await page.reload();
   await expect(review).toBeChecked();
   await expect(nextAfterReview(page)).toBeEnabled();
+
+  await page.goto(
+    route(3, {
+      ...runAt(page),
+      step: 'day3',
+      furthest: 'day5',
+      fixedDefects: ['workflow'],
+    }),
+  );
+  await expect(nextAfterReview(page)).toHaveAccessibleDescription(
+    threeStory.plan.exitRisk(1, false),
+  );
+  await plan
+    .getByRole('button', {
+      name: threeStory.plan.nextTask(FEATURE_BY_ID.workflow.title),
+    })
+    .click();
+  await expect(
+    page.locator('[data-stage-note="Исправление учтено"]').first(),
+  ).toBeVisible();
 });
 
 test('an unaffordable featured review still has a visible route to Chapter 4', async ({
@@ -706,6 +726,23 @@ for (const height of [650, 651]) {
     });
     expect(centerIsVisible).toBe(true);
     expect(runAt(page).layers).toEqual([]);
+    await page
+      .getByRole('button', { name: PROOF_FOUR.reveal, exact: true })
+      .click();
+    await page
+      .getByRole('button', { name: 'Изменить отделку', exact: true })
+      .click();
+    const polish = page.getByRole('heading', { name: POLISH.title });
+    await expect(polish).toBeFocused();
+    await expect(polish).toBeInViewport({ ratio: 1 });
+    expect(
+      await polish.evaluate((heading) => {
+        const { x, y, width, height } = heading.getBoundingClientRect();
+        return heading.contains(
+          document.elementFromPoint(x + width / 2, y + height / 2),
+        );
+      }),
+    ).toBe(true);
   });
 }
 

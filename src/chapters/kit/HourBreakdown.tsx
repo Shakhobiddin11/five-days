@@ -1,4 +1,10 @@
-import { useId, useRef, useState, type RefObject } from 'react';
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import ruler from './HourRuler.module.css';
 
 export function HourBreakdown({
@@ -20,8 +26,15 @@ export function HourBreakdown({
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const [triggerFocused, setTriggerFocused] = useState(false);
 
-  if (!available && !open) return null;
+  useLayoutEffect(() => {
+    if (!available && !open && triggerFocused) {
+      fallbackFocus?.current?.focus({ preventScroll: true });
+    }
+  }, [available, fallbackFocus, open, triggerFocused]);
+
+  if (!available && !open && !triggerFocused) return null;
 
   return (
     <>
@@ -30,6 +43,8 @@ export function HourBreakdown({
         type="button"
         className={`${ruler.detailsButton} ${buttonClass ?? ''}`}
         aria-haspopup="dialog"
+        onFocus={() => setTriggerFocused(true)}
+        onBlur={() => setTriggerFocused(false)}
         onClick={() => {
           dialog.current?.showModal();
           setOpen(true);

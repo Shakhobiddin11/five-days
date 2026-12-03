@@ -37,6 +37,7 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
     focus === 'journey' && featuredReview
       ? state.featuredReview === 'found'
       : state.reviewed.includes(focus);
+  const repaired = state.fixedDefects.includes(focus);
 
   useLayoutEffect(() => {
     if (!changedBeat.current) {
@@ -135,12 +136,14 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
                 ? [
                     {
                       block: feature.previewBlock,
-                      tone: checked ? 'fix' : 'risk',
+                      tone: checked || repaired ? 'fix' : 'risk',
                       text: checked
                         ? 'Ревью учтено'
-                        : focus === 'journey'
-                          ? 'Риск · маленькие кнопки'
-                          : 'Риск без проверки',
+                        : repaired
+                          ? 'Исправление учтено'
+                          : focus === 'journey'
+                            ? 'Риск · маленькие кнопки'
+                            : 'Риск без проверки',
                     },
                   ]
                 : []
