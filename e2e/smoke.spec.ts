@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
 import { JOURNAL, OPENING, RULER } from '../src/p73/story.ru';
+import { threeStory } from '../src/chapters/story/three.ru';
 import { TEAM } from '../src/chapters/story/two.ru';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
@@ -237,9 +238,17 @@ const journeyRoutes = [
     const day = index + 1;
     return [
       saved('/day/' + day, { ...ALL_AI_NO_REVIEW, step: STEP_IDS[day]! }),
-      heading,
+      day === 3 ? threeStory.plan.heading : heading,
     ] as const;
   }),
+  [
+    saved('/day/3', {
+      ...ALL_AI_NO_REVIEW,
+      step: 'day3',
+      featuredReview: 'pending',
+    }),
+    chapterHeadings[2],
+  ],
 ] as const;
 
 const outcomeRoutes = [
