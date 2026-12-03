@@ -1105,3 +1105,72 @@ tokens: { input: null, output: null, total: null, source: unavailable }
 commits: ["01429f4", "8948388"]
 provenance: real
 ```
+
+```worklog
+id: s-2026-12-03-70
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: polish
+actor: codex
+model: null
+extensions: []
+task: "Проверить понятность первого действия в локальном прототипе P7.3."
+context: "Прототип открытия и Дня 1 использовал данные и код кандидата 118b299. Он работал на отдельном локальном маршруте."
+prompt: null
+promptFile: null
+key: false
+outcome: "Посетитель мог убрать и вернуть AI-чат, сразу увидеть изменение макета и минимум сборки 17 → 14 модельных часов. План сохранялся в ссылке и открывался в Дне 2 проверенного кандидата."
+aiErrors: null
+myChanges: null
+verification: ["5 проверок Chromium: отмена, восстановление из URL, клавиатура, уменьшенное движение и короткий путь к разбору. На 320 × 568 и 375 × 812 действие и результат видны без прокрутки.", "[Оценка владельца двух прототипов](docs/prompts/p73-owner-approval.md)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```
+
+```worklog
+id: s-2026-12-03-71
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: polish
+actor: claude-code
+model: "Claude Opus 5.5"
+extensions: []
+task: "Предложить творческое направление P7.3 и собрать интерактивный прототип."
+context: "Независимый прототип на основе 118b299."
+prompt: null
+promptFile: null
+key: false
+outcome: "Claude Code предложил «Гранки»: посетитель формирует один и тот же продукт через пять глав. В прототипе вступления и первой главы блоки появлялись по мере действий, линейка отражала модельный бюджет, а решение автора раскрывалось рядом с планом посетителя."
+aiErrors: null
+myChanges: null
+verification: ["[Прототип и предложение Claude Code](https://github.com/Shakhobiddin11/five-days/tree/676dd1642a54730d4586e14848fe2df59028bc22/docs/p73)", "[Оценка владельца двух прототипов](docs/prompts/p73-owner-approval.md)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: ["676dd16"]
+provenance: real
+```
+
+```worklog
+id: s-2026-12-03-72
+date: 2026-12-03
+durationMin: null
+estimated: false
+phase: polish
+actor: me
+model: null
+extensions: []
+task: "Лично проверить прототипы и выбрать направление P7.3."
+context: "Владелец сам исследовал P7.2 и оба прототипа. Оценки отражают его личное восприятие этих версий."
+prompt: "Указания владельца по полному прохождению P7.3."
+promptFile: "docs/prompts/p73-owner-approval.md"
+key: false
+outcome: "Владелец утвердил «Гранки» Claude Code как основу и попросил перенести из прототипа Codex видимые последствия, расчёт бюджета и обратимые действия. Поручил показать реальную ошибку до кода и яснее объяснить роль проверки в выпуске. Разрешил реализацию в отдельных ветках."
+aiErrors: null
+myChanges: null
+verification: ["[Утверждённое направление и наблюдения владельца](docs/prompts/p73-owner-approval.md)"]
+tokens: { input: null, output: null, total: null, source: unavailable }
+commits: []
+provenance: real
+```

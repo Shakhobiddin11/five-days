@@ -1,0 +1,27 @@
+.disclosure {
+  border-block: 1px solid var(--rule);
+}
+
+.disclosure > summary {
+  min-block-size: 44px;
+  padding: 11px 6px;
+  font-weight: 690;
+  cursor: pointer;
+}
+
+.disclosure[open] > summary {
+  margin-block-end: 8px;
+}
+
+.reviewDecision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  border-inline-start: 2px solid var(--signal-ink);
+  padding-inline-start: var(--space-3);
+}
+
+.reviewDecision > p {
+  max-inline-size: 38rem;
+}

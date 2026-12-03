@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { runHashChange } from '../src/app/router';
 import { decodeRunQuery } from '../src/app/runUrl';
+import { MANDATORY_FEATURE_IDS } from '../src/content/scenario.ru';
 
 const startLabel = 'Пройти симуляцию';
 const projectLabel = 'Сразу к разбору проекта';
@@ -80,10 +81,16 @@ test('intro actions fit above the fold at target widths', async ({
   }
 });
 
-test('the simulation entry opens Day 1', async ({ page }) => {
+test('the simulation entry opens Day 1 with the required scope only', async ({
+  page,
+}) => {
   await page.goto('/#/');
   await page.getByRole('button', { name: startLabel }).click();
   await expect(page).toHaveURL(/#\/day\/1\?/);
+  const { state } = decodeRunQuery(
+    new URL(page.url()).hash.split('?')[1] ?? '',
+  );
+  expect(state.kept).toEqual(MANDATORY_FEATURE_IDS);
 });
 
 test('the recruiter shortcut opens the project finale without a release transition', async ({

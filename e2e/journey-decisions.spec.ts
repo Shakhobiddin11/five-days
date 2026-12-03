@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { withRunQuery } from '../src/app/runUrl';
+import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
 import { FEATURED_CASE } from '../src/content/featuredCase.ru';
@@ -81,7 +81,26 @@ test('the real bug case offers a keyboard hint and focuses the result without co
     featuredReview: 'pending',
   };
   await page.goto(route(3, day3));
+  const original = page.url();
+  const replay = page.locator('[data-back-replay]');
   const hunt = page.getByRole('region', { name: decisionCopy.featured });
+  await expect(hunt).toBeHidden();
+  await replay.getByRole('button', { name: 'Назад в реконструкции' }).click();
+  await expect(replay).toHaveAttribute('data-back-replay', 'loop');
+  await expect(replay.locator('[data-back-replay-screen]')).toHaveAttribute(
+    'data-back-replay-screen',
+    'finale',
+  );
+  await replay
+    .getByRole('button', { name: 'Показать после исправления' })
+    .click();
+  await expect(replay).toHaveAttribute('data-back-replay', 'fixed');
+  await expect(replay.locator('[data-back-replay-screen]')).toHaveAttribute(
+    'data-back-replay-screen',
+    'day5',
+  );
+  await expect(page).toHaveURL(original);
+  await replay.getByRole('button', { name: 'Разобрать код' }).click();
   await expect(hunt.locator('[data-provenance="real"]')).toBeVisible();
   await expect(
     hunt
@@ -169,6 +188,39 @@ test('quality controls update the actual preview and recover model budget', asyn
   await page.keyboard.press('Space');
   await expect(mobile).toBeChecked();
   await expect(preview).toHaveAttribute('data-layer-mobile', 'on');
+});
+
+test('the visual review can be included in the plan without opening code', async ({
+  page,
+}) => {
+  const day3: RunState = {
+    ...ALL_AI_NO_REVIEW,
+    step: 'day3',
+    furthest: 'day3',
+    featuredReview: 'pending',
+  };
+  await page.goto(route(3, day3));
+  const replay = page.locator('[data-back-replay]');
+  await replay.getByRole('button', { name: 'Назад в реконструкции' }).click();
+  await replay
+    .getByRole('button', { name: 'Показать после исправления' })
+    .click();
+  await replay.getByRole('button', { name: /^Учесть ревью/ }).click();
+  await expect(
+    page.getByText('Проверка учтена.', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: decisionCopy.featured }),
+  ).toBeHidden();
+  await expect
+    .poll(() => {
+      const query = new URL(page.url()).hash.split('?')[1] ?? '';
+      return decodeRunQuery(query).state.featuredReview;
+    })
+    .toBe('found');
+  await expect(
+    page.getByRole('button', { name: COPY.next, exact: true }),
+  ).toBeEnabled();
 });
 
 test('release labels both kinds of successful checks and explains unchecked release', async ({

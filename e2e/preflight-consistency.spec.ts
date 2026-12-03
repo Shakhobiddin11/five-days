@@ -31,6 +31,8 @@ test('Day 5 reconciles actual DOM measurements by source and identifies model ru
 
   await page.goto('/#/day/5?' + withRunQuery('', state));
   await page.evaluate(() => document.fonts.ready);
+  const inspectLabel = 'Показать в макете';
+  await expect(page.getByRole('button', { name: inspectLabel })).toHaveCount(0);
   await page.getByRole('button', { name: copy.run, exact: true }).click();
   const results = page.getByRole('region', { name: copy.resultHeading });
   const domRows = results.locator('[data-finding-detection="dom"]');
@@ -49,6 +51,33 @@ test('Day 5 reconciles actual DOM measurements by source and identifies model ru
   await expect(ruleRows.getByText(copy.measured, { exact: true })).toHaveCount(
     0,
   );
+  await expect(
+    ruleRows.getByRole('button', { name: inspectLabel }),
+  ).toHaveCount(0);
+
+  const checkedURL = page.url();
+  const inspection = page.locator('[data-inspection-dialog]');
+  for (const [key, source] of [
+    ['defect:core', 'defect:core'],
+    ['missingLayer:mobile', 'layer:mobile'],
+  ]) {
+    const trigger = results
+      .locator(`[data-finding-key="${key}"]`)
+      .getByRole('button', { name: inspectLabel });
+    await trigger.click();
+    await expect(inspection).toBeVisible();
+    await expect(inspection.locator('[data-inspection-target]')).toHaveCount(1);
+    await expect(
+      inspection.locator('[data-inspection-target]'),
+    ).toHaveAttribute('data-inspection-target', source!);
+    await expect(
+      page.locator('[data-preflight-measurement] [data-inspection-target]'),
+    ).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(inspection).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page).toHaveURL(checkedURL);
+  }
 
   await page.reload();
   await expect(results).toBeVisible();

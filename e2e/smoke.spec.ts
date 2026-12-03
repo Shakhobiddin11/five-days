@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { withRunQuery } from '../src/app/runUrl';
 import { COPY } from '../src/content/copy.ru';
 import { decisionCopy } from '../src/content/decisionsCopy.ru';
+import { FEATURES } from '../src/content/scenario.ru';
 import { finaleCopy } from '../src/finale/finaleCopy.ru';
 import {
   ALL_AI_NO_REVIEW,
@@ -35,6 +36,10 @@ test('Intro → five days → Finale with choice gates and browser history', asy
     name: 'AI-чат с посетителем',
     exact: true,
   });
+  await expect(chat).toHaveAttribute('aria-pressed', 'false');
+  for (const { title } of FEATURES.filter(({ mandatory }) => !mandatory)) {
+    await page.getByRole('button', { name: title, exact: true }).click();
+  }
   await expect(chat).toHaveAttribute('aria-pressed', 'true');
   await chat.click();
   await expect(chat).toHaveAttribute('aria-pressed', 'false');

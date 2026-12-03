@@ -10,7 +10,6 @@ export function routeForStep(step: StepId): Omit<HashRoute, 'query'> {
 }
 
 export function hashForJourneyStep(step: StepId): string {
-  if (step === 'finale') return buildHash('release');
   const { route, params } = routeForStep(step);
   return buildHash(route, params);
 }
@@ -47,6 +46,14 @@ export function resolveJourney(hash: string): {
   }
 
   const state = reducer(run.state, { type: 'GO_TO_STEP', step: requested });
+  if (route === 'release') {
+    const redirect = routeForStep('finale');
+    return {
+      location: { ...redirect, query },
+      run: { ...run, state },
+      redirect,
+    };
+  }
   return { location, run: { ...run, state }, redirect: null };
 }
 

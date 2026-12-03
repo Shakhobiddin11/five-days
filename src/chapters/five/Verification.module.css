@@ -1,0 +1,66 @@
+.inspectionIntro {
+  display: grid;
+  gap: var(--space-3);
+  padding: clamp(14px, 2.5vw, 25px);
+  border-block: 1px solid var(--ink);
+  border-inline-start: 2px solid var(--signal-ink);
+  background: var(--paper-2);
+}
+
+.eyebrow {
+  color: var(--signal-ink);
+  font: 400 var(--text-small) / 1.4 var(--font-mono);
+}
+
+.inspectionIntro h2 {
+  margin: 0;
+  font-size: clamp(1.32rem, 3vw, 2.05rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.inspectionIntro > p:not(.eyebrow) {
+  max-inline-size: 47rem;
+}
+
+.scanStrip {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-block: 8px;
+  border-block: 1px solid var(--rule);
+  font: 400 var(--text-small) / 1.35 var(--font-mono);
+}
+
+.scanStrip span {
+  flex: auto;
+}
+
+.scanStrip::after {
+  position: absolute;
+  inset: auto 0 -1px;
+  block-size: 2px;
+  content: '';
+  background: var(--signal-ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.inspectionIntro[data-inspection-pass='recorded'] .scanStrip::after {
+  transform: scaleX(1);
+  animation: recorded 420ms var(--ease) both;
+}
+
+.inspectionIntro[data-inspection-pass='scanning'] .scanStrip::after {
+  transform: scaleX(0.35);
+}
+
+@keyframes recorded {
+  from {
+    transform: scaleX(0.35);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

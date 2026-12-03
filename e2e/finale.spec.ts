@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { runHashChange } from '../src/app/router';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
 import { AUTHOR } from '../src/content/author.ru';
 import { COPY } from '../src/content/copy.ru';
@@ -33,51 +34,67 @@ function readRun(page: Page) {
   return decodeRunQuery(query);
 }
 
-type SurfaceAnimation = {
-  motion: string;
-  duration: number;
-  frames: Keyframe[];
-  fullscreen: boolean;
-};
+async function observeRelease(page: Page) {
+  await page.addInitScript((runChangeEvent) => {
+    function recordRoute(hash: string) {
+      if (hash.split('?')[0] === '#/release')
+        document.documentElement.dataset.visitedReleaseRoute = 'true';
+    }
+    window.addEventListener(runChangeEvent, () => recordRoute(location.hash));
+    window.addEventListener('hashchange', (event) =>
+      recordRoute(new URL(event.newURL).hash),
+    );
 
-async function observeReleaseAnimation(page: Page) {
-  await page.addInitScript(() => {
-    const animate = HTMLElement.prototype.animate;
-    HTMLElement.prototype.animate = function (frames, options) {
-      if (this.hasAttribute('data-release-surface')) {
-        const { width, height } = this.getBoundingClientRect();
-        document.documentElement.dataset.lastReleaseAnimation = JSON.stringify({
-          motion: this.dataset.releaseMotion,
-          duration: typeof options === 'number' ? options : options?.duration,
-          frames,
-          fullscreen: width === innerWidth && height === innerHeight,
-        });
+    const placeholder = '[data-release-transition], [data-release-surface]';
+    const observer = new MutationObserver((records) => {
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          if (
+            node instanceof Element &&
+            (node.matches(placeholder) || node.querySelector(placeholder))
+          ) {
+            document.documentElement.dataset.renderedReleasePlaceholder =
+              'true';
+          }
+        }
       }
-      return animate.call(this, frames, options);
-    };
-  });
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  }, runHashChange);
 }
 
-async function lastReleaseAnimation(page: Page): Promise<SurfaceAnimation> {
-  const data = await page
-    .locator('html')
-    .getAttribute('data-last-release-animation');
-  expect(data, 'Release surface animation was recorded').not.toBeNull();
-  return JSON.parse(data!) as SurfaceAnimation;
+async function expectInlineReleaseCue(page: Page, animated: boolean) {
+  const cue = page.locator('[data-release-cue]');
+  await expect(cue).toBeVisible();
+  await expect(cue).toHaveAttribute('role', 'status');
+  await expect(cue).toHaveText('Итог симуляции готов');
+  await expect(cue).toHaveCSS('position', 'static');
+  await expect(page.locator('[data-finale-summary]')).toBeVisible();
+  const marker = cue.locator('[aria-hidden="true"]');
+  const animation = await marker.evaluate(
+    (element) => getComputedStyle(element).animationName,
+  );
+  expect(animation !== 'none').toBe(animated);
+  await expect(
+    page.locator('html[data-rendered-release-placeholder]'),
+  ).toHaveCount(0);
+  await expect(page.locator('html[data-visited-release-route]')).toHaveCount(0);
 }
 
 test('a clean journey made through the UI reaches a personalized finale', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await observeReleaseAnimation(page);
+  await observeRelease(page);
   await page.goto('/#/');
   await page.getByRole('button', { name: COPY.start, exact: true }).click();
   const next = page.getByRole('button', { name: COPY.next, exact: true });
   const heading = page.getByRole('heading', { level: 1 });
   await expect(heading).toHaveText(COPY.dayTitles[0]);
-  const cut = FEATURES.filter(({ id }) => !BALANCED_CLEAN.kept.includes(id));
-  for (const { title } of cut) {
+  const additions = FEATURES.filter(
+    ({ id, mandatory }) => !mandatory && BALANCED_CLEAN.kept.includes(id),
+  );
+  for (const { title } of additions) {
     await page.getByRole('button', { name: title, exact: true }).click();
   }
   await next.click();
@@ -88,6 +105,7 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   await next.click();
 
   await expect(heading).toHaveText(COPY.dayTitles[2]);
+  await details(page, 'Разобрать причину в коде').click();
   const featured = page.getByRole('region', { name: decisionCopy.featured });
   await expect(featured.getByText('РЕАЛЬНО', { exact: true })).toBeVisible();
   const simulation = featured.getByRole('complementary', {
@@ -117,6 +135,7 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   const reviews = page.getByRole('checkbox', {
     name: new RegExp('^' + decisionCopy.review),
   });
+  await details(page, decisionCopy.reviewSection).click();
   await expect(reviews).toHaveCount(BALANCED_CLEAN.reviewed.length);
   for (const review of await reviews.all()) await review.check();
   await next.click();
@@ -143,15 +162,7 @@ test('a clean journey made through the UI reaches a personalized finale', async 
   );
   await expect(heading).toHaveText(copy.cleanTitle);
 
-  const animation = await lastReleaseAnimation(page);
-  expect(animation).toMatchObject({
-    motion: 'expand',
-    duration: 700,
-    fullscreen: true,
-  });
-  expect(animation.frames[0]?.transform).toMatch(/^translate\(.+\) scale\(/);
-  expect(animation.frames.at(-1)?.transform).toBe('none');
-  await expect(page.locator('[data-release-transition]')).toHaveCount(0);
+  await expectInlineReleaseCue(page, true);
 
   const summary = page.locator('[data-finale-summary]');
   await expect(summary).toContainText('8 из 12');
@@ -296,7 +307,7 @@ test('a clean journey made through the UI reaches a personalized finale', async 
 test('the shortcut reaches hiring evidence directly and shares the canonical project', async ({
   page,
 }) => {
-  await observeReleaseAnimation(page);
+  await observeRelease(page);
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -311,9 +322,11 @@ test('the shortcut reaches hiring evidence directly and shares the canonical pro
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     copy.projectHeading,
   );
-  await expect(page.locator('html[data-last-release-animation]')).toHaveCount(
-    0,
-  );
+  await expect(page.locator('[data-release-cue]')).toHaveCount(0);
+  await expect(
+    page.locator('html[data-rendered-release-placeholder]'),
+  ).toHaveCount(0);
+  await expect(page.locator('html[data-visited-release-route]')).toHaveCount(0);
   const reasons = page.getByRole('region', { name: copy.reasons });
   await expect(reasons.getByText('РЕАЛЬНО', { exact: true })).toBeVisible();
   for (const { title, description } of copy.reasonsList) {
@@ -475,31 +488,60 @@ test('copies a canonical result link and offers a selected fallback when clipboa
   ).toHaveAttribute('inert', '');
 });
 
-test('a direct reduced-motion release crossfades and replaces its history entry', async ({
+test('a legacy release link opens the finale and replaces its history entry', async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await observeReleaseAnimation(page);
+  await observeRelease(page);
   await page.goto('/#/');
   const state = reducer(BALANCED_CLEAN, { type: 'RELEASE' });
-  await page.goto('/' + runHash('release', state));
-  await expect(page).toHaveURL((url) => url.hash === runHash('finale', state));
+  const query = 'source=legacy&other=%2f';
+  const finale = runHash('finale', state, query);
+  await page.goto('/' + runHash('release', state, query));
+  await expect(page).toHaveURL((url) => url.hash === finale);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     copy.uncheckedTitle,
   );
-  const { motion, duration, frames } = await lastReleaseAnimation(page);
-  expect({ motion, duration }).toEqual({ motion: 'fade', duration: 200 });
-  expect(
-    frames.map(({ opacity, transform }) => ({ opacity, transform })),
-  ).toEqual([
-    { opacity: 0, transform: undefined },
-    { opacity: 1, transform: undefined },
-  ]);
+  await expect(page.locator('[data-release-cue]')).toHaveCount(0);
+  await expect(
+    page.locator('html[data-rendered-release-placeholder]'),
+  ).toHaveCount(0);
   await page.goBack();
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     COPY.introHeadline,
   );
+  await page.goForward();
+  await expect(page).toHaveURL((url) => url.hash === finale);
+});
+
+test('a reduced-motion release shows the result once after rapid activation', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await observeRelease(page);
+  const day = '#/day/5?' + withRunQuery('', BALANCED_CLEAN);
+  await page.goto('/' + day);
+  const length = await page.evaluate(() => history.length);
+  await page.getByRole('button', { name: COPY.ship, exact: true }).dblclick();
+  const released = reducer(BALANCED_CLEAN, { type: 'RELEASE' });
+  const finale = runHash('finale', released);
+  await expect(page).toHaveURL((url) => url.hash === finale);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    copy.uncheckedTitle,
+  );
+  await expectInlineReleaseCue(page, false);
+  expect(await page.evaluate(() => history.length)).toBe(length + 1);
+  await page.goBack();
+  await expect(page).toHaveURL((url) => url.hash === day);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    COPY.dayTitles[4],
+  );
+  await page.goForward();
+  await expect(page).toHaveURL((url) => url.hash === finale);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    copy.uncheckedTitle,
+  );
+  await expect(page.locator('[data-release-cue]')).toHaveCount(0);
 });
 
 test('a checked risky release reports the live measurements and refreshes them after a fix', async ({
