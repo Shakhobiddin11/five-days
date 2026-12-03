@@ -228,36 +228,26 @@ const outcomeRoutes = [
 ] as const;
 
 async function checkTargets(page: Page) {
-  // Sample the settled controls after finite entry motion. A transform can
-  // temporarily shrink a target's client rect by a fraction of a CSS pixel.
-  // View-timeline animations advance as the page scrolls.
-  await page.evaluate(async () => {
-    await Promise.allSettled(
-      document
-        .getAnimations()
-        .filter(
-          (animation) =>
-            animation.timeline === document.timeline &&
-            animation.playState === 'running' &&
-            Number.isFinite(animation.effect?.getComputedTiming().endTime),
-        )
-        .map((animation) => animation.finished),
-    );
-  });
   const controls = page.locator(
     ':is(button, a, summary, label:has(input)):visible:not([data-preview] *)',
   );
-  const boxes = await controls.evaluateAll((elements) =>
-    elements.map((control) => {
-      const { width, height } = control.getBoundingClientRect();
-      const label = control.getAttribute('aria-label') ?? control.textContent;
-      return { width, height, label };
-    }),
-  );
-  for (const { width, height, label } of boxes) {
-    expect(width, label ?? 'control width').toBeGreaterThanOrEqual(44);
-    expect(height, label ?? 'control height').toBeGreaterThanOrEqual(44);
-  }
+  await expect(controls.first()).toBeVisible();
+  // Measure the rendered targets as entrance transforms settle. Scroll-
+  // driven animations can remain unfinished when the visitor is at rest.
+  await expect
+    .poll(() =>
+      controls.evaluateAll((elements) =>
+        elements
+          .map((control) => {
+            const { width, height } = control.getBoundingClientRect();
+            const label =
+              control.getAttribute('aria-label') ?? control.textContent;
+            return { width, height, label };
+          })
+          .filter(({ width, height }) => width < 44 || height < 44),
+      ),
+    )
+    .toEqual([]);
 }
 
 for (const width of [320, 375]) {
