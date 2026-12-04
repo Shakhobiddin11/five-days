@@ -36,6 +36,10 @@ export function Wipe({
   mode = 'wipe',
   edge,
   current,
+  show,
+  onSideChange,
+  position,
+  onPositionChange,
 }: {
   before: PreviewState;
   after: PreviewState;
@@ -54,16 +58,17 @@ export function Wipe({
   edge?: ReactNode;
   /** The side that matches the visitor's release now. */
   current: 'before' | 'after';
+  show: 'before' | 'after';
+  onSideChange: (side: 'before' | 'after') => void;
+  position: number;
+  onPositionChange: (position: number) => void;
 }) {
-  const [at, setAt] = useState(50);
-  const [show, setShow] = useState<'before' | 'after'>(current);
   const [stamp, setStamp] = useState(0);
   const [seen, setSeen] = useState(current);
   // A decision was made: show the page it produced, and stamp it.
   // (Adjusting state while rendering, not in an effect.)
   if (seen !== current) {
     setSeen(current);
-    setShow(current);
     if (current === 'after') setStamp((n) => n + 1);
   }
   const id = useId();
@@ -127,14 +132,20 @@ export function Wipe({
 
   if (mode === 'side')
     return (
-      <figure className={styles.wipe} data-mode="side" data-current={current}>
+      <figure
+        className={styles.wipe}
+        data-mode="side"
+        data-current={current}
+        data-block={focusBlock}
+      >
         <div className={styles.switch} role="group" aria-label={labels.switch}>
           {(['before', 'after'] as const).map((side) => (
             <button
               key={side}
               type="button"
+              data-comparison-control={side}
               aria-pressed={show === side}
-              onClick={() => setShow(side)}
+              onClick={() => onSideChange(side)}
             >
               {labels[side]}
               {current === side && (
@@ -178,11 +189,16 @@ export function Wipe({
     );
 
   return (
-    <figure className={styles.wipe} data-mode="wipe" data-current={current}>
+    <figure
+      className={styles.wipe}
+      data-mode="wipe"
+      data-current={current}
+      data-block={focusBlock}
+    >
       <div
         className={styles.wipeWindow}
         ref={viewport}
-        style={{ '--at': `${at}%` } as CSSProperties}
+        style={{ '--at': `${position}%` } as CSSProperties}
         aria-hidden="true"
       >
         <div className={styles.wipeLayer}>
@@ -209,14 +225,15 @@ export function Wipe({
         </label>
         <input
           id={id}
+          data-comparison-control="wipe"
           type="range"
           min={0}
           max={100}
           step={5}
-          value={at}
-          onChange={(e) => setAt(Number(e.target.value))}
+          value={position}
+          onChange={(event) => onPositionChange(Number(event.target.value))}
           className={styles.handle}
-          aria-valuetext={`${100 - at}% со слоем`}
+          aria-valuetext={`${100 - position}% со слоем`}
         />
         <span>
           {mark('after')}

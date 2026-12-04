@@ -1,11 +1,5 @@
 /* Chapter 4: before/after on the product, one layer at a time. */
 
-@media (min-width: 1024px) and (max-height: 720px) {
-  div.chapter[data-pinned] > [data-chapter-product] {
-    position: static;
-  }
-}
-
 .demoBar {
   display: flex;
   flex-wrap: wrap;
@@ -321,7 +315,7 @@
 
 .message {
   grid-column: 1 / -1;
-  margin: 0 var(--space-3) var(--space-3);
+  margin: 0 var(--space-3) var(--space-3) calc(3.25rem + var(--space-5));
   font-size: var(--text-small);
   color: var(--ink-2);
 }
@@ -329,10 +323,6 @@
 .message:empty {
   position: absolute;
   margin: 0;
-}
-
-.decide :global(.button) {
-  margin-left: auto;
 }
 
 /* ---------- The visitor's release, next to the demonstration ---------- */
@@ -374,8 +364,7 @@
 }
 
 .releaseChips li[data-focus='true'] {
-  outline: 2px solid var(--signal);
-  outline-offset: 1px;
+  box-shadow: inset 0 -3px 0 var(--signal);
 }
 
 .releaseNone {
@@ -586,23 +575,293 @@
 @media (max-width: 1023px) {
   .release,
   .look,
-  .demoNote {
+  [data-chapter-product] .demoNote {
     display: none;
   }
 }
 
-/* Phones: the total and the way on share one row. */
+/* ---------- P7.6: looking vs deciding ---------- */
+
+/* Column heads: the left of a row is for looking, the right for deciding. */
+.cols {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-2) var(--space-1) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* «Сравнить →» on every row; the row on show says so in signal. */
+.inspect {
+  justify-self: start;
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono) !important;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.inspect::after {
+  content: ' →';
+}
+
+.layerPick:hover .inspect {
+  color: var(--ink);
+}
+
+.layer[data-focus='true'] .inspect {
+  color: var(--signal-ink) !important;
+}
+
+@media (max-width: 1023px) {
+  .inspect::after {
+    content: ' ↑';
+  }
+}
+
 @media (max-width: 599px) {
+  .inspect::after {
+    content: ' ↓';
+  }
+  .layer[data-focus='true'] .inspect::after {
+    content: '';
+  }
+  .cols span:last-child {
+    display: none;
+  }
+}
+
+.decision {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  margin-right: var(--space-2);
+}
+
+.decision .layerToggle {
+  margin-right: 0;
+}
+
+/* Not affordable now: still reachable (a tap explains why), but it reads
+   as out of reach before anyone taps it. */
+.short {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  color: var(--signal-ink);
+}
+
+.decision:has(.short) .layerToggle {
+  border-style: dashed;
+  color: var(--ink-2);
+}
+
+@media (max-width: 599px) {
+  .decision {
+    justify-items: start;
+    margin: 0 var(--space-3) var(--space-3) calc(3.25rem + var(--space-5));
+  }
+  .decision .layerToggle {
+    margin: 0;
+  }
+}
+
+/* The affected part of the page, outlined on both sides of the comparison.
+   The preview is scaled, so the line is divided by the scale. */
+.layer .wipe[data-block='hero'] [data-preview-block='hero'],
+.layer .wipe[data-block='journey'] [data-preview-block='journey'],
+.layer .wipe[data-block='footer'] [data-preview-block='footer'] {
+  outline: calc(2px / var(--preview-scale, 1)) dashed var(--signal);
+  outline-offset: calc(4px / var(--preview-scale, 1));
+}
+
+.compare {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-chapter-product] .compare {
+  gap: inherit;
+}
+
+/* Phones: the comparison opens inside the row it explains, tall enough to
+   see the change; only the hours stay pinned. */
+@media (max-width: 599px) {
+  .layer .compare {
+    grid-column: 1 / -1;
+    order: 2;
+    padding: 0 var(--space-3) var(--space-3);
+    --stage-h: min(46svh, 400px);
+    gap: var(--space-2);
+  }
+  /* Look first, then decide right under what was seen. */
+  .layer[data-focus='true'] .decision {
+    order: 3;
+  }
+  .layer[data-focus='true'] .message {
+    order: 4;
+  }
+  .layer[data-focus='true'] .layerDetail {
+    order: 5;
+  }
+}
+
+@media (max-width: 599px) and (max-height: 730px) {
+  .layer .compare {
+    --stage-h: 40svh;
+  }
+}
+
+/* ---------- Decide: progress, total, the way on ---------- */
+
+.decide {
+  display: grid;
+  gap: var(--space-2) var(--space-4);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-2);
+  background: var(--page-bg, var(--paper));
+  border-top: 1px solid var(--ink);
+}
+
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.tally .total {
+  flex: 1 0 100%;
+}
+
+.pips {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pips li {
+  width: 12px;
+  height: 12px;
+  border: 1.5px dashed var(--ink-2);
+  transition: background-color var(--m-meter) var(--m-ease);
+}
+
+.pips li[data-on='true'] {
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  animation: var(--kf-stamp) var(--m-stamp) var(--m-ease) both;
+}
+
+/* What the last tap cost or gave back. */
+.delta {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: 700;
+  letter-spacing: var(--tracking-mono);
+  color: var(--signal-ink);
+}
+
+.delta[data-sign='plus'] {
+  color: var(--ink);
+}
+
+.decideActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.decideNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.decideNote p {
+  margin: 0;
+}
+
+.decideNote:not(:has(button)) p:empty {
+  display: none;
+}
+
+.undo {
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+@media (min-width: 600px) {
   .decide {
-    flex-wrap: nowrap;
-    padding-block: var(--space-2);
+    display: flex;
+  }
+  .decideNote {
+    flex-basis: 100%;
+  }
+  .pips {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .decideActions {
+    justify-content: stretch;
+  }
+  .decideActions :global(.button) {
+    flex: 1 1 auto;
   }
   .total {
-    flex: 1;
-    min-width: 0;
     font-size: var(--text-small);
   }
-  .decide :global(.button) {
-    flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .delta {
+    animation: delta-out 1800ms var(--m-ease) both;
+  }
+  .wipe[data-block] [data-preview-block] {
+    transition: outline-color 300ms ease-out;
+  }
+}
+
+@keyframes delta-out {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  15%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pips li,
+  .pips li[data-on='true'] {
+    transition: none;
+    animation: none;
   }
 }
