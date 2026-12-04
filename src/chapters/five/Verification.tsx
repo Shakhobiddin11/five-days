@@ -373,7 +373,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
   );
 
   const withoutMeasurements = findings === undefined;
-  const confirmationKey = `${currentPlan}:${state.preflightRun}`;
+  const confirmationKey = `${preflight.snapshotId}:${state.preflightRun}`;
   const isConfirming =
     confirmation === confirmationKey &&
     !preflight.pending &&

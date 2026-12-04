@@ -124,6 +124,14 @@ test('a same-tab saved plan requires its own release confirmation', async ({
   await page.goto('/#/day/5?' + withRunQuery('', BALANCED_CLEAN));
   await expect(confirmation).toHaveCount(0);
   await expect(ship).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(
+    '/#/day/5?' + withRunQuery('', ALL_AI_NO_REVIEW),
+  );
+  await expect(confirmation).toHaveCount(0);
+  await expect(ship).toBeVisible();
+  await page.goForward();
+  await expect(confirmation).toHaveCount(0);
   await ship.click();
   await expect(confirmation).toHaveAttribute(
     'data-release-confirmation',
