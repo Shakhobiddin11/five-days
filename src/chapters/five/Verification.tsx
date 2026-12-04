@@ -272,6 +272,32 @@ const CHECK_GROUPS: readonly {
   },
 ];
 
+function focusDecision(
+  target: HTMLElement | null,
+  through?: HTMLElement | null,
+) {
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  const bounds = target.getBoundingClientRect();
+  const header = document.querySelector('[data-journey-header]');
+  let visibleTop = header?.getBoundingClientRect().bottom ?? 0;
+  const product = target
+    .closest('[data-pinned]')
+    ?.querySelector('[data-chapter-product]');
+  if (product && getComputedStyle(product).position === 'sticky') {
+    const panel = product.getBoundingClientRect();
+    if (bounds.left < panel.right && bounds.right > panel.left) {
+      const stickyTop = Number.parseFloat(getComputedStyle(product).top) || 0;
+      visibleTop = Math.max(visibleTop, stickyTop + panel.height);
+    }
+  }
+  const bottom = through?.getBoundingClientRect().bottom ?? bounds.bottom;
+  const inset = visibleTop + 12;
+  if (bounds.top < inset || bottom > window.innerHeight - 12) {
+    window.scrollBy({ top: bounds.top - inset, behavior: 'instant' });
+  }
+}
+
 export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
@@ -383,17 +409,21 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     heading.current?.focus({ preventScroll: true });
   }, []);
   useEffect(() => {
-    if (isConfirming) confirmButton.current?.focus();
-    else if (wasConfirming.current) releaseButton.current?.focus();
+    if (isConfirming) focusDecision(confirmButton.current);
+    else if (wasConfirming.current && !preflight.pending)
+      focusDecision(releaseButton.current);
     wasConfirming.current = isConfirming;
-  }, [isConfirming]);
+  }, [isConfirming, preflight.pending]);
 
   useEffect(() => {
     if (!focusResults.current) return;
     if (preflight.pending) {
       progressLabel.current?.focus();
     } else if (preflight.result) {
-      (resultHeading.current ?? errorLabel.current)?.focus();
+      focusDecision(
+        resultHeading.current ?? errorLabel.current,
+        releaseButton.current,
+      );
       focusResults.current = false;
     }
   }, [preflight.pending, preflight.result]);
@@ -415,6 +445,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
   }
 
   function ship() {
+    if (preflight.pending) return;
     if (onRelease) onRelease(findings);
     else dispatch({ type: 'RELEASE' });
   }
@@ -435,6 +466,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     const updated = reducer(state, action);
     if (updated === state) return;
     focusResults.current = true;
+    setConfirmation(false);
     setInspection(null);
     setLastFix({ finding, plan: measurementKey(updated), before: state });
     setStageFocus(finding.key);
@@ -442,12 +474,82 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     dispatch(action);
   }
 
+  const releaseDecision = isConfirming ? (
+    <div
+      className={`${styles.card} ${proofStyles.releaseConfirmation}`}
+      data-release-confirmation={withoutMeasurements ? 'unchecked' : 'risks'}
+    >
+      <h2>
+        {withoutMeasurements
+          ? control.confirmWithoutMeasurements
+          : control.confirmWithRisks}
+      </h2>
+      <p role="status">
+        {withoutMeasurements
+          ? unresolved > 0
+            ? copy.confirmUnchecked(unresolved)
+            : control.noForecastRisks
+          : copy.confirm(unresolved)}
+      </p>
+      {withoutMeasurements && <p>{control.uncheckedConsequence}</p>}
+      <div className={styles.actions}>
+        {withoutMeasurements && (
+          <button
+            type="button"
+            className="button"
+            ref={confirmButton}
+            onClick={startCheck}
+          >
+            {control.checkFromConfirmation}
+          </button>
+        )}
+        <button
+          type="button"
+          className={withoutMeasurements ? 'button button-secondary' : 'button'}
+          ref={withoutMeasurements ? undefined : confirmButton}
+          onClick={ship}
+        >
+          {copy.confirmShip}
+        </button>
+        <button
+          type="button"
+          className="button button-secondary"
+          onClick={() => setConfirmation(false)}
+        >
+          {copy.return}
+        </button>
+      </div>
+    </div>
+  ) : (
+    <div className={styles.actions}>
+      <button
+        id="release-action"
+        type="button"
+        className={withoutMeasurements ? 'button button-secondary' : 'button'}
+        ref={releaseButton}
+        aria-describedby="release-summary"
+        disabled={preflight.pending}
+        onClick={release}
+      >
+        {COPY.ship}
+      </button>
+    </div>
+  );
+
   const summary = (
     <div
       className={styles.releaseReport}
       role="group"
       aria-label={findings ? copy.report : copy.forecastTitle}
     >
+      <p className={proofStyles.verdict} id="release-summary">
+        {findings
+          ? copy.resultStatus(unresolved, acceptedTotal)
+          : state.preflightRun
+            ? copy.restoredCheck
+            : copy.unchecked}
+      </p>
+      {releaseDecision}
       {findings ? (
         <dl className={styles.findingMetrics}>
           <div>
@@ -490,13 +592,6 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
           {copy.defectsCountLabel} · {activeDefects(state).length}.
         </strong>{' '}
         {copy.countsGuide}
-      </p>
-      <p id="release-summary">
-        {findings
-          ? copy.resultStatus(unresolved, acceptedTotal)
-          : state.preflightRun
-            ? copy.restoredCheck
-            : copy.unchecked}
       </p>
     </div>
   );
@@ -568,6 +663,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
           <h2 id="preflight-results" ref={resultHeading} tabIndex={-1}>
             {copy.resultHeading}
           </h2>
+          {summary}
           {resolvedFix && (
             <div
               className={proofStyles.resolved}
@@ -601,43 +697,74 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
               )}
             </div>
           )}
-          {summary}
-          {!isConfirming && (
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className={parts.linkButton}
-                aria-controls="release-action"
-                onClick={() => {
-                  releaseButton.current?.focus({ preventScroll: true });
-                  releaseButton.current?.scrollIntoView({ block: 'end' });
-                }}
-              >
-                {control.goToReleaseDecision}
-              </button>
+          {fixesOutOfBudget && (
+            <div className={styles.card}>
+              <p>{control.unaffordableFixes}</p>
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={() => dispatch({ type: 'GO_TO_STEP', step: 'day4' })}
+                >
+                  {control.revisitQuality}
+                </button>
+              </div>
             </div>
           )}
-          {CHECK_GROUPS.map(({ id, title, guide, label, checks }) => (
-            <section
-              className={styles.checkGroup}
-              key={id}
-              aria-labelledby={`preflight-${id}`}
-            >
-              <h3 id={`preflight-${id}`}>{title}</h3>
-              <p>{guide}</p>
-              <ul className={styles.checks}>
-                {checks.map((check, index) => {
-                  const rows = findings.filter(
-                    (finding) => finding.check === check,
-                  );
-                  return (
-                    <li
-                      className={styles.check}
-                      key={check}
-                      style={{ animationDelay: index * 60 + 'ms' }}
-                    >
-                      {rows.length === 0 ? (
-                        <div className={styles.row}>
+          {CHECK_GROUPS.map(({ id, title, guide, label, checks }) => {
+            const results = checks.map((check, index) => ({
+              check,
+              index,
+              rows: findings.filter((finding) => finding.check === check),
+            }));
+            const flagged = results.filter(({ rows }) => rows.length > 0);
+            const passed = results.filter(({ rows }) => rows.length === 0);
+            return (
+              <section
+                className={styles.checkGroup}
+                key={id}
+                aria-labelledby={`preflight-${id}`}
+              >
+                <h3 id={`preflight-${id}`}>{title}</h3>
+                <p>{guide}</p>
+                {flagged.length > 0 && (
+                  <ul className={styles.checks}>
+                    {flagged.map(({ check, index, rows }) => (
+                      <li
+                        className={styles.check}
+                        key={check}
+                        style={{ animationDelay: index * 60 + 'ms' }}
+                      >
+                        <h4>{copy.check[check]}</h4>
+                        {rows.map((finding) => (
+                          <FindingRow
+                            key={finding.key}
+                            finding={finding}
+                            left={left}
+                            accepted={isAccepted(finding)}
+                            active={finding.key === activeFindingKey}
+                            accept={() => accept(finding)}
+                            onFix={fix}
+                            onInspect={(measured, trigger) => {
+                              setStageFocus(measured.key);
+                              setInspection({ key: measured.key, trigger });
+                            }}
+                          />
+                        ))}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {passed.length > 0 && (
+                  <details className={proofStyles.disclosure}>
+                    <summary>{control.passedChecks(passed.length)}</summary>
+                    <ul className={styles.checks}>
+                      {passed.map(({ check, index }) => (
+                        <li
+                          className={`${styles.check} ${styles.row}`}
+                          key={check}
+                          style={{ animationDelay: index * 60 + 'ms' }}
+                        >
                           <h4>{copy.check[check]}</h4>
                           <div className={styles.row}>
                             <span className={styles.checked}>
@@ -645,122 +772,34 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
                             </span>
                             <Provenance kind={id} label={label} />
                           </div>
-                        </div>
-                      ) : (
-                        <>
-                          <h4>{copy.check[check]}</h4>
-                          {rows.map((finding) => (
-                            <FindingRow
-                              key={finding.key}
-                              finding={finding}
-                              left={left}
-                              accepted={isAccepted(finding)}
-                              active={finding.key === activeFindingKey}
-                              accept={() => accept(finding)}
-                              onFix={fix}
-                              onInspect={(measured, trigger) => {
-                                setStageFocus(measured.key);
-                                setInspection({ key: measured.key, trigger });
-                              }}
-                            />
-                          ))}
-                        </>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-        </section>
-      )}
-      {fixesOutOfBudget && (
-        <div className={styles.card}>
-          <p>
-            На некоторые исправления не хватает часов. Вы можете пересмотреть
-            слои качества или принять риск.
-          </p>
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => dispatch({ type: 'GO_TO_STEP', step: 'day4' })}
-            >
-              Вернуться к слоям качества
-            </button>
-          </div>
-        </div>
-      )}
-      {findings && (
-        <Reveal
-          {...fiveStory.proof}
-          verdict={copy.resultStatus(unresolved, acceptedTotal)}
-        />
-      )}
-      {isConfirming ? (
-        <div
-          className={`${styles.card} ${proofStyles.releaseConfirmation}`}
-          data-release-confirmation={
-            withoutMeasurements ? 'unchecked' : 'risks'
-          }
-        >
-          <h2>
-            {withoutMeasurements
-              ? control.confirmWithoutMeasurements
-              : control.confirmWithRisks}
-          </h2>
-          <p role="status">
-            {withoutMeasurements
-              ? unresolved > 0
-                ? copy.confirmUnchecked(unresolved)
-                : control.noForecastRisks
-              : copy.confirm(unresolved)}
-          </p>
-          {withoutMeasurements && <p>{control.uncheckedConsequence}</p>}
-          <div className={styles.actions}>
-            {withoutMeasurements && (
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </section>
+            );
+          })}
+          <details className={proofStyles.disclosure}>
+            <summary>{control.projectEvidence}</summary>
+            <Reveal
+              {...fiveStory.proof}
+              verdict={copy.resultStatus(unresolved, acceptedTotal)}
+            />
+          </details>
+          {!isConfirming && (
+            <div className={styles.actions}>
               <button
                 type="button"
-                className="button"
-                ref={confirmButton}
-                onClick={startCheck}
+                className={parts.linkButton}
+                aria-controls="release-action"
+                onClick={() => focusDecision(releaseButton.current)}
               >
-                {control.checkFromConfirmation}
+                {control.goToReleaseDecision}
               </button>
-            )}
-            <button
-              type="button"
-              className={
-                withoutMeasurements ? 'button button-secondary' : 'button'
-              }
-              ref={withoutMeasurements ? undefined : confirmButton}
-              onClick={ship}
-            >
-              {copy.confirmShip}
-            </button>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => setConfirmation(false)}
-            >
-              {copy.return}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className={styles.actions}>
-          <button
-            id="release-action"
-            type="button"
-            className={`${withoutMeasurements ? 'button button-secondary' : 'button'} ${proofStyles.releaseAction}`}
-            ref={releaseButton}
-            aria-describedby="release-summary"
-            disabled={preflight.pending}
-            onClick={release}
-          >
-            {COPY.ship}
-          </button>
-        </div>
+            </div>
+          )}
+        </section>
       )}
       <InspectionProof
         finding={inspectedFinding ?? null}

@@ -96,6 +96,28 @@
   border-inline-start: 2px solid var(--signal-ink);
 }
 
+.verdict {
+  font-weight: 650;
+}
+
+.disclosure {
+  margin-block-start: var(--space-2);
+  border-block-start: 1px solid var(--rule);
+}
+
+.disclosure > summary {
+  align-content: center;
+  min-block-size: 44px;
+  padding-block: var(--space-2);
+  color: var(--ink);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.disclosure[open] > summary {
+  margin-block-end: var(--space-2);
+}
+
 .stageProof {
   position: relative;
   isolation: isolate;
@@ -198,7 +220,4 @@
   .inspectionIntro[data-inspection-pass='recorded'] .scanStrip::after {
     animation: none;
   }
-}
-.releaseAction {
-  scroll-margin-block-end: var(--space-3);
 }
