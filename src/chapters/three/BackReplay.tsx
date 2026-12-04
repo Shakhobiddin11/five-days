@@ -185,6 +185,7 @@ export function BackReplay({
           <strong>{investigation.label}</strong>
           <span>{investigation.completed(completed)}</span>
         </div>
+        {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- WebKit can suppress the list role when CSS removes its markers. */}
         <ol
           className={styles.progressSteps}
           role="list"
