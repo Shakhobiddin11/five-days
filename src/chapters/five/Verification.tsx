@@ -314,7 +314,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     before: RunState;
   }>();
   const [stageFocus, setStageFocus] = useState<string>();
-  const [confirmation, setConfirmation] = useState(false);
+  const [confirmation, setConfirmation] = useState<string>();
   const releaseButton = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
   const progressLabel = useRef<HTMLParagraphElement>(null);
@@ -327,8 +327,8 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     keys: string[];
   }>();
   const findings = preflight.result?.findings ?? undefined;
-  const currentRepair =
-    lastFix?.plan === measurementKey(state) ? lastFix : undefined;
+  const currentPlan = measurementKey(state);
+  const currentRepair = lastFix?.plan === currentPlan ? lastFix : undefined;
   const currentFix = currentRepair?.finding;
   const resolvedFix =
     findings &&
@@ -373,7 +373,11 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
   );
 
   const withoutMeasurements = findings === undefined;
-  const isConfirming = confirmation && (withoutMeasurements || unresolved > 0);
+  const confirmationKey = `${currentPlan}:${state.preflightRun}`;
+  const isConfirming =
+    confirmation === confirmationKey &&
+    !preflight.pending &&
+    (withoutMeasurements || unresolved > 0);
   const phase: InspectionPass = preflight.pending
     ? 'scanning'
     : findings
@@ -410,8 +414,10 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
   }, []);
   useEffect(() => {
     if (isConfirming) focusDecision(confirmButton.current);
-    else if (wasConfirming.current && !preflight.pending)
-      focusDecision(releaseButton.current);
+    else if (wasConfirming.current)
+      focusDecision(
+        preflight.pending ? progressLabel.current : releaseButton.current,
+      );
     wasConfirming.current = isConfirming;
   }, [isConfirming, preflight.pending]);
 
@@ -429,13 +435,13 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
   }, [preflight.pending, preflight.result]);
 
   function release() {
-    if (withoutMeasurements || unresolved > 0) setConfirmation(true);
+    if (withoutMeasurements || unresolved > 0) setConfirmation(confirmationKey);
     else ship();
   }
 
   function startCheck() {
     focusResults.current = true;
-    setConfirmation(false);
+    setConfirmation(undefined);
     setInspection(null);
     if (phase !== 'failed') {
       setLastFix(undefined);
@@ -466,7 +472,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     const updated = reducer(state, action);
     if (updated === state) return;
     focusResults.current = true;
-    setConfirmation(false);
+    setConfirmation(undefined);
     setInspection(null);
     setLastFix({ finding, plan: measurementKey(updated), before: state });
     setStageFocus(finding.key);
@@ -514,7 +520,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
         <button
           type="button"
           className="button button-secondary"
-          onClick={() => setConfirmation(false)}
+          onClick={() => setConfirmation(undefined)}
         >
           {copy.return}
         </button>

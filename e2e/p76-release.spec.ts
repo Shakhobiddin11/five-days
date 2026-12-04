@@ -110,3 +110,24 @@ test('repairing a finding clears the decision to release the earlier result', as
     }),
   ).toBeFocused();
 });
+test('a same-tab saved plan requires its own release confirmation', async ({
+  page,
+}) => {
+  const ship = page.getByRole('button', { name: COPY.ship, exact: true });
+  const confirmation = page.locator('[data-release-confirmation]');
+  await page.goto('/#/day/5?' + withRunQuery('', ALL_AI_NO_REVIEW));
+  await ship.click();
+  await expect(confirmation).toHaveAttribute(
+    'data-release-confirmation',
+    'unchecked',
+  );
+  await page.goto('/#/day/5?' + withRunQuery('', BALANCED_CLEAN));
+  await expect(confirmation).toHaveCount(0);
+  await expect(ship).toBeVisible();
+  await ship.click();
+  await expect(confirmation).toHaveAttribute(
+    'data-release-confirmation',
+    'unchecked',
+  );
+  await expect(confirmation).toContainText(fiveStory.control.noForecastRisks);
+});
