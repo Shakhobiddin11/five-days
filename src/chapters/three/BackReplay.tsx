@@ -9,6 +9,15 @@ import styles from './BackReplay.module.css';
 export type ReplayPhase =
   'ready' | 'loop' | 'cause' | 'corrected' | 'fixed' | 'record';
 
+const completedSteps: Record<ReplayPhase, number> = {
+  ready: 0,
+  loop: 1,
+  cause: 2,
+  corrected: 3,
+  fixed: 4,
+  record: 4,
+};
+
 const originalSource = evidenceSourceUrl(
   'src/screens/Release.tsx#L4-L8',
   '0055f5f2a9c6d61c65ede13f5af31338bfd2bc64',
@@ -65,6 +74,7 @@ export function BackReplayProduct({
             type="button"
             className={`button ${styles.back}`}
             aria-controls="replay-screen"
+            aria-describedby="replay-back-guide"
             aria-label={
               phase === 'ready'
                 ? 'Назад в реконструкции'
@@ -72,7 +82,7 @@ export function BackReplayProduct({
             }
             onClick={() => onPhaseChange(phase === 'ready' ? 'loop' : 'fixed')}
           >
-            <span aria-hidden="true">←</span> Назад
+            <span aria-hidden="true">←</span> <span>Назад</span>
           </button>
         )}
         <div className={styles.location}>
@@ -80,6 +90,13 @@ export function BackReplayProduct({
           <code>{current.route}</code>
         </div>
       </div>
+      {canGoBack && (
+        <p id="replay-back-guide" className={styles.guide}>
+          {phase === 'corrected'
+            ? threeStory.investigation.verify
+            : threeStory.investigation.back}
+        </p>
+      )}
       <div className={styles.paper} id="replay-screen" key={screen}>
         <p>ПЯТЬ ДНЕЙ</p>
         <strong className={styles.screenTitle}>
@@ -144,7 +161,8 @@ export function BackReplay({
   outcomeRef: Ref<HTMLParagraphElement>;
   proofRef: Ref<HTMLHeadingElement>;
 }) {
-  const { replay } = threeStory;
+  const { investigation, replay } = threeStory;
+  const completed = completedSteps[phase];
   const beat = phase === 'ready' ? undefined : replay[phase];
   const detail = beat && 'detail' in beat ? beat.detail : undefined;
   const showCode = phase !== 'ready' && phase !== 'loop';
@@ -162,6 +180,35 @@ export function BackReplay({
       aria-label="Пробный выпуск"
       data-phase={phase}
     >
+      <div className={styles.progress}>
+        <div className={styles.progressLabel}>
+          <strong>{investigation.label}</strong>
+          <span>{investigation.completed(completed)}</span>
+        </div>
+        <ol
+          className={styles.progressSteps}
+          role="list"
+          aria-label={investigation.label}
+        >
+          {investigation.steps.map((label, index) => (
+            <li
+              key={label}
+              aria-current={index === completed ? 'step' : undefined}
+              data-completed={index < completed || undefined}
+            >
+              <span className={styles.stepMarker} aria-hidden="true">
+                {index < completed ? '✓' : index + 1}
+              </span>
+              <span>
+                {label}
+                {index < completed && (
+                  <span className={styles.srOnly}>. Завершено.</span>
+                )}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
       <p
         className={styles.outcome}
         ref={outcomeRef}

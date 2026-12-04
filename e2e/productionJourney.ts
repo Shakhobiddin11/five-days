@@ -82,7 +82,7 @@ export async function submitAssignments(page: Page) {
 }
 
 export const nextAfterReview = (page: Page) =>
-  button(page, 'К четвёртой главе');
+  button(page, /^К четвёртой главе(?: · без оставшихся проверок)?$/);
 
 export async function replayBackCase(page: Page) {
   await button(page, 'Назад в реконструкции').click();

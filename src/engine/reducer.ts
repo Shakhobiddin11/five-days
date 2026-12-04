@@ -7,6 +7,7 @@ import {
   hoursUsed,
   needsFeaturedReview,
   predictedFindings,
+  remainingReviewQuote,
   unreviewedDefectFeatures,
 } from './selectors';
 import { STEP_IDS, type RunState } from './types';
@@ -99,6 +100,20 @@ export function reducer(state: RunState, action: Action): RunState {
         ...state,
         featuredReview: action.result,
       });
+    case 'REVIEW_ALL_AI_TASKS': {
+      if (state.step !== 'day3') return state;
+      const { features } = remainingReviewQuote(state);
+      if (features.length === 0) return state;
+      const featured = needsFeaturedReview(state);
+      return applyAffordableChange(state, {
+        ...state,
+        featuredReview: featured ? 'found' : state.featuredReview,
+        reviewed: [
+          ...state.reviewed,
+          ...features.filter((id) => !featured || id !== 'journey'),
+        ],
+      });
+    }
     case 'TOGGLE_LAYER':
       if (state.step !== 'day4' && state.step !== 'day5') return state;
       return applyAffordableChange(state, {

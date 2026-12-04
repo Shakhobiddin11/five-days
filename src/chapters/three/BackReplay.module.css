@@ -10,6 +10,65 @@
   border-block-start: 1px solid var(--ink);
 }
 
+.progress,
+.progressSteps {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.progressLabel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-small);
+}
+
+.progressLabel > span {
+  color: var(--ink-2);
+}
+
+.progressSteps {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+}
+
+.progressSteps li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+  border-block-end: 2px solid var(--rule);
+  color: var(--ink-2);
+}
+
+.progressSteps li[aria-current='step'] {
+  border-color: var(--signal);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.progressSteps li[data-completed] {
+  border-color: var(--ok);
+}
+
+.stepMarker {
+  flex: 0 0 1.35em;
+  font-family: var(--font-mono);
+}
+
+.srOnly {
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .discovery {
   padding: var(--space-3);
   border-inline-start: 2px solid var(--signal-ink);
@@ -65,10 +124,42 @@
 }
 
 .back {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   min-inline-size: 44px;
   min-block-size: 44px;
   padding: var(--space-2) var(--space-3);
   gap: var(--space-1);
+}
+
+.back::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--signal);
+  pointer-events: none;
+}
+
+.guide {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--rule);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: var(--text-small);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .back::after {
+    animation: point-to-back 520ms var(--ease) both;
+  }
+}
+
+@keyframes point-to-back {
+  from {
+    opacity: 0;
+    transform: scale(1.09);
+  }
 }
 
 .location {

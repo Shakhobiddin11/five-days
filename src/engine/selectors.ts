@@ -129,6 +129,29 @@ export function unreviewedDefectFeatures(state: RunState): FeatureId[] {
   );
 }
 
+export function remainingReviewQuote(state: RunState) {
+  const features = unreviewedDefectFeatures(state);
+  let review = 0;
+  let replacedFixes = 0;
+  for (const id of features) {
+    const price = reviewPrice(state, id);
+    review += price.review;
+    replacedFixes += price.replacedFixes;
+  }
+  return {
+    features,
+    review,
+    replacedFixes,
+    additional: review - replacedFixes,
+  };
+}
+
+export function reviewPrice(state: RunState, id: FeatureId) {
+  const { reviewHours: review, fixHours } = FEATURE_BY_ID[id].aiFailure;
+  const replacedFixes = state.fixedDefects.includes(id) ? fixHours : 0;
+  return { review, replacedFixes, additional: review - replacedFixes };
+}
+
 function unfixedDefectFeatures(state: RunState): FeatureId[] {
   return unreviewedDefectFeatures(state).filter(
     (id) => !state.fixedDefects.includes(id),

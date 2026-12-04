@@ -7,8 +7,11 @@ import type { Action } from '../../engine/actions';
 import {
   canAdvance,
   executorFor,
+  hoursBreakdown,
   hoursLeft,
   needsFeaturedReview,
+  remainingReviewQuote,
+  reviewPrice,
 } from '../../engine/selectors';
 import type { FeatureId, RunState } from '../../engine/types';
 import { budgetReason } from '../../journey/FlawHunt';
@@ -30,6 +33,10 @@ function showDecision(id: string) {
   heading?.scrollIntoView({ block: 'center' });
 }
 
+function reviewCost(hours: number) {
+  return `${hours > 0 ? '+' : ''}${copy.hours(hours)}`;
+}
+
 export function Day3Decisions({
   state,
   dispatch,
@@ -40,22 +47,28 @@ export function Day3Decisions({
   const hasFeaturedReview = needsFeaturedReview(state);
   const { allowed } = canAdvance(state, 'day3');
   const left = hoursLeft(state);
-  const reviewHours = FEATURE_BY_ID.journey.aiFailure.reviewHours;
-  const featuredBudget = budgetReason(reviewHours, left);
+  const available = Math.max(0, left);
+  const featuredPrice = reviewPrice(state, 'journey');
+  const featuredBudget = budgetReason(featuredPrice.additional, available);
   const reviewable = FEATURES.filter(
     ({ id }) =>
       state.kept.includes(id) &&
       executorFor(state, id) === 'ai' &&
       (id !== 'journey' || !hasFeaturedReview),
-  );
+  ).map((feature) => ({ ...feature, price: reviewPrice(state, feature.id) }));
   const undecided = reviewable.filter(({ id }) => !state.reviewed.includes(id));
   const nextOptional =
-    undecided.find(({ aiFailure }) => aiFailure.reviewHours <= left) ??
+    undecided.find(({ price }) => price.additional <= available) ??
     undecided[0];
   const next = allowed ? nextOptional : FEATURE_BY_ID.journey;
   const total = reviewable.length + Number(hasFeaturedReview);
   const remaining = undecided.length + Number(!allowed);
   const { plan } = threeStory;
+  const quote = remainingReviewQuote(state);
+  const bulkReason = budgetReason(quote.additional, available);
+  const includesSkipped =
+    hasFeaturedReview && state.featuredReview === 'skipped';
+  const reviewedCount = total - quote.features.length;
   const exitNote = !allowed
     ? plan.gate
     : undecided.length > 0
@@ -68,7 +81,7 @@ export function Day3Decisions({
     (hasFeaturedReview &&
       state.featuredReview !== 'found' &&
       Boolean(featuredBudget)) ||
-    undecided.some(({ aiFailure }) => aiFailure.reviewHours > left);
+    undecided.some(({ price }) => price.additional > available);
 
   useEffect(() => {
     if (!focusDecision.current) return;
@@ -90,6 +103,7 @@ export function Day3Decisions({
           Осталось <strong data-review-hours-left>{copy.hours(left)}</strong>
         </p>
       </div>
+      {total > 0 && <p>{plan.objective}</p>}
       <p className={proofStyles.progress} role="status" aria-atomic="true">
         {total === 0
           ? plan.noAI
@@ -97,18 +111,74 @@ export function Day3Decisions({
             ? plan.allDecided
             : plan.decisionCount(remaining, total)}
       </p>
-      {next && (
-        <button
-          type="button"
-          className={parts.linkButton}
-          aria-controls={`review-task-${next.id}`}
-          onClick={() => {
-            onReviewFocus?.(next.id);
-            showDecision(`review-task-${next.id}`);
-          }}
-        >
-          {plan.nextTask(next.title)}
-        </button>
+      {(quote.features.length > 0 || reviewable.length > 0) && (
+        <div className={proofStyles.planActions}>
+          {quote.features.length > 0 && (
+            <div className={proofStyles.bulk}>
+              <button
+                type="button"
+                className="button"
+                disabled={Boolean(bulkReason)}
+                aria-describedby={
+                  bulkReason || quote.replacedFixes > 0
+                    ? 'review-bulk-note'
+                    : includesSkipped
+                      ? 'review-bulk-skipped'
+                      : undefined
+                }
+                onClick={() => {
+                  onReviewFocus?.(quote.features[0]!);
+                  dispatch({ type: 'REVIEW_ALL_AI_TASKS' });
+                  requestAnimationFrame(() => showDecision('review-summary'));
+                }}
+              >
+                {plan.bulk(reviewCost(quote.additional))}
+              </button>
+              {(bulkReason || quote.replacedFixes > 0) && (
+                <p
+                  id="review-bulk-note"
+                  className={bulkReason ? styles.reason : styles.muted}
+                >
+                  {bulkReason ||
+                    plan.bulkCredit(
+                      copy.hours(quote.review),
+                      copy.hours(quote.replacedFixes),
+                    )}
+                </p>
+              )}
+              {includesSkipped && (
+                <p id="review-bulk-skipped" className={styles.muted}>
+                  {plan.bulkIncludesSkipped}
+                </p>
+              )}
+            </div>
+          )}
+          <div className={styles.actions}>
+            {next && (
+              <button
+                type="button"
+                className={parts.linkButton}
+                aria-controls={`review-task-${next.id}`}
+                onClick={() => {
+                  onReviewFocus?.(next.id);
+                  showDecision(`review-task-${next.id}`);
+                }}
+              >
+                {plan.nextTask(next.title)}
+              </button>
+            )}
+            {reviewable.length > 0 && (
+              <button
+                type="button"
+                className={parts.linkButton}
+                aria-controls="review-summary"
+                onClick={() => showDecision('review-summary')}
+              >
+                {plan.goToSummary}
+              </button>
+            )}
+          </div>
+        </div>
       )}
       {hasFeaturedReview ? (
         <article className={proofStyles.reviewDecision}>
@@ -154,11 +224,13 @@ export function Day3Decisions({
                 className="button"
                 disabled={!!featuredBudget}
                 aria-describedby={
-                  featuredBudget ? 'featured-review-budget' : undefined
+                  featuredBudget || featuredPrice.replacedFixes > 0
+                    ? 'featured-review-budget'
+                    : undefined
                 }
                 onClick={() => recordReview('found')}
               >
-                Учесть ревью · {copy.hours(reviewHours)} по модели
+                Учесть ревью · {copy.hours(featuredPrice.additional)} по модели
               </button>
             )}
             {state.featuredReview === 'pending' && (
@@ -171,11 +243,19 @@ export function Day3Decisions({
               </button>
             )}
           </div>
-          {state.featuredReview !== 'found' && featuredBudget && (
-            <p id="featured-review-budget" className={styles.reason}>
-              {featuredBudget}
-            </p>
-          )}
+          {state.featuredReview !== 'found' &&
+            (featuredBudget || featuredPrice.replacedFixes > 0) && (
+              <p
+                id="featured-review-budget"
+                className={featuredBudget ? styles.reason : styles.muted}
+              >
+                {featuredBudget ||
+                  plan.bulkCredit(
+                    copy.hours(featuredPrice.review),
+                    copy.hours(featuredPrice.replacedFixes),
+                  )}
+              </p>
+            )}
         </article>
       ) : (
         total > 0 && (
@@ -185,35 +265,15 @@ export function Day3Decisions({
           </p>
         )
       )}
-      <NextChapter
-        n={4}
-        title="Отделка"
-        text="Вы увидите, что можно улучшить в собранном макете и сколько часов на это осталось."
-        action={
-          <div className={proofStyles.exit}>
-            {exitNote && <p id="review-exit-options">{exitNote}</p>}
-            <button
-              type="button"
-              id="review-continue"
-              className="button"
-              disabled={!allowed}
-              aria-describedby={exitNote ? 'review-exit-options' : undefined}
-              onClick={() => dispatch({ type: 'ADVANCE' })}
-            >
-              К четвёртой главе
-            </button>
-          </div>
-        }
-      />
       {reviewable.length > 0 && (
         <section className={styles.group} aria-labelledby="optional-reviews">
           <h3 id="optional-reviews">{copy.reviewSection}</h3>
           <p>{plan.optional}</p>
-          {reviewable.map(({ id, title, aiTool, aiFailure }) => {
+          {reviewable.map(({ id, title, aiTool, aiFailure, price }) => {
             const reviewed = state.reviewed.includes(id);
             const reason = reviewed
               ? ''
-              : budgetReason(aiFailure.reviewHours, left);
+              : budgetReason(price.additional, available);
             const reasonId = 'review-budget-' + id;
             return (
               <article
@@ -238,23 +298,34 @@ export function Day3Decisions({
                     type="checkbox"
                     checked={reviewed}
                     disabled={!!reason}
-                    aria-describedby={reason ? reasonId : undefined}
+                    aria-describedby={
+                      reason || price.replacedFixes > 0 ? reasonId : undefined
+                    }
                     onChange={() => {
                       onReviewFocus?.(id);
                       dispatch({ type: 'TOGGLE_REVIEW', feature: id });
                     }}
                   />
                   <span className={styles.toggleIndicator} aria-hidden="true" />
-                  {copy.review}: +{copy.hours(aiFailure.reviewHours)}
+                  {copy.review}: {reviewCost(price.additional)}
                 </label>
-                {reviewed && (
-                  <p className={styles.checked}>
-                    Ревью учтено. Дефект этой задачи предотвращён в модели.
-                  </p>
-                )}
-                {reason && (
-                  <p id={reasonId} className={styles.reason}>
-                    {reason}
+                <p className={reviewed ? styles.checked : styles.muted}>
+                  {reviewed
+                    ? 'Ревью учтено. Дефект этой задачи предотвращён в модели.'
+                    : state.fixedDefects.includes(id)
+                      ? 'Без ревью · исправление учтено в макете.'
+                      : 'Без ревью · риск останется в макете.'}
+                </p>
+                {(reason || price.replacedFixes > 0) && (
+                  <p
+                    id={reasonId}
+                    className={reason ? styles.reason : styles.muted}
+                  >
+                    {reason ||
+                      plan.bulkCredit(
+                        copy.hours(price.review),
+                        copy.hours(price.replacedFixes),
+                      )}
                   </p>
                 )}
               </article>
@@ -278,20 +349,59 @@ export function Day3Decisions({
           </div>
         </div>
       )}
-      {reviewable.length > 3 && (
-        <button
-          type="button"
-          className={parts.linkButton}
-          aria-controls={allowed ? 'review-continue' : 'review-task-journey'}
-          onClick={() =>
-            showDecision(allowed ? 'review-continue' : 'review-task-journey')
+      <section className={proofStyles.summary} aria-labelledby="review-summary">
+        <h3 id="review-summary" tabIndex={-1}>
+          {plan.summary}
+        </h3>
+        <dl className={proofStyles.totals}>
+          <div>
+            <dt>Проверено</dt>
+            <dd>
+              {reviewedCount} из {total}
+            </dd>
+          </div>
+          <div>
+            <dt>Ревью по модели</dt>
+            <dd>{copy.hours(hoursBreakdown(state).review)}</dd>
+          </div>
+          <div>
+            <dt>Свободно</dt>
+            <dd>{copy.hours(left)}</dd>
+          </div>
+        </dl>
+        <NextChapter
+          n={4}
+          title="Отделка"
+          text="Вы увидите, что можно улучшить в собранном макете и сколько часов на это осталось."
+          action={
+            <div className={proofStyles.exit}>
+              {exitNote && <p id="review-exit-options">{exitNote}</p>}
+              <button
+                type="button"
+                id="review-continue"
+                className="button"
+                disabled={!allowed}
+                aria-describedby={exitNote ? 'review-exit-options' : undefined}
+                onClick={() => dispatch({ type: 'ADVANCE' })}
+              >
+                {allowed && undecided.length > 0
+                  ? plan.continueSkipping
+                  : plan.continue}
+              </button>
+              {!allowed && (
+                <button
+                  type="button"
+                  className={parts.linkButton}
+                  aria-controls="review-task-journey"
+                  onClick={() => showDecision('review-task-journey')}
+                >
+                  К решению о сценарии
+                </button>
+              )}
+            </div>
           }
-        >
-          {allowed
-            ? 'Вернуться к переходу в четвёртую главу'
-            : 'Вернуться к решению о сценарии'}
-        </button>
-      )}
+        />
+      </section>
     </section>
   );
 }

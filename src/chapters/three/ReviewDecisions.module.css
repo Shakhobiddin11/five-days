@@ -43,6 +43,41 @@
   font-weight: 650;
 }
 
+.planActions,
+.bulk,
+.summary {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.summary {
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--ink);
+}
+
+.summary > aside {
+  width: 100%;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.totals dt {
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.totals dd {
+  margin: 0;
+  font-weight: 650;
+}
+
 .exit {
   display: grid;
   justify-items: start;
