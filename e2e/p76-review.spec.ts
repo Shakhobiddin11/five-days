@@ -70,7 +70,10 @@ test('the investigation shows each completed action and points to Back inside th
 
 test('restored partial review quotes only the remaining work, then supports undo and explicit skip', async ({
   page,
-}) => {
+}, testInfo) => {
+  if (testInfo.project.name === 'mobile-chromium') {
+    await page.setViewportSize({ width: 320, height: 651 });
+  }
   const partial: RunState = {
     ...pending,
     featuredReview: 'found',
@@ -92,9 +95,20 @@ test('restored partial review quotes only the remaining work, then supports undo
   );
   await expect(bulk).toBeEnabled();
   await bulk.click();
-  await expect(
-    summary.getByRole('heading', { name: threeStory.plan.summary }),
-  ).toBeFocused();
+  const summaryHeading = summary.getByRole('heading', {
+    name: threeStory.plan.summary,
+  });
+  await expect(summaryHeading).toBeFocused();
+  await expect
+    .poll(() =>
+      summaryHeading.evaluate((heading) => {
+        const { x, y, width, height } = heading.getBoundingClientRect();
+        return heading.contains(
+          document.elementFromPoint(x + width / 2, y + height / 2),
+        );
+      }),
+    )
+    .toBe(true);
   await expect
     .poll(() => remainingReviewQuote(runAt(page)).features.length)
     .toBe(0);
