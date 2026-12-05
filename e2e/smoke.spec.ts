@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
 import { JOURNAL, OPENING, RULER } from '../src/p73/story.ru';
+import { fiveStory } from '../src/chapters/story/five.ru';
 import { threeStory } from '../src/chapters/story/three.ru';
 import { TEAM } from '../src/chapters/story/two.ru';
 import { COPY } from '../src/content/copy.ru';
@@ -167,7 +168,7 @@ for (const [label, query] of [
     const finale = saved('/finale', cleanRelease, query);
     const heading = page.getByRole('heading', { level: 1 });
     await page.goto('/' + day);
-    await page.getByRole('button', { name: COPY.ship, exact: true }).click();
+    await button(page, fiveStory.control.releaseUnchecked).click();
     await button(page, decisionCopy.confirmShip).click();
     await expect(page).toHaveURL((url) => url.hash === finale);
     await expectFinaleOutcome(page, 'unchecked');

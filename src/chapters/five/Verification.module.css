@@ -18,6 +18,11 @@
   max-inline-size: 47rem;
 }
 
+.inspectionIntro > .forecast {
+  border: 0;
+  padding: 0;
+}
+
 .budget {
   color: var(--ink-2);
   font-size: var(--text-small);

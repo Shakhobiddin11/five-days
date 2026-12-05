@@ -373,7 +373,16 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
   );
 
   const withoutMeasurements = findings === undefined;
-  const confirmationKey = `${preflight.snapshotId}:${state.preflightRun}`;
+  const confirmationKey = JSON.stringify([
+    preflight.snapshotId,
+    state.preflightRun,
+    preflight.result?.attempt,
+    state.accepted,
+    localAccepted,
+  ]);
+  if (confirmation !== undefined && confirmation !== confirmationKey) {
+    setConfirmation(undefined);
+  }
   const isConfirming =
     confirmation === confirmationKey &&
     !preflight.pending &&
@@ -457,6 +466,11 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
   }
 
   function accept(finding: PreflightFinding) {
+    if (isConfirming) {
+      setConfirmation(undefined);
+      // The finding row moves focus to the acceptance receipt.
+      wasConfirming.current = false;
+    }
     if (finding.detection === 'unexpected') {
       setUnexpectedAccepted({
         snapshotId: preflight.snapshotId,
@@ -480,6 +494,22 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     dispatch(action);
   }
 
+  const verificationAction = (
+    <button
+      type="button"
+      className={findings ? 'button button-secondary' : 'button'}
+      ref={isConfirming && withoutMeasurements ? confirmButton : undefined}
+      disabled={preflight.pending}
+      onClick={startCheck}
+    >
+      {findings
+        ? copy.rerun
+        : isConfirming
+          ? control.checkFromConfirmation
+          : copy.run}
+    </button>
+  );
+
   const releaseDecision = isConfirming ? (
     <div
       className={`${styles.card} ${proofStyles.releaseConfirmation}`}
@@ -499,16 +529,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
       </p>
       {withoutMeasurements && <p>{control.uncheckedConsequence}</p>}
       <div className={styles.actions}>
-        {withoutMeasurements && (
-          <button
-            type="button"
-            className="button"
-            ref={confirmButton}
-            onClick={startCheck}
-          >
-            {control.checkFromConfirmation}
-          </button>
-        )}
+        {withoutMeasurements && verificationAction}
         <button
           type="button"
           className={withoutMeasurements ? 'button button-secondary' : 'button'}
@@ -528,6 +549,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     </div>
   ) : (
     <div className={styles.actions}>
+      {withoutMeasurements && verificationAction}
       <button
         id="release-action"
         type="button"
@@ -537,14 +559,18 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
         disabled={preflight.pending}
         onClick={release}
       >
-        {COPY.ship}
+        {withoutMeasurements ? control.releaseUnchecked : COPY.ship}
       </button>
     </div>
   );
 
   const summary = (
     <div
-      className={styles.releaseReport}
+      className={
+        withoutMeasurements
+          ? `${styles.releaseReport} ${proofStyles.forecast}`
+          : styles.releaseReport
+      }
       role="group"
       aria-label={findings ? copy.report : copy.forecastTitle}
     >
@@ -595,7 +621,10 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
       </dl>
       <p className={styles.muted}>
         <strong>
-          {copy.defectsCountLabel} · {activeDefects(state).length}.
+          {withoutMeasurements
+            ? control.forecastDefects
+            : copy.defectsCountLabel}{' '}
+          · {activeDefects(state).length}.
         </strong>{' '}
         {copy.countsGuide}
       </p>
@@ -615,30 +644,25 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
       >
         <h2 id="inspection-intro-title">{control.introTitle}</h2>
         <p>{control.intro}</p>
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={findings ? 'button button-secondary' : 'button'}
-            disabled={preflight.pending}
-            onClick={startCheck}
+        {preflight.pending && (
+          <p
+            ref={progressLabel}
+            tabIndex={-1}
+            role="status"
+            data-inspection-progress={rechecking ? 'rechecking' : 'checking'}
           >
-            {findings ? copy.rerun : copy.run}
-          </button>
-          {preflight.pending && (
-            <p
-              ref={progressLabel}
-              tabIndex={-1}
-              role="status"
-              data-inspection-progress={rechecking ? 'rechecking' : 'checking'}
-            >
-              {currentFix
-                ? control.recheckingFix(currentFix.title)
-                : rechecking
-                  ? control.rechecking
-                  : copy.running}
-            </p>
-          )}
-        </div>
+            {currentFix
+              ? control.recheckingFix(currentFix.title)
+              : rechecking
+                ? control.rechecking
+                : copy.running}
+          </p>
+        )}
+        {findings ? (
+          <div className={styles.actions}>{verificationAction}</div>
+        ) : (
+          summary
+        )}
         <ul className={proofStyles.scanStrip} aria-label="Что проверит браузер">
           <li>Ширина</li>
           <li>Читаемость</li>
@@ -663,7 +687,6 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
           {copy.failed}
         </p>
       )}
-      {!findings && summary}
       {findings && (
         <section className={styles.group} aria-labelledby="preflight-results">
           <h2 id="preflight-results" ref={resultHeading} tabIndex={-1}>

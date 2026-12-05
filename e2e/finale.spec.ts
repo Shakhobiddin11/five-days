@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { runHashChange } from '../src/app/router';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
 import { OPENING } from '../src/p73/story.ru';
+import { fiveStory } from '../src/chapters/story/five.ru';
 import { REASONS } from '../src/chapters/story/reasons.ru';
 import { TEAM } from '../src/chapters/story/two.ru';
 import { AUTHOR } from '../src/content/author.ru';
@@ -553,7 +554,7 @@ test('a reduced-motion release shows the result once after rapid activation', as
   const day = '#/day/5?' + withRunQuery('', BALANCED_CLEAN);
   await page.goto('/' + day);
   const length = await page.evaluate(() => history.length);
-  await button(page, COPY.ship).click();
+  await button(page, fiveStory.control.releaseUnchecked).click();
   await expect(
     page.locator('[data-release-confirmation="unchecked"]'),
   ).toBeVisible();

@@ -75,7 +75,7 @@ test('a first run can pass on every quality layer and choose an unchecked releas
   await submitLayers(page);
 
   await expect(button(page, decisionCopy.run)).toBeEnabled();
-  await button(page, COPY.ship).click();
+  await button(page, fiveStory.control.releaseUnchecked).click();
   const confirmation = page.locator('[data-release-confirmation="unchecked"]');
   await expect(confirmation).toBeVisible();
   await expect(

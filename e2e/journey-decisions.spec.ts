@@ -811,6 +811,10 @@ test('release labels both kinds of successful checks and explains unchecked rele
 }) => {
   await page.goto(route(5, BALANCED_CLEAN));
   const ship = page.getByRole('button', { name: COPY.ship, exact: true });
+  const shipUnchecked = page.getByRole('button', {
+    name: fiveStory.control.releaseUnchecked,
+    exact: true,
+  });
   const forecast = page.getByRole('group', {
     name: decisionCopy.forecastTitle,
   });
@@ -820,7 +824,7 @@ test('release labels both kinds of successful checks and explains unchecked rele
   await expect(forecast.getByText(decisionCopy.measuredCountLabel)).toHaveCount(
     0,
   );
-  await expect(ship).toHaveAccessibleDescription(
+  await expect(shipUnchecked).toHaveAccessibleDescription(
     /Выпуск без проверки использует прогноз модели/,
   );
   await page
@@ -849,7 +853,7 @@ test('release labels both kinds of successful checks and explains unchecked rele
   await expect(page).toHaveURL(/#\/day\/5\?/);
 
   await page.goto(route(5, ALL_AI_NO_REVIEW));
-  await ship.click();
+  await shipUnchecked.click();
   const checkFirst = page.getByRole('button', {
     name: fiveStory.control.checkFromConfirmation,
     exact: true,
@@ -863,7 +867,7 @@ test('release labels both kinds of successful checks and explains unchecked rele
   await page
     .getByRole('button', { name: decisionCopy.return, exact: true })
     .click();
-  await expect(ship).toBeFocused();
+  await expect(shipUnchecked).toBeFocused();
 });
 
 test('Back restores the chapter at its focused heading after a long proof', async ({
