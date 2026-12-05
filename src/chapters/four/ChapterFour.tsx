@@ -39,6 +39,7 @@ import {
   polishVerdict,
 } from '../story/four.ru';
 import type { ChapterProps } from '../types';
+import { LayerProof } from './LayerProof';
 import { Wipe } from './Wipe';
 import parts from '../parts.module.css';
 import styles from './four.module.css';
@@ -58,7 +59,12 @@ const isPhone = () => window.matchMedia(PHONE).matches;
 export function ChapterFour({ state, dispatch }: ChapterProps) {
   const [phase, setPhase] = useState<Phase>('polish');
   const [focus, setFocus] = useState<LayerId>('design');
-  const [feedback, setFeedback] = useState<{ layer: LayerId; text: string }>();
+  const [viewed, setViewed] = useState<LayerId[]>(['design']);
+  const [feedback, setFeedback] = useState<{
+    layer: LayerId;
+    text: string;
+    decided?: boolean;
+  }>();
   const [replay, setReplay] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
@@ -108,6 +114,9 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
       setRevealed(false);
       setComparisonSide(undefined);
       setWipePosition(50);
+      // A different saved plan: what was compared belongs to the old one.
+      setFocus('design');
+      setViewed(['design']);
     }
     function trackFocus(event: FocusEvent) {
       comparisonControl.current =
@@ -183,7 +192,16 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
     setComparisonSide(undefined);
     setWipePosition(50);
     setFocus(id);
+    setViewed((v) => (v.includes(id) ? v : [...v, id]));
   }
+
+  // After a decision: the next layer not yet compared, else the approval.
+  const nextLayer = (from: LayerId) => {
+    const at = LAYERS.findIndex((l) => l.id === from);
+    return [...LAYERS.slice(at + 1), ...LAYERS.slice(0, at)].find(
+      (l) => !viewed.includes(l.id),
+    );
+  };
 
   const missing = LAYERS.filter((l) => !state.layers.includes(l.id));
   const missingHours = missing.reduce((sum, l) => sum + l.hours, 0);
@@ -238,6 +256,7 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
     }));
     setFeedback({
       layer: id,
+      decided: true,
       text: (on ? POLISH.removed : POLISH.added)(
         layer.title,
         hours(layer.hours),
@@ -476,6 +495,36 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
                 <p className={styles.message} role="status">
                   {feedback?.layer === l.id ? feedback.text : ''}
                 </p>
+                {feedback?.layer === l.id && feedback.decided && (
+                  <p className={styles.next}>
+                    {(() => {
+                      const n = nextLayer(l.id);
+                      return (
+                        <button
+                          type="button"
+                          className={styles.undo}
+                          onClick={(event) => {
+                            setFeedback(undefined);
+                            if (n) {
+                              // Keyboard: keep the focused row clear of the
+                              // sticky panel (the P7.6 'layer' anchor).
+                              pick(
+                                n.id,
+                                event.detail === 0 ? 'layer' : 'comparison',
+                              );
+                              rows.current
+                                .get(n.id)
+                                ?.querySelector<HTMLButtonElement>('button')
+                                ?.focus({ preventScroll: phone });
+                            } else confirmButton.current?.focus();
+                          }}
+                        >
+                          {n ? POLISH.next(n.title) : POLISH.toConfirm}
+                        </button>
+                      );
+                    })()}
+                  </p>
+                )}
                 {shown && (
                   <div className={styles.layerDetail}>
                     {phone && (
@@ -488,6 +537,12 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
                       <span className={parts.mono}>{POLISH.without}</span>{' '}
                       {s.without}
                     </p>
+                    <LayerProof
+                      key={`proof-${l.id}`}
+                      layer={l.id}
+                      show={comparisonSide ?? (on ? 'after' : 'before')}
+                      where={`${phone ? 'row' : 'panel'}-${device}`}
+                    />
                   </div>
                 )}
               </li>

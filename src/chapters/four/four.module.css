@@ -865,3 +865,270 @@
     animation: none;
   }
 }
+
+/* ---------- P7.7: what each layer changes, shown ---------- */
+
+.proof {
+  margin-top: var(--space-2);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--signal);
+  background: var(--paper);
+  font-size: var(--text-small);
+}
+
+.proof p {
+  margin: 0;
+}
+
+.proofCaption {
+  color: var(--ink-2);
+}
+
+.proofVerdict {
+  font-weight: 600;
+}
+
+.proofSim {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.proofSim[data-strong] {
+  justify-self: start;
+  padding: 2px 6px;
+  border: 1px dashed var(--ink);
+  color: var(--ink);
+}
+
+.proofActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* Two columns, before and after, everywhere in the proof. */
+.proofPair,
+.motionDemo,
+.testsDemo,
+.focusDemo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.proofPair > div {
+  display: grid;
+  gap: 2px;
+}
+
+.proofPair dt,
+.focusLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.proofPair [data-side='after'] dt,
+[data-side='after'] > .focusLabel {
+  color: var(--signal-ink);
+}
+
+.proofPair dd {
+  margin: 0;
+}
+
+.proofPair [data-ok='false'] dd {
+  color: var(--signal-ink);
+}
+
+/* Design: the type roles of the page, measured. */
+.roles {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+}
+
+.roles th,
+.roles td {
+  padding: 4px var(--space-2) 4px 0;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.roles thead th {
+  border-top: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: 400;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.roles thead th:last-child {
+  color: var(--signal-ink);
+}
+
+.roles tbody th {
+  font-weight: 600;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 6px;
+  border: 1px solid var(--rule);
+}
+
+/* Motion: the same change, without and with a transition. */
+.motionDemo ol {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.motionDemo li {
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+
+.motionDemo [data-side='after'] li[data-new] {
+  background: color-mix(in srgb, var(--signal) 18%, var(--paper-2));
+  border-color: var(--signal-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motionDemo [data-side='after'] li[data-new] {
+    animation: proof-enter 520ms var(--m-ease) both;
+  }
+}
+
+@keyframes proof-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    background: var(--signal);
+  }
+}
+
+/* Accessibility: two samples of the same keyboard focus state. */
+.focusDemo > div {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.focusDemo > .tool {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.focusSample {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+}
+
+.focusDemo[data-ring='true'] [data-side='after'] .focusSample {
+  outline: 3px solid var(--signal-ink);
+  outline-offset: 3px;
+}
+
+/* Tests: three scenarios after a change (a labelled simulation). */
+.testsDemo ul {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.testsDemo li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 3px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.testMark {
+  flex: none;
+  align-self: baseline;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.testsDemo li[data-status='pass'] .testMark {
+  color: var(--ink);
+}
+
+.testsDemo li[data-status='fail'] {
+  color: var(--signal-ink);
+  font-weight: 600;
+}
+
+.testsDemo li[data-status='fail'] .testMark {
+  color: var(--paper);
+  background: var(--signal-ink);
+  padding: 1px 4px;
+  line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .testsDemo li[data-status] .testMark {
+    animation: var(--kf-stamp) var(--m-stamp) var(--m-ease) both;
+  }
+}
+
+.testOutcome {
+  min-height: 2.6em;
+  font-weight: 600;
+}
+
+/* Very narrow: stack before over after. */
+@media (max-width: 359px) {
+  .proofPair,
+  .motionDemo,
+  .testsDemo,
+  .focusDemo {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* After a decision: the way to the next layer, under the message. */
+.next {
+  grid-column: 1 / -1;
+  margin: calc(-1 * var(--space-3)) var(--space-3) var(--space-2)
+    calc(3.25rem + var(--space-5));
+}
+
+@media (max-width: 599px) {
+  .layer[data-focus='true'] .next {
+    order: 4;
+  }
+}
