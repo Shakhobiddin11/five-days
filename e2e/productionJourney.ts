@@ -4,6 +4,7 @@ import {
   type ChapterNumber,
 } from '../src/chapters/story/chapters.ru';
 import { NEXT_FOUR, POLISH, PROOF_FOUR } from '../src/chapters/story/four.ru';
+import { threeStory } from '../src/chapters/story/three.ru';
 import { NEXT_TWO, PROOF_TWO, TEAM } from '../src/chapters/story/two.ru';
 import { LAYER_BY_ID } from '../src/content/scenario.ru';
 import type { LayerId } from '../src/engine/types';
@@ -14,7 +15,7 @@ export const openingHeading = OPENING.lines.join(' ');
 export const chapterHeadings = [
   'Идеи, которые просятся в релиз',
   TEAM.title,
-  'Что нужно проверить?',
+  threeStory.replay.ready.heading,
   POLISH.title,
   'Можно ли выпускать?',
 ] as const;

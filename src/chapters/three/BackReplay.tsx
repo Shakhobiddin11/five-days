@@ -30,17 +30,15 @@ const sources = [
 ];
 
 const paths = {
-  ready: [{ label: 'Финал', route: '#/finale' }],
-  loop: [
-    { label: 'Финал', route: '#/finale' },
-    { label: 'Экран выпуска', route: '#/release' },
-    { label: 'Тот же финал', route: '#/finale' },
-  ],
-  fixed: [
-    { label: 'Финал', route: '#/finale' },
-    { label: 'Проверка', route: '#/day/5' },
-  ],
-} as const;
+  loop: ['Финал', 'Экран выпуска', 'Тот же финал'],
+  fixed: ['Финал', 'Проверка'],
+};
+
+const routeDetails = [
+  { label: 'Проверка', route: '#/day/5' },
+  { label: 'Экран выпуска', route: '#/release' },
+  { label: 'Финал', route: '#/finale' },
+];
 
 export function BackReplayProduct({
   phase,
@@ -56,8 +54,6 @@ export function BackReplayProduct({
   const verified = phase === 'fixed' || phase === 'record';
   const loop = phase === 'loop' || phase === 'cause';
   const screen = verified ? 'fixed' : loop ? 'loop' : 'ready';
-  const path = paths[screen];
-  const current = path.at(-1)!;
   const canGoBack = phase === 'ready' || phase === 'corrected';
   return (
     <figure
@@ -86,8 +82,9 @@ export function BackReplayProduct({
           </button>
         )}
         <div className={styles.location}>
-          <span>Пробный запуск</span>
-          <code>{current.route}</code>
+          {phase === 'record'
+            ? threeStory.investigation.reconstructed
+            : threeStory.investigation.historical}
         </div>
       </div>
       {canGoBack && (
@@ -127,16 +124,13 @@ export function BackReplayProduct({
             className={styles.trace}
             aria-label="Путь после нажатия «Назад»"
           >
-            {path.map(({ label, route }, index) => (
+            {paths[screen].map((label, index, path) => (
               <li
                 key={label}
                 aria-current={index === path.length - 1 ? 'step' : undefined}
               >
                 {index > 0 && <span aria-hidden="true">→</span>}
-                <span className={styles.traceNode}>
-                  <span>{label}</span>
-                  <code>{route}</code>
-                </span>
+                <span className={styles.traceNode}>{label}</span>
               </li>
             ))}
           </ol>
@@ -163,8 +157,8 @@ export function BackReplay({
 }) {
   const { investigation, replay } = threeStory;
   const completed = completedSteps[phase];
-  const beat = phase === 'ready' ? undefined : replay[phase];
-  const detail = beat && 'detail' in beat ? beat.detail : undefined;
+  const beat = replay[phase];
+  const detail = 'detail' in beat ? beat.detail : undefined;
   const showCode = phase !== 'ready' && phase !== 'loop';
   const action = {
     ready: undefined,
@@ -217,8 +211,22 @@ export function BackReplay({
         aria-atomic="true"
         tabIndex={-1}
       >
-        {beat?.outcome ?? replay.ready}
+        {beat.outcome}
       </p>
+      {(phase === 'loop' || phase === 'fixed') && (
+        <dl className={styles.navigationResult} data-replay-result={phase}>
+          <div>
+            <dt>{investigation.expected}</dt>
+            <dd>{investigation.checkScreen}</dd>
+          </div>
+          <div>
+            <dt>{investigation.observed}</dt>
+            <dd>
+              {phase === 'fixed' ? investigation.checkScreen : 'Тот же финал'}
+            </dd>
+          </div>
+        </dl>
+      )}
       {detail && <p className={styles.discovery}>{detail}</p>}
       {phase === 'record' && (
         <>
@@ -248,7 +256,7 @@ export function BackReplay({
           <p>{threeStory.plan.handoff}</p>
         </>
       )}
-      {action && beat && 'action' in beat && (
+      {action && 'action' in beat && (
         <div className={styles.actions}>
           <button type="button" className="button" onClick={action}>
             {beat.action}
@@ -270,6 +278,21 @@ export function BackReplay({
         </div>
       )}
       {showCode && code}
+      {showCode && (
+        <details className={styles.routes}>
+          <summary>{investigation.causeRoutes}</summary>
+          <dl>
+            {routeDetails.map(({ label, route }) => (
+              <div key={route}>
+                <dt>{label}</dt>
+                <dd>
+                  <code>{route}</code>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
     </section>
   );
 }

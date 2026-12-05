@@ -1,4 +1,4 @@
-import { useEffect, useRef, type Dispatch } from 'react';
+import { useEffect, useRef, useState, type Dispatch } from 'react';
 import { Provenance } from '../../components/Provenance';
 import { decisionCopy as copy } from '../../content/decisionsCopy.ru';
 import { FEATURED_CASE_SIMULATION_NOTE } from '../../content/featuredCase.ru';
@@ -29,8 +29,28 @@ type DecisionsProps = {
 
 function showDecision(id: string) {
   const heading = document.getElementById(id);
-  heading?.focus({ preventScroll: true });
-  heading?.scrollIntoView({ block: 'center' });
+  if (!heading) return;
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: 'center', behavior: 'instant' });
+  const bounds = heading.getBoundingClientRect();
+  const header = document.querySelector('[data-journey-header]');
+  const panel = heading
+    .closest('[data-pinned]')
+    ?.querySelector('[data-chapter-product]');
+  const panelBounds = panel?.getBoundingClientRect();
+  const overlappingPanel =
+    panel &&
+    panelBounds &&
+    getComputedStyle(panel).position === 'sticky' &&
+    panelBounds.left < bounds.right &&
+    panelBounds.right > bounds.left;
+  const visibleTop = Math.max(
+    header?.getBoundingClientRect().bottom ?? 0,
+    overlappingPanel ? panelBounds.bottom : 0,
+  );
+  if (bounds.top < visibleTop + 12) {
+    window.scrollBy({ top: bounds.top - visibleTop - 12, behavior: 'instant' });
+  }
 }
 
 function reviewCost(hours: number) {
@@ -44,6 +64,7 @@ export function Day3Decisions({
 }: DecisionsProps) {
   const reviewResult = useRef<HTMLParagraphElement>(null);
   const focusDecision = useRef(false);
+  const [lastDecision, setLastDecision] = useState<FeatureId>();
   const hasFeaturedReview = needsFeaturedReview(state);
   const { allowed } = canAdvance(state, 'day3');
   const left = hoursLeft(state);
@@ -68,7 +89,19 @@ export function Day3Decisions({
   const bulkReason = budgetReason(quote.additional, available);
   const includesSkipped =
     hasFeaturedReview && state.featuredReview === 'skipped';
+  const bulkDescription = [
+    'review-bulk-scope',
+    bulkReason || quote.replacedFixes > 0 ? 'review-bulk-note' : undefined,
+    includesSkipped ? 'review-bulk-skipped' : undefined,
+  ]
+    .filter(Boolean)
+    .join(' ');
   const reviewedCount = total - quote.features.length;
+  const skippedCount = total - reviewedCount - remaining;
+  const showNextAtLastDecision =
+    lastDecision === 'journey' && hasFeaturedReview
+      ? state.featuredReview !== 'pending'
+      : lastDecision !== undefined && state.reviewed.includes(lastDecision);
   const exitNote = !allowed
     ? plan.gate
     : undecided.length > 0
@@ -92,8 +125,23 @@ export function Day3Decisions({
   function recordReview(result: RunState['featuredReview']) {
     onReviewFocus?.('journey');
     focusDecision.current = true;
+    setLastDecision(result === 'pending' ? undefined : 'journey');
     dispatch({ type: 'SET_FEATURED_REVIEW', result });
   }
+
+  const nextTask = next && (
+    <button
+      type="button"
+      className={parts.linkButton}
+      aria-controls={`review-task-${next.id}`}
+      onClick={() => {
+        onReviewFocus?.(next.id);
+        showDecision(`review-task-${next.id}`);
+      }}
+    >
+      {plan.nextTask(next.title)}
+    </button>
+  );
 
   return (
     <section className={styles.group} aria-labelledby="review-plan-title">
@@ -103,7 +151,15 @@ export function Day3Decisions({
           Осталось <strong data-review-hours-left>{copy.hours(left)}</strong>
         </p>
       </div>
-      {total > 0 && <p>{plan.objective}</p>}
+      {total > 0 && (
+        <>
+          <p>{plan.bridge}</p>
+          <div className={proofStyles.context}>
+            <Provenance kind="model" />
+            <p>{plan.objective}</p>
+          </div>
+        </>
+      )}
       <p className={proofStyles.progress} role="status" aria-atomic="true">
         {total === 0
           ? plan.noAI
@@ -113,27 +169,26 @@ export function Day3Decisions({
       </p>
       {(quote.features.length > 0 || reviewable.length > 0) && (
         <div className={proofStyles.planActions}>
+          {!showNextAtLastDecision && nextTask}
           {quote.features.length > 0 && (
             <div className={proofStyles.bulk}>
               <button
                 type="button"
-                className="button"
+                className="button button-secondary"
                 disabled={Boolean(bulkReason)}
-                aria-describedby={
-                  bulkReason || quote.replacedFixes > 0
-                    ? 'review-bulk-note'
-                    : includesSkipped
-                      ? 'review-bulk-skipped'
-                      : undefined
-                }
+                aria-describedby={bulkDescription}
                 onClick={() => {
                   onReviewFocus?.(quote.features[0]!);
+                  setLastDecision(undefined);
                   dispatch({ type: 'REVIEW_ALL_AI_TASKS' });
                   requestAnimationFrame(() => showDecision('review-summary'));
                 }}
               >
                 {plan.bulk(reviewCost(quote.additional))}
               </button>
+              <p id="review-bulk-scope" className={styles.muted}>
+                {plan.bulkScope(quote.features.length)}
+              </p>
               {(bulkReason || quote.replacedFixes > 0) && (
                 <p
                   id="review-bulk-note"
@@ -154,19 +209,6 @@ export function Day3Decisions({
             </div>
           )}
           <div className={styles.actions}>
-            {next && (
-              <button
-                type="button"
-                className={parts.linkButton}
-                aria-controls={`review-task-${next.id}`}
-                onClick={() => {
-                  onReviewFocus?.(next.id);
-                  showDecision(`review-task-${next.id}`);
-                }}
-              >
-                {plan.nextTask(next.title)}
-              </button>
-            )}
             {reviewable.length > 0 && (
               <button
                 type="button"
@@ -256,6 +298,7 @@ export function Day3Decisions({
                   )}
               </p>
             )}
+          {showNextAtLastDecision && lastDecision === 'journey' && nextTask}
         </article>
       ) : (
         total > 0 && (
@@ -303,6 +346,7 @@ export function Day3Decisions({
                     }
                     onChange={() => {
                       onReviewFocus?.(id);
+                      setLastDecision(reviewed ? undefined : id);
                       dispatch({ type: 'TOGGLE_REVIEW', feature: id });
                     }}
                   />
@@ -328,6 +372,7 @@ export function Day3Decisions({
                       )}
                   </p>
                 )}
+                {showNextAtLastDecision && lastDecision === id && nextTask}
               </article>
             );
           })}
@@ -360,6 +405,16 @@ export function Day3Decisions({
               {reviewedCount} из {total}
             </dd>
           </div>
+          <div>
+            <dt>Без решения</dt>
+            <dd>{remaining}</dd>
+          </div>
+          {skippedCount > 0 && (
+            <div>
+              <dt>Ревью пропущено</dt>
+              <dd>{skippedCount}</dd>
+            </div>
+          )}
           <div>
             <dt>Ревью по модели</dt>
             <dd>{copy.hours(hoursBreakdown(state).review)}</dd>

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { runHashChange } from '../../app/router';
 import { FEATURE_BY_ID } from '../../content/scenario.ru';
 import {
   executorFor,
@@ -23,10 +24,12 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
   const [phase, setPhase] = useState<ReplayPhase>('ready');
   const featuredReview = needsFeaturedReview(state);
   const [planChoice, setPlanChoice] = useState<boolean>();
+  const [visit, setVisit] = useState(0);
   const showPlan =
     planChoice ??
     Boolean(
-      restored && (!featuredReview || state.featuredReview !== 'pending'),
+      (restored || visit > 0) &&
+      (!featuredReview || state.featuredReview !== 'pending'),
     );
   const changedBeat = useRef(false);
   const [device, setDevice] = useState<PreviewState['device']>('phone');
@@ -39,6 +42,30 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
       ? state.featuredReview === 'found'
       : state.reviewed.includes(focus);
   const repaired = state.fixedDefects.includes(focus);
+
+  useEffect(() => {
+    let activeHash = window.location.hash;
+    function rememberInternalChange() {
+      activeHash = window.location.hash;
+    }
+    function restore() {
+      if (activeHash === window.location.hash) return;
+      rememberInternalChange();
+      changedBeat.current = false;
+      setVisit((previous) => previous + 1);
+      setPlanChoice(undefined);
+      setPhase('ready');
+      setFocus('journey');
+    }
+    window.addEventListener(runHashChange, rememberInternalChange);
+    window.addEventListener('hashchange', restore);
+    window.addEventListener('popstate', restore);
+    return () => {
+      window.removeEventListener(runHashChange, rememberInternalChange);
+      window.removeEventListener('hashchange', restore);
+      window.removeEventListener('popstate', restore);
+    };
+  }, []);
 
   useLayoutEffect(() => {
     if (!changedBeat.current) {
@@ -53,7 +80,7 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
       back.current?.focus();
     else if (phase === 'record') proof.current?.focus();
     else outcome.current?.focus();
-  }, [phase, showPlan]);
+  }, [phase, showPlan, visit]);
 
   function changePhase(next: ReplayPhase) {
     changedBeat.current = true;
@@ -78,7 +105,9 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
       story={
         <>
           <h1 tabIndex={-1} ref={heading} className={parts.h1}>
-            {showPlan ? threeStory.plan.heading : 'Что нужно проверить?'}
+            {showPlan
+              ? threeStory.plan.heading
+              : threeStory.replay[phase].heading}
           </h1>
           <ol className={styles.steps} aria-label="Этапы третьей главы">
             {threeStory.steps.map((step, index) => (
@@ -93,6 +122,7 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
           {showPlan ? (
             <div className={styles.beat}>
               <Day3Decisions
+                key={visit}
                 state={state}
                 dispatch={dispatch}
                 onReviewFocus={focusReview}

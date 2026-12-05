@@ -172,11 +172,59 @@
   gap: var(--space-1) var(--space-2);
 }
 
-.browserBar code,
-.trace code {
+.routes code {
   color: var(--ink);
   font: 400 var(--text-mono)/1.5 var(--font-mono);
   text-transform: none;
+}
+
+.navigationResult,
+.routes dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.navigationResult > div {
+  padding: var(--space-2);
+  border-block-start: 2px solid var(--rule);
+  background: var(--paper-2);
+}
+
+.navigationResult > div:last-child {
+  border-color: var(--signal-ink);
+}
+
+.navigationResult[data-replay-result='fixed'] > div:last-child {
+  border-color: var(--ok);
+}
+
+.navigationResult dt,
+.routes dt {
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.navigationResult dd,
+.routes dd {
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.routes {
+  border-block-end: 1px solid var(--rule);
+}
+
+.routes summary {
+  min-block-size: 44px;
+  padding-block: 11px;
+  cursor: pointer;
+}
+
+.routes dl {
+  padding-block-end: var(--space-3);
 }
 
 .paper {
@@ -273,7 +321,8 @@
 
 .traceNode {
   display: grid;
-  gap: 1px;
+  align-content: center;
+  min-block-size: 2.45em;
   padding: 2px var(--space-1);
   border: 1px solid var(--rule);
 }
