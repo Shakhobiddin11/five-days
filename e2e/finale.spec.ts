@@ -579,6 +579,8 @@ test('a reduced-motion release shows the result once after rapid activation', as
 test('a checked risky release reports the live measurements and refreshes them after a fix', async ({
   page,
 }) => {
+  // This journey completes two real scans and reloads the released result.
+  test.setTimeout(60_000);
   await page.goto('/#/day/5?' + withRunQuery('', ALL_AI_NO_REVIEW));
   await page
     .getByRole('button', { name: decisionCopy.run, exact: true })
