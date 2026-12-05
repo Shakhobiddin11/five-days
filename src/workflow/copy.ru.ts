@@ -34,7 +34,7 @@ export const NO_DATA = 'нет данных';
 /** The ten assignment items (SPEC §5.6), in the order of the page. */
 export const ANCHORS = [
   { id: 'tools', label: 'Инструменты и модели' },
-  { id: 'extensions', label: 'Плагины, MCP, скиллы' },
+  { id: 'extensions', label: 'Плагины, коннекторы, MCP и скиллы' },
   { id: 'tasks', label: 'Задачи для AI' },
   { id: 'context', label: 'Контекст и постановка' },
   { id: 'prompts', label: 'Ключевые промпты' },
@@ -51,7 +51,7 @@ export const WF = {
   provenance:
     'Источники — AI_WORKLOG.md и DECISIONS.md. Длительность и расход токенов, которых нет в журнале, обозначены как «нет данных».',
   sourceNote:
-    'В архиве отдельно отмечены дословные цитаты, переводы и ретроспективные пересказы.',
+    'В архиве отмечены цитаты, переводы и пересказы. Для ссылок на источники нужен доступ к указанной версии репозитория.',
   original: 'Оригинал:',
   recordedAs: 'В журнале:',
   originalLanguage:
@@ -115,7 +115,7 @@ export const WF = {
     taskOriginal: 'Оригинал',
     context: 'Контекст',
     prompt: 'Промпт',
-    promptFile: 'Полный текст',
+    promptFile: 'Источник постановки',
     outcome: 'Результат',
     aiErrors: 'Ошибки AI',
     myChanges: 'Мои решения',
@@ -127,7 +127,7 @@ export const WF = {
     tokens: 'Токены',
   },
   contextPractice:
-    'Общий контекст для всех инструментов — файлы в репозитории: SPEC.md, DECISIONS.md, этот журнал и отчёты в docs/. Каждый промпт ссылается на них, а не пересказывает.',
+    'Общий контекст реализации включал SPEC.md, DECISIONS.md, журнал и отчёты в docs/. В отдельных заданиях владелец указывал проверяемый коммит, границы правок и критерии приёмки.',
   contextBySession: (n: number) => `Контекст по сессиям (${n})`,
   receipts: 'Квитанции',
   keyPrompts: 'Ключевые промпты из журнала',

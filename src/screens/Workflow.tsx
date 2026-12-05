@@ -156,6 +156,7 @@ function Receipt({ session }: { session: PublicSession }) {
         (session.estimated ? ` (${WF.estimatedMark})` : '')
       : WF.receiptNoTime;
   const commit = session.commits.find((sha) => COMMIT.test(sha));
+  const promptFile = session.promptFileExists ? session.promptFile : undefined;
   return (
     <article className={styles.receipt}>
       <p className={styles.receiptMeta}>
@@ -176,20 +177,22 @@ function Receipt({ session }: { session: PublicSession }) {
           </span>
         </p>
       ) : null}
-      <p className={styles.receiptLine}>
-        <span>{WF.field.prompt}</span>
-        {session.prompt ? (
-          <span lang={textLang(session.prompt)}>
-            <Rich text={session.prompt} />
-          </span>
-        ) : (
-          WF.promptMissing
-        )}
-      </p>
-      {session.promptFileExists && session.promptFile ? (
+      {session.prompt || !promptFile ? (
+        <p className={styles.receiptLine}>
+          <span>{WF.field.prompt}</span>
+          {session.prompt ? (
+            <span lang={textLang(session.prompt)}>
+              <Rich text={session.prompt} />
+            </span>
+          ) : (
+            WF.promptMissing
+          )}
+        </p>
+      ) : null}
+      {promptFile ? (
         <p className={styles.receiptLine}>
           <span>{WF.field.promptFile}</span>
-          <Sources text={`[${session.promptFile}](${session.promptFile})`} />
+          <Sources text={`[${promptFile}](${promptFile})`} />
         </p>
       ) : null}
       <p className={styles.receiptLine}>

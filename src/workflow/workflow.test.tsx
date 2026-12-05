@@ -4,7 +4,7 @@ import type { PublicEvidence, PublicSession } from '../evidence/public';
 import { aggregateSessions } from '../evidence/aggregate';
 import { Workflow } from '../screens/Workflow';
 import { Stack } from '../screens/Stack';
-import { ANCHORS, NO_DATA } from './copy.ru';
+import { ANCHORS, NO_DATA, WF } from './copy.ru';
 import { resolveHref } from './Inline';
 import { filterSessions, receiptSessions } from './select';
 
@@ -132,6 +132,43 @@ describe('Workflow screen', () => {
       container.querySelector('#my-changes')!.closest('section')!.textContent,
     ).toContain('fixture rewrite');
     expect(container.textContent).toContain('2 поля журнала ещё не заполнены');
+  });
+
+  it('distinguishes an archived prompt source from a missing prompt', () => {
+    const archive = 'docs/prompts/excerpts.md';
+    const { container } = render(
+      <Workflow
+        evidence={evidence([
+          session('s-excerpt', {
+            key: true,
+            promptFile: archive,
+            promptFileExists: true,
+          }),
+          session('s-unavailable', { key: true }),
+        ])}
+      />,
+    );
+    const prompts = container.querySelector('#prompts')!.closest('section')!;
+    const receipts = Array.from(prompts.querySelectorAll('article'));
+    const archived = receipts.find((receipt) =>
+      receipt.textContent?.includes('Сессия s-excerpt'),
+    )!;
+    expect(archived.textContent).toContain(WF.field.promptFile);
+    expect(archived.textContent).not.toContain('Полный текст');
+    expect(archived.textContent).not.toContain(WF.promptMissing);
+    expect(within(archived).getByRole('link', { name: archive })).toBeTruthy();
+
+    const timeline = container.querySelector('#tasks')!.closest('section')!;
+    const cards = Array.from(timeline.querySelectorAll('details'));
+    const archivedCard = cards.find((card) =>
+      card.textContent?.includes('s-excerpt'),
+    )!;
+    const unavailableCard = cards.find((card) =>
+      card.textContent?.includes('s-unavailable'),
+    )!;
+    expect(archivedCard.textContent).toContain(WF.field.promptFile);
+    expect(archivedCard.textContent).not.toContain(WF.promptMissing);
+    expect(unavailableCard.textContent).toContain(WF.promptMissing);
   });
 
   it('still renders every anchor when no evidence was built', () => {

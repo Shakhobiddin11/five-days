@@ -73,10 +73,14 @@ export function SessionCard({ session }: { session: PublicSession }) {
         ]
       : []),
     [WF.field.context, s.context ? <Recorded text={s.context} /> : NO_DATA],
-    [
-      WF.field.prompt,
-      s.prompt ? <Recorded text={s.prompt} /> : WF.promptMissing,
-    ],
+    ...(s.prompt || !promptHref
+      ? [
+          [
+            WF.field.prompt,
+            s.prompt ? <Recorded text={s.prompt} /> : WF.promptMissing,
+          ] as [string, ReactNode],
+        ]
+      : []),
     ...(promptHref
       ? [
           [

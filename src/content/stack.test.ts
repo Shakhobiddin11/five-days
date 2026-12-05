@@ -94,7 +94,7 @@ describe('stack.ru.ts matches the repository (SPEC §3.10)', () => {
   it('states architecture facts that match package.json and vercel.json', () => {
     const value = (label: RegExp) =>
       STACK_FACTS.find((f) => label.test(f.label))?.value;
-    expect(value(/пакетов в браузере/)).toBe(
+    expect(value(/прямых зависимостей приложения/)).toBe(
       String(Object.keys(pkg.dependencies).length),
     );
     const csp = (
@@ -104,7 +104,7 @@ describe('stack.ru.ts matches the repository (SPEC §3.10)', () => {
     ).headers
       .flatMap((h) => h.headers)
       .find((h) => h.key === 'Content-Security-Policy')!.value;
-    expect(value(/чужим доменам/)).toBe('0');
+    expect(value(/сторонних доменов для ресурсов/)).toBe('0');
     // No server of its own: no serverless functions beside the static build.
     expect(value(/своих серверов/)).toBe('0');
     expect(existsSync('api')).toBe(false);
