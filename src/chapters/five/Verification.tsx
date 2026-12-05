@@ -316,6 +316,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
   const [stageFocus, setStageFocus] = useState<string>();
   const [confirmation, setConfirmation] = useState<string>();
   const releaseButton = useRef<HTMLButtonElement>(null);
+  const rerunButton = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
   const progressLabel = useRef<HTMLParagraphElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
@@ -437,7 +438,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     } else if (preflight.result) {
       focusDecision(
         resultHeading.current ?? errorLabel.current,
-        releaseButton.current,
+        rerunButton.current ?? releaseButton.current,
       );
       focusResults.current = false;
     }
@@ -498,7 +499,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     <button
       type="button"
       className={findings ? 'button button-secondary' : 'button'}
-      ref={isConfirming && withoutMeasurements ? confirmButton : undefined}
+      ref={findings ? rerunButton : isConfirming ? confirmButton : undefined}
       disabled={preflight.pending}
       onClick={startCheck}
     >
@@ -538,6 +539,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
         >
           {copy.confirmShip}
         </button>
+        {!withoutMeasurements && verificationAction}
         <button
           type="button"
           className="button button-secondary"
@@ -561,6 +563,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
       >
         {withoutMeasurements ? control.releaseUnchecked : COPY.ship}
       </button>
+      {!withoutMeasurements && verificationAction}
     </div>
   );
 
@@ -658,11 +661,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
                 : copy.running}
           </p>
         )}
-        {findings ? (
-          <div className={styles.actions}>{verificationAction}</div>
-        ) : (
-          summary
-        )}
+        {withoutMeasurements && summary}
         <ul className={proofStyles.scanStrip} aria-label="Что проверит браузер">
           <li>Ширина</li>
           <li>Читаемость</li>

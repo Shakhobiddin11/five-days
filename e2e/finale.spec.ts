@@ -587,11 +587,13 @@ test('a checked risky release reports the live measurements and refreshes them a
     name: decisionCopy.resultHeading,
   });
   await expect(results).toBeVisible();
-  const measured = page.locator('[data-finding-detection="dom"]');
+  const tagged = page.locator('[data-finding-detection="dom"]');
+  const unexpected = page.locator('[data-finding-detection="unexpected"]');
   const modeled = page.locator('[data-finding-detection="rule"]');
-  const measuredBefore = await measured.count();
+  const taggedBefore = await tagged.count();
+  const unexpectedBefore = await unexpected.count();
   const modeledBefore = await modeled.count();
-  expect(measuredBefore).toBeGreaterThan(0);
+  expect(taggedBefore).toBeGreaterThan(0);
   expect(modeledBefore).toBeGreaterThan(0);
 
   const ship = page.getByRole('button', { name: COPY.ship, exact: true });
@@ -600,12 +602,26 @@ test('a checked risky release reports the live measurements and refreshes them a
     exact: true,
   });
   const measuredSummary = page.locator('[data-result="measured"]');
+  async function expectMeasurements(
+    taggedCount: number,
+    unexpectedCount: number,
+  ) {
+    await expect(measuredSummary).toContainText(
+      `Находок в макете: ${taggedCount + unexpectedCount}.`,
+    );
+    const outsideForecast = measuredSummary.getByText(/^Из них вне прогноза:/);
+    if (unexpectedCount > 0) {
+      await expect(outsideForecast).toHaveText(
+        `Из них вне прогноза: ${unexpectedCount}.`,
+      );
+    } else {
+      await expect(outsideForecast).toHaveCount(0);
+    }
+  }
   await ship.click();
   await confirm.click();
   await expectFinaleOutcome(page, 'risky');
-  await expect(measuredSummary).toContainText(
-    `Находок в макете: ${measuredBefore}.`,
-  );
+  await expectMeasurements(taggedBefore, unexpectedBefore);
   await expect(page.locator('[data-result="rules"]')).toContainText(
     `Рисков по правилам модели: ${modeledBefore}.`,
   );
@@ -617,14 +633,22 @@ test('a checked risky release reports the live measurements and refreshes them a
     .getByRole('button', { name: new RegExp('^' + decisionCopy.fixAction) })
     .click();
   await expect(results).toBeVisible();
-  await expect(measured).toHaveCount(measuredBefore - 1);
+  await expect(tagged).toHaveCount(taggedBefore - 1);
   await expect(core).toHaveCount(0);
+  const unexpectedAfter = await unexpected.count();
+  const openFindings = page.locator('[data-finding-state="open"]');
+  await expect(openFindings).toHaveCount(unexpectedAfter);
   await ship.click();
-  // The earlier release accepted the remaining risks, so no second confirmation is needed.
+  if (unexpectedAfter > 0) {
+    await expect(
+      page.locator('[data-release-confirmation="risks"]'),
+    ).toContainText(decisionCopy.confirm(unexpectedAfter));
+    await confirm.click();
+  } else {
+    await expect(confirm).toHaveCount(0);
+  }
   await expectFinaleOutcome(page, 'risky');
-  await expect(measuredSummary).toContainText(
-    `Находок в макете: ${measuredBefore - 1}.`,
-  );
+  await expectMeasurements(taggedBefore - 1, unexpectedAfter);
   const revised = readRun(page).state;
   expect(revised.fixedDefects).toContain('core');
   expect(revised.preflightRun).toBe(true);

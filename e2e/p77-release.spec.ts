@@ -56,6 +56,52 @@ test('a zero forecast keeps verification as the only primary action and never pr
   await expectFinaleOutcome(page, 'clean');
 });
 
+for (const viewport of [
+  { width: 375, height: 667 },
+  { width: 768, height: 1024 },
+]) {
+  test(`the checked result exposes both release and rerun at ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(route(BALANCED_CLEAN));
+    await button(page, decisionCopy.run).click();
+
+    const heading = page.getByRole('heading', {
+      name: decisionCopy.resultHeading,
+    });
+    const report = page.getByRole('group', { name: decisionCopy.report });
+    const rerun = report.getByRole('button', {
+      name: decisionCopy.rerun,
+      exact: true,
+    });
+    await expect(heading).toBeFocused();
+    await expect(report.getByRole('button')).toHaveText([
+      COPY.ship,
+      decisionCopy.rerun,
+    ]);
+    await expect(button(page, decisionCopy.rerun)).toHaveCount(1);
+    await expect(rerun).toHaveClass(/\bbutton-secondary\b/);
+    const center = () =>
+      rerun.evaluate((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        const point = { x: x + width / 2, y: y + height / 2 };
+        return {
+          ...point,
+          hit: element.contains(document.elementFromPoint(point.x, point.y)),
+        };
+      });
+    await expect.poll(async () => (await center()).hit).toBe(true);
+    const { x, y } = await center();
+    await page.mouse.click(x, y);
+    await expect(heading).toBeFocused();
+    await expect(
+      report.getByText(decisionCopy.resultStatus(0, 0)),
+    ).toBeVisible();
+  });
+}
+
 test('accepting a risk during confirmation requires fresh consent for the remaining risks', async ({
   page,
 }) => {
@@ -70,6 +116,10 @@ test('accepting a risk during confirmation requires fresh consent for the remain
   const confirmation = page.locator('[data-release-confirmation="risks"]');
   await ship.click();
   await expect(confirmation).toContainText(decisionCopy.confirm(openCount));
+  await expect(button(page, decisionCopy.rerun)).toHaveCount(1);
+  await expect(
+    confirmation.getByRole('button', { name: decisionCopy.rerun, exact: true }),
+  ).toBeVisible();
 
   await core
     .getByRole('button', { name: decisionCopy.accept, exact: true })
