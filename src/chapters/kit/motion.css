@@ -1,0 +1,187 @@
+/* P7.3 shared motion language. Both agents use only these tokens and
+   keyframes. Orange means "this changed because of you". */
+:root {
+  --m-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --m-arrive: 600ms;
+  --m-meter: 240ms;
+  --m-nudge: 420ms;
+  --m-stamp: 650ms;
+  --m-title: 700ms;
+
+  /* CSS Modules rename keyframe names in `animation`; modules reference
+     these tokens instead, e.g. `animation: var(--kf-rise) 600ms …`. */
+  --kf-rise: ch-rise;
+  --kf-fade: ch-fade;
+  --kf-arrive: ch-arrive;
+  --kf-grow: ch-grow;
+  --kf-nudge: ch-nudge;
+  --kf-stamp: ch-stamp;
+  --kf-underline: ch-underline;
+  --kf-pulse: ch-pulse;
+  --kf-ghost: ch-ghost;
+  --kf-seal: ch-seal;
+}
+
+@keyframes ch-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+}
+
+@keyframes ch-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ch-arrive {
+  from {
+    opacity: 0.15;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+@keyframes ch-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ch-nudge {
+  30% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+}
+
+@keyframes ch-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.05) rotate(-1.2deg);
+  }
+}
+
+/* A decision lands on the page: a stamp that presses in, holds, lifts. */
+@keyframes ch-seal {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.5) rotate(-9deg);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-6deg);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1) rotate(-6deg);
+  }
+}
+
+@keyframes ch-underline {
+  to {
+    background-size: 100% 0.12em;
+  }
+}
+
+@keyframes ch-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 79 0 / 0);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(255 79 0 / 0.28);
+  }
+}
+
+@keyframes ch-ghost {
+  0% {
+    opacity: 0;
+    transform: translate(40px, 30px);
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  70% {
+    transform: translate(0, 0) scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+/* Product annotations: a block on the stage tells what happened to it. */
+[data-stage-note] {
+  position: relative;
+  outline: 2px solid var(--note-color, var(--signal));
+  outline-offset: 3px;
+}
+
+/* The label sits on the block's top-left edge: blocks may run past the
+   canvas (no mobile layer), but they always start inside it. At
+   most (three lines), so a long note wraps instead of being cut off. */
+[data-stage-note]::after {
+  content: attr(data-stage-note);
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 3px);
+  left: -3px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  /* Logical px: always inside a 375 px phone canvas. */
+  max-width: min(100%, 340px);
+  padding: 0.25em 0.6em;
+  background: var(--note-color, var(--signal));
+  color: var(--note-ink, var(--ink));
+  font-family: var(--font-mono);
+  font-size: calc(11px / var(--preview-scale, 1));
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: normal;
+  overflow: hidden;
+}
+
+[data-stage-tone='add'] {
+  --note-color: var(--signal);
+}
+[data-stage-tone='risk'] {
+  --note-color: var(--signal-ink);
+  --note-ink: var(--paper);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(173 51 0 / 0.1) 0 6px,
+    transparent 6px 12px
+  );
+}
+[data-stage-tone='fix'] {
+  --note-color: var(--ok);
+  --note-ink: var(--paper);
+}
+[data-stage-tone='real'] {
+  --note-color: var(--ink);
+  --note-ink: var(--paper);
+}
+
+[data-stage-fresh] {
+  animation: ch-arrive var(--m-arrive) var(--m-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-stage-fresh] {
+    animation: none;
+  }
+}

@@ -13,6 +13,7 @@ export type Action =
   | { type: 'SET_EXECUTOR'; feature: FeatureId; executor: Executor }
   | { type: 'TOGGLE_REVIEW'; feature: FeatureId }
   | { type: 'SET_FEATURED_REVIEW'; result: FeaturedReview }
+  | { type: 'REVIEW_ALL_AI_TASKS' }
   | { type: 'TOGGLE_LAYER'; layer: LayerId }
   | { type: 'FIX_DEFECT'; feature: FeatureId }
   | { type: 'ACCEPT_FINDING'; key: FindingKey }

@@ -30,6 +30,7 @@ const defaultRestore = (hash: string) => decodeRunQuery(parseHash(hash).query);
 const context = createContext<{
   state: RunState;
   invalid: boolean;
+  edited: boolean;
   dispatch: Dispatch<Action>;
 } | null>(null);
 
@@ -87,9 +88,7 @@ export function RunProvider({
   }, [hashForStep, restoreRun, snapshot]);
 
   return (
-    <context.Provider
-      value={{ state: snapshot.state, invalid: snapshot.invalid, dispatch }}
-    >
+    <context.Provider value={{ ...snapshot, dispatch }}>
       {children}
     </context.Provider>
   );

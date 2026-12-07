@@ -25,6 +25,7 @@ import {
   latentDefects,
   predictedFindings,
   previewState,
+  remainingReviewQuote,
 } from '../selectors';
 import type { RunState, StepId } from '../types';
 
@@ -131,6 +132,54 @@ describe('engine choices and transitions', () => {
     );
   });
 
+  it('reviews only the remaining AI tasks in one affordable action', () => {
+    const pending = onDay('day3', {
+      ...ALL_AI_NO_REVIEW,
+      featuredReview: 'pending',
+      reviewed: ['workflow'],
+    });
+    const quote = remainingReviewQuote(pending);
+    expect(quote.features).toContain('journey');
+    expect(quote.features).not.toContain('workflow');
+    const reviewed = reducer(pending, { type: 'REVIEW_ALL_AI_TASKS' });
+    expect(reviewed.featuredReview).toBe('found');
+    expect(reviewed.reviewed).not.toContain('journey');
+    expect(reviewed.reviewed).toContain('workflow');
+    expect(remainingReviewQuote(reviewed).features).toEqual([]);
+    expect(hoursUsed(reviewed) - hoursUsed(pending)).toBe(quote.additional);
+    expect(reducer(reviewed, { type: 'REVIEW_ALL_AI_TASKS' })).toBe(reviewed);
+    const manual = onDay('day3');
+    expect(reducer(manual, { type: 'REVIEW_ALL_AI_TASKS' })).toBe(manual);
+    expect(reducer(ALL_AI_NO_REVIEW, { type: 'REVIEW_ALL_AI_TASKS' })).toBe(
+      ALL_AI_NO_REVIEW,
+    );
+  });
+
+  it('quotes the exact mixed-plan delta when review replaces a previously applied fix', () => {
+    const state = {
+      ...onDay('day3'),
+      furthest: 'day5',
+      executors: { core: 'ai', workflow: 'ai' },
+      fixedDefects: ['core'],
+      preflightRun: true,
+    } satisfies RunState;
+    expect(remainingReviewQuote(state)).toEqual({
+      features: ['core', 'workflow'],
+      review: 1,
+      replacedFixes: 1.5,
+      additional: -0.5,
+    });
+    const reviewed = reducer(state, { type: 'REVIEW_ALL_AI_TASKS' });
+    expect(reviewed.reviewed).toEqual(['core', 'workflow']);
+    expect(reviewed.fixedDefects).toEqual([]);
+    expect(reviewed.preflightRun).toBe(false);
+    expect(hoursUsed(reviewed)).toBe(hoursUsed(state) - 0.5);
+    expect(
+      reducer(reviewed, { type: 'TOGGLE_REVIEW', feature: 'workflow' })
+        .reviewed,
+    ).toEqual(['core']);
+  });
+
   it('rejects reviews, layers and fixes that would exceed the available hours', () => {
     const review = onDay('day3', {
       ...MAX_FEATURES,
@@ -145,6 +194,8 @@ describe('engine choices and transitions', () => {
       featuredReview: 'pending',
     });
     expect(hoursLeft(review)).toBe(0.5);
+    expect(remainingReviewQuote(review).additional).toBeGreaterThan(0.5);
+    expect(reducer(review, { type: 'REVIEW_ALL_AI_TASKS' })).toBe(review);
     expect(
       reducer(review, { type: 'SET_FEATURED_REVIEW', result: 'found' }),
     ).toBe(review);

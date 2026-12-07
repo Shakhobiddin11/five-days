@@ -57,17 +57,18 @@ export const MAX_FEATURES: RunState = {
   featuredReview: usesFeaturedHunt ? 'skipped' : 'pending',
 };
 
-// Feasible fixture until the owner maps real choices to the simulation in P6.
-export const MY_WEEK_FINAL = false;
+// The owner approved this evidence-backed projection in D-045.
+export const MY_WEEK_FINAL = true;
 export const MY_WEEK: RunState = {
-  ...BALANCED_CLEAN,
+  ...atPreflight(MANDATORY_FEATURE_IDS),
   mode: 'myWeek',
   step: 'finale',
   furthest: 'finale',
-  kept: [...BALANCED_CLEAN.kept],
-  executors: { ...BALANCED_CLEAN.executors },
-  reviewed: [...BALANCED_CLEAN.reviewed],
-  layers: [...BALANCED_CLEAN.layers],
-  fixedDefects: [],
-  accepted: [],
+  executors: allAi(MANDATORY_FEATURE_IDS),
+  reviewed: MANDATORY_FEATURE_IDS.filter(
+    (id) => !usesFeaturedHunt || id !== 'journey',
+  ),
+  featuredReview: usesFeaturedHunt ? 'found' : 'pending',
+  layers: [...LAYER_IDS],
+  preflightRun: true,
 };

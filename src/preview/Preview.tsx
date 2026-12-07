@@ -87,7 +87,16 @@ type PreviewProps = {
   showSummary?: boolean;
 };
 
-export function PreviewSummary({ state }: { state: PreviewState }) {
+export function PreviewSummary({
+  state,
+  debug = false,
+}: {
+  state: PreviewState;
+  debug?: boolean;
+}) {
+  const summary = debug
+    ? PREVIEW_COPY.debugSummary(state)
+    : PREVIEW_COPY.summary(state);
   return (
     <p
       className="preview-summary"
@@ -95,7 +104,7 @@ export function PreviewSummary({ state }: { state: PreviewState }) {
       aria-live="polite"
       aria-atomic="true"
     >
-      {PREVIEW_COPY.summary(state)}
+      <span key={summary}>{summary}</span>
     </p>
   );
 }

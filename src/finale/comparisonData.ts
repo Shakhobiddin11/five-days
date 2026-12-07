@@ -1,67 +1,34 @@
+import { EVIDENCE, WEEK_CATEGORY_BY_PHASE } from '../content/evidence';
 import { FEATURES } from '../content/scenario.ru';
-import { hoursBreakdown } from '../engine/selectors';
 import type { RunState } from '../engine/types';
-import type {
-  DecisionRecord,
-  WorklogPhase,
-  WorklogSession,
-} from '../evidence/types';
+import { aggregateSessions } from '../evidence/aggregate';
+import type { DecisionRecord, WorklogSession } from '../evidence/types';
 
 export type ComparisonEvidence = {
   sessions: readonly WorklogSession[];
   decisions: readonly DecisionRecord[];
+  sourceRef?: string;
 };
 
-const generated = import.meta.glob<ComparisonEvidence>(
-  '../content/generated/evidence.json',
-  { eager: true, import: 'default' },
-);
-
-export const comparisonEvidence: ComparisonEvidence = generated[
-  '../content/generated/evidence.json'
-] ?? { sessions: [], decisions: [] };
-
-type Category = keyof ReturnType<typeof hoursBreakdown>;
-
-// The journal records time by phase. This grouping keeps every recorded
-// minute in one category without estimating a split within a session.
-const categoryByPhase: Record<WorklogPhase, Category> = {
-  concept: 'build',
-  spec: 'build',
-  setup: 'build',
-  content: 'build',
-  engine: 'build',
-  preview: 'build',
-  screens: 'build',
-  'qa-checks': 'layers',
-  evidence: 'build',
-  polish: 'fixes',
-  testing: 'review',
-  release: 'build',
+export const comparisonEvidence: ComparisonEvidence = EVIDENCE ?? {
+  sessions: [],
+  decisions: [],
 };
 
 export function recordedWeek(sessions: readonly WorklogSession[]) {
+  const actual = aggregateSessions(
+    sessions.map((session) =>
+      (session.durationMin ?? 0) < 0
+        ? { ...session, durationMin: null }
+        : session,
+    ),
+  );
   const minutes = { build: 0, review: 0, layers: 0, fixes: 0 };
-  let recorded = 0;
-  let missing = 0;
-  let estimated = 0;
-
-  for (const session of sessions) {
-    const duration = session.durationMin;
-    if (
-      typeof duration !== 'number' ||
-      !Number.isFinite(duration) ||
-      duration < 0
-    ) {
-      missing++;
-    } else if (session.estimated) {
-      estimated++;
-    } else {
-      recorded++;
-      minutes[categoryByPhase[session.phase]] += duration;
-    }
-  }
-
+  for (const [phase, category] of Object.entries(WEEK_CATEGORY_BY_PHASE))
+    minutes[category] += actual.minutesByPhase[phase] ?? 0;
+  const missing = actual.unknownDurationCount;
+  const estimated = actual.estimatedDurationCount;
+  const recorded = actual.sessionCount - missing - estimated;
   return { minutes, recorded, missing, estimated };
 }
 

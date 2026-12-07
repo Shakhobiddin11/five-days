@@ -1,0 +1,446 @@
+/* Chapter parts shared by Claude Code's chapters (1, 2, 4, finale recap). */
+
+.mono {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.h1 {
+  margin: var(--space-2) 0 0;
+  font-size: clamp(1.875rem, min(3.4vw + 0.5rem, 6svh), 3rem);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+  animation: var(--kf-rise) 600ms var(--m-ease) both;
+}
+
+.h1:focus {
+  outline: none;
+}
+
+.linkButton {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--signal-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.status {
+  min-height: 3em;
+  margin: var(--space-4) 0;
+  font-weight: 600;
+  max-width: 56ch;
+}
+
+.status[data-over='true'] {
+  color: var(--signal-ink);
+}
+
+.proofSheet {
+  margin: var(--space-4) 0 var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.proofSheet p {
+  margin: 0;
+}
+
+.proofLine {
+  margin: var(--space-2) 0 !important;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.compare .mono {
+  margin-right: var(--space-2);
+}
+
+.compare button {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.compare button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Brief: a requirement is a line on paper that becomes part of the page. */
+.brief {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border-bottom: 1px solid var(--ink);
+}
+
+.requirement {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 2px var(--space-3);
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--ink);
+  padding: var(--space-3) var(--space-2);
+  cursor: pointer;
+  transition:
+    background var(--motion-micro),
+    box-shadow var(--motion-standard);
+}
+
+.requirement:hover {
+  background: var(--paper-2);
+}
+
+.requirement[aria-pressed='true'] {
+  box-shadow: inset 4px 0 0 var(--signal);
+}
+
+.reqSource {
+  grid-row: span 2;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-mono);
+  color: var(--ink-2);
+  padding-top: 3px;
+}
+
+.reqAsk {
+  font-weight: 600;
+}
+
+.reqBecomes {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-2);
+}
+
+.requirement[aria-pressed='true'] .reqBecomes {
+  color: var(--signal-ink);
+}
+
+.milestone {
+  border-left: 4px solid var(--ink);
+  padding: var(--space-2) 0 var(--space-2) var(--space-4);
+  animation: var(--kf-rise) 500ms ease-out both;
+}
+
+.milestone p {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0 0 var(--space-4);
+}
+
+/* Ideas: pinned notes that tempt. Pressed, they lie flat in the plan. */
+.ideas {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+}
+
+.idea {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  align-content: start;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  padding: var(--space-4);
+  cursor: pointer;
+  box-shadow: 0 6px 14px -10px rgb(20 20 20 / 0.45);
+  transform: rotate(-0.8deg);
+  transition:
+    transform var(--motion-standard) cubic-bezier(0.2, 0.7, 0.2, 1),
+    background var(--motion-standard),
+    color var(--motion-standard),
+    box-shadow var(--motion-standard);
+}
+
+.ideas li:nth-child(even) .idea {
+  transform: rotate(0.9deg);
+}
+
+.idea:hover {
+  transform: rotate(0deg) translateY(-2px);
+}
+
+.idea[aria-pressed='true'] {
+  transform: none;
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  box-shadow: none;
+}
+
+.ideaGlyph::before {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.idea[data-idea='chat'] .ideaGlyph::before {
+  content: '?';
+}
+.idea[data-idea='scene3d'] .ideaGlyph::before {
+  content: '3D';
+}
+.idea[data-idea='darkTheme'] .ideaGlyph::before {
+  content: '◐';
+}
+.idea[data-idea='english'] .ideaGlyph::before {
+  content: 'EN';
+}
+.idea[data-idea='sound'] .ideaGlyph::before {
+  content: '♪';
+}
+.idea[data-idea='onboarding'] .ideaGlyph::before {
+  content: '▶';
+}
+
+.ideaHours {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--signal-ink);
+}
+
+.idea[aria-pressed='true'] .ideaHours {
+  color: var(--signal);
+}
+
+.ideaText {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.idea[aria-pressed='true'] .ideaText {
+  color: var(--evening);
+}
+
+.ideaState {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-mono);
+}
+
+.consequence {
+  min-height: 3em;
+  font-weight: 600;
+  margin: var(--space-4) 0;
+}
+
+.requirement:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.requirement[data-guide='true'] {
+  position: relative;
+  animation: var(--kf-pulse) 1.6s ease-in-out 3;
+}
+
+.requirement[data-guide='true']::after {
+  content: '';
+  position: absolute;
+  right: var(--space-4);
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 4px rgb(255 79 0 / 0.25);
+  animation: var(--kf-ghost) 1.8s var(--m-ease) 600ms 2 both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h1,
+  .requirement,
+  .requirement::after,
+  .idea,
+  .milestone {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Chapter 2: the team and the handoff ---------- */
+
+.roles {
+  margin: 0 0 var(--space-4);
+}
+
+.roles dl {
+  display: grid;
+  /* P7.5: one role per line; two columns broke each role over 3–4 lines. */
+  grid-template-columns: 1fr;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-small);
+  line-height: 1.35;
+}
+
+.roles dl > div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.roles dt {
+  flex: 0 0 6.5rem;
+  font-weight: 700;
+}
+
+.roles dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.lanes {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  isolation: isolate;
+}
+
+@media (min-width: 600px) {
+  .lanes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.lane {
+  min-width: 0;
+  border-top: 2px solid var(--ink);
+  padding-top: var(--space-2);
+}
+
+.lane[data-lane='ai'] {
+  border-top-color: var(--signal);
+}
+
+.lane ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.laneEmpty {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--rule);
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.task {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+.task[data-executor='ai'] {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgb(255 79 0 / 0.08) 0 6px,
+      transparent 6px 12px
+    ),
+    var(--paper);
+}
+
+.taskMeta {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.taskAction {
+  justify-self: start;
+  min-height: 44px;
+  margin-top: var(--space-1);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.taskAction:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.taskAction[data-guide='true'] {
+  animation: var(--kf-pulse) 1.6s ease-in-out 3;
+}
+
+.row {
+  /* Cards can cross the row while a handoff animates. */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taskAction {
+    animation: none !important;
+  }
+}
+.chapterNavigation {
+  margin-top: var(--space-6);
+}

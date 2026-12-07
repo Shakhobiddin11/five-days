@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { COPY } from '../src/content/copy.ru';
+import { OPENING } from '../src/p73/story.ru';
 import { FEATURE_IDS, LAYER_IDS } from '../src/engine/types';
 
-const playground = 'http://127.0.0.1:4174/#/dev/preview';
+const devPort = Number(process.env.FIVE_DAYS_E2E_DEV_PORT ?? 4174);
+const playground = `http://127.0.0.1:${devPort}/#/dev/preview`;
 
 test('playground assembles scope and restores edit and stage history', async ({
   page,
@@ -218,7 +219,11 @@ test('production does not expose the development playground route', async ({
 }) => {
   await page.goto('/#/dev/preview');
   await expect(
-    page.getByRole('heading', { name: COPY.headline }),
+    page.getByRole('heading', {
+      level: 1,
+      name: OPENING.lines.join(' '),
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Сборка превью' }),

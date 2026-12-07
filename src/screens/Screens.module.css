@@ -55,16 +55,67 @@
   color: var(--ink-2);
 }
 .decisions {
-  display: grid;
-  gap: var(--space-5);
-  margin-top: var(--space-6);
+  margin-top: var(--space-4);
 }
 .gate {
   margin-top: var(--space-3);
   color: var(--signal-ink);
 }
 .previousDay {
-  margin-top: var(--space-4);
+  justify-self: start;
+}
+.dayHeader {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--ink);
+}
+.dayHeader h1 {
+  margin-top: 0;
+  font-size: clamp(1.95rem, 3.55vw, 2.625rem);
+  line-height: 1.06;
+}
+
+.dayContext,
+.dayMission {
+  max-width: 64ch;
+  margin-top: var(--space-2);
+}
+
+.dayContext {
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.dayMission {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--signal-ink);
+  font-weight: 580;
+}
+.dayActions {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+.nextDay {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+.nextNote {
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.dayHandoff {
+  display: grid;
+  gap: var(--space-1);
+}
+.nextDay button:disabled {
+  border-color: var(--rule);
+  background: var(--paper-2);
+  color: var(--ink-2);
+  cursor: default;
 }
 @media (max-width: 479px) {
   .actions {

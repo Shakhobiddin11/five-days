@@ -2,25 +2,41 @@
 .featured,
 .card,
 .finding,
-.check {
+.check,
+.checkGroup {
   display: grid;
   min-inline-size: 0;
   gap: var(--space-3);
 }
 
 .group {
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .featured,
 .card,
 .check {
-  padding: clamp(12px, 3vw, 20px);
+  padding: clamp(12px, 2vw, 16px);
   border: 1px solid var(--rule);
 }
 
 .featured {
   background: var(--paper-2);
+  border-block-start: 2px solid var(--signal-ink);
+}
+
+.group h2 {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.16;
+}
+
+.card[data-reviewed='true'],
+.card[data-layer-choice='enabled'] {
+  border-inline-start: 2px solid var(--ink);
+}
+
+.card[data-layer-choice='unavailable'] {
+  border-style: dashed;
 }
 
 .row,
@@ -36,15 +52,13 @@
 }
 
 .card h3,
-.check h3 {
+.check h4 {
   margin: 0;
   font-size: 1rem;
 }
 
 .muted,
 .reason,
-.badge,
-.realBadge,
 .checked {
   font: 400 var(--text-small) / 1.5 var(--font-mono);
 }
@@ -57,37 +71,15 @@
   color: var(--signal-ink);
 }
 
-.badge,
-.realBadge {
-  width: fit-content;
-  padding: 2px 6px;
-  border: 1px dashed var(--ink-2);
-  color: var(--ink-2);
-  font-size: var(--text-mono);
-  letter-spacing: var(--tracking-mono);
-}
-
-.realBadge {
-  border-style: solid;
-  color: var(--ink);
-}
-
-.realBadge::before {
-  display: inline-block;
-  inline-size: 6px;
-  block-size: 6px;
-  margin-inline-end: 6px;
-  border-radius: 50%;
-  background: var(--ok);
-  content: '';
-  vertical-align: 0.1em;
-}
-
 .toggle {
+  position: relative;
   display: inline-flex;
   min-block-size: 44px;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
   font-weight: 650;
 }
 
@@ -97,11 +89,42 @@
 }
 
 .toggle input {
-  flex: none;
-  inline-size: 20px;
-  block-size: 20px;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
   margin: 0;
-  accent-color: var(--ink);
+  opacity: 0;
+  cursor: inherit;
+}
+
+.toggle:has(:checked) {
+  border-color: var(--ink);
+  background: var(--paper-2);
+}
+
+.toggle:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.toggleIndicator {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.toggle input:checked + .toggleIndicator {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.toggle input:checked + .toggleIndicator::before {
+  content: '✓';
 }
 
 .toggle:has(:disabled),
@@ -110,9 +133,39 @@
   cursor: default;
 }
 
-.feedback:empty,
+.feedback:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+}
+
 .actions:empty {
   display: none;
+}
+
+.layerEffect {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.layerEffect p {
+  padding: var(--space-2);
+  border-block-start: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.layerEffect p[data-current='true'] {
+  border-block-start-color: var(--signal-ink);
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.layerEffect strong {
+  display: block;
+  margin-bottom: var(--space-1);
 }
 
 .code {
@@ -148,15 +201,24 @@
 }
 
 button.codeLine {
+  grid-template-columns: 2ch minmax(0, 1fr) max-content;
   min-block-size: 44px;
-  border: 0;
-  border-block-end: 1px solid var(--rule);
-  background: transparent;
+  border: 1px solid var(--rule);
+  border-inline-start: 2px solid var(--signal-ink);
+  background: var(--paper-2);
   color: inherit;
+  cursor: pointer;
+}
+
+.codeTarget {
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--rule);
+  font-weight: 700;
 }
 
 .codeLine:is(button):hover {
-  background: var(--paper-2);
+  border-color: var(--ink);
 }
 
 .codeLine:is(button):focus-visible {
@@ -259,6 +321,24 @@ button.codeLine {
   margin-top: var(--space-3);
 }
 
+.huntResult,
+.simulationNote {
+  padding: var(--space-3);
+  border-inline-start: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.huntResult {
+  font-weight: 650;
+}
+
+.simulationNote {
+  display: grid;
+  gap: var(--space-2);
+  border-color: var(--rule);
+  font-size: var(--text-small);
+}
+
 .checks {
   display: grid;
   gap: var(--space-2);
@@ -269,6 +349,85 @@ button.codeLine {
 
 .check {
   animation: reveal-check var(--motion-micro) var(--ease) both;
+}
+
+.checkGroup {
+  gap: var(--space-2);
+}
+
+.checkGroup > h3 {
+  font-size: 1rem;
+}
+
+.releaseReport {
+  display: grid;
+  gap: var(--space-3);
+  padding: clamp(12px, 2vw, 16px);
+  border: 1px solid var(--rule);
+  border-inline-start: 2px solid var(--signal-ink);
+  background: var(--paper-2);
+}
+
+.findingMetrics,
+.findingStatuses {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.findingMetrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.findingMetrics div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: start;
+  padding-inline-start: var(--space-2);
+  border-inline-start: 1px solid var(--rule);
+}
+
+.findingMetrics div:first-child {
+  border-inline-start-color: var(--signal-ink);
+}
+
+.findingMetrics dt,
+.findingStatuses dt {
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.findingMetrics dd,
+.findingStatuses dd {
+  margin: 0;
+  font: 600 1.25rem/1.35 var(--font-mono);
+}
+
+.findingStatuses {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--rule);
+}
+
+.findingStatuses div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.findingStatuses div + div {
+  padding-inline-start: var(--space-2);
+  border-inline-start: 1px solid var(--rule);
+}
+
+.findingStatuses dd {
+  font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check {
+    animation: none;
+  }
 }
 
 @keyframes reveal-check {

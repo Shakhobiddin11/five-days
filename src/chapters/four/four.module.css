@@ -1,0 +1,1135 @@
+/* Chapter 4: before/after on the product, one layer at a time. */
+
+.demoBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.demoTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.tool {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.tool[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.wipe {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.wipeWindow {
+  position: relative;
+  height: var(--stage-h, 60svh);
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.wipeLayer {
+  position: absolute;
+  inset: 0;
+  background: var(--paper-2);
+}
+
+.wipeCanvas {
+  padding: var(--space-3);
+  transform: translateY(var(--wipe-pan, 0px));
+}
+
+.wipeLayer[data-after] {
+  clip-path: inset(0 0 0 var(--at, 50%));
+}
+
+.wipeLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--at, 50%);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--signal);
+  pointer-events: none;
+}
+
+.wipeLabels {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-mono);
+}
+
+.handle {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--signal-ink);
+}
+
+.look {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- How to decide ---------- */
+
+.how {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-4);
+}
+
+.how ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: how;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.how li {
+  counter-increment: how;
+  display: grid;
+  grid-template-columns: 1.5em minmax(0, 1fr);
+}
+
+.how li::before {
+  content: counter(how);
+  font-family: var(--font-mono);
+  color: var(--signal-ink);
+}
+
+/* ---------- Layers: editorial rows, like the brief in Chapter 1 ---------- */
+
+.layers {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--ink);
+}
+
+.layer {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-top: 1px solid var(--ink);
+  transition: background-color var(--m-meter) var(--m-ease);
+}
+
+/* The layer on show: a signal bar on the left, and its consequence. */
+.layer::before {
+  content: '';
+  position: absolute;
+  inset: -1px auto 0 0;
+  width: 4px;
+  background: var(--signal);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--m-meter) var(--m-ease);
+}
+
+.layer[data-focus='true'] {
+  background: color-mix(in srgb, var(--paper-2) 70%, transparent);
+}
+
+.layer[data-focus='true']::before {
+  transform: scaleY(1);
+}
+
+.layerPick {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.layerPick:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.layerHours {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  color: var(--ink-2);
+}
+
+.layerBody {
+  display: grid;
+  gap: 2px;
+}
+
+.layerBody strong {
+  font-size: 1.0625rem;
+}
+
+.layerBody span {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+/* Applying is a different act from looking: a checkbox-like control. */
+.layerToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  margin-right: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--m-meter) var(--m-ease),
+    color var(--m-meter) var(--m-ease);
+}
+
+.check {
+  display: inline-grid;
+  place-items: center;
+  width: 1.05em;
+  height: 1.05em;
+  border: 1.5px solid currentColor;
+}
+
+.layerToggle[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.layerToggle[aria-pressed='true'] .check::after {
+  content: '';
+  width: 0.55em;
+  height: 0.3em;
+  margin-top: -0.15em;
+  border-left: 2px solid var(--signal);
+  border-bottom: 2px solid var(--signal);
+  transform: rotate(-45deg);
+  animation: var(--kf-stamp) var(--m-stamp) var(--m-ease) both;
+}
+
+.layerDetail {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 var(--space-3) var(--space-3) calc(3.25rem + var(--space-5));
+  font-size: var(--text-small);
+  animation: var(--kf-fade) 300ms ease-out both;
+}
+
+.layerDetail p {
+  margin: 0;
+}
+
+.layerDetail .mono {
+  margin-right: var(--space-1);
+  color: var(--signal-ink);
+}
+
+/* What to look for in the comparison, next to the layer it explains. */
+.layerLook {
+  color: var(--ink-2);
+}
+
+@media (max-width: 599px) {
+  .layer {
+    grid-template-columns: 1fr;
+  }
+  .layerToggle {
+    justify-self: start;
+    margin: 0 var(--space-3) var(--space-3) calc(3.25rem + var(--space-5));
+  }
+  .layerDetail {
+    padding-left: var(--space-3);
+  }
+}
+
+/* ---------- Decide: the total and the way on, after the layer controls ---------- */
+
+.decide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-2);
+  background: var(--page-bg, var(--paper));
+  border-top: 1px solid var(--ink);
+}
+
+.total {
+  margin: 0;
+  font-weight: 650;
+}
+
+.message {
+  grid-column: 1 / -1;
+  margin: 0 var(--space-3) var(--space-3) calc(3.25rem + var(--space-5));
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.message:empty {
+  position: absolute;
+  margin: 0;
+}
+
+/* ---------- The visitor's release, next to the demonstration ---------- */
+
+.release {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.releaseChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.releaseChips li {
+  padding: 2px 8px;
+  border: 1px dashed var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  color: var(--ink-2);
+  transition:
+    background-color var(--m-meter) var(--m-ease),
+    color var(--m-meter) var(--m-ease);
+}
+
+.releaseChips li[data-on='true'] {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  animation: var(--kf-stamp) var(--m-stamp) var(--m-ease);
+}
+
+.releaseChips li[data-focus='true'] {
+  box-shadow: inset 0 -3px 0 var(--signal);
+}
+
+.releaseNone {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.demoNote {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+/* «ваш релиз»: which side of the comparison the visitor's page is. */
+.currentMark {
+  display: inline-block;
+  margin-inline: var(--space-2);
+  padding: 1px 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  animation: var(--kf-rise) 400ms var(--m-ease) both;
+}
+
+.sideLabel .currentMark {
+  margin-inline: var(--space-2) 0;
+}
+
+.switchMark {
+  font-size: var(--text-mono);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.stamp {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  padding: 0.3em 0.7em;
+  border: 3px solid var(--signal-ink);
+  color: var(--signal-ink);
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 3cqi, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  animation: var(--kf-seal) 1600ms var(--m-ease) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wipe {
+    animation: var(--kf-rise) 360ms var(--m-ease) both;
+  }
+  .decide .total {
+    animation: var(--kf-stamp) var(--m-stamp) var(--m-ease) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .layer::before,
+  .layerToggle {
+    transition: none;
+  }
+  .stamp {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ---------- Side by side (layout-changing layers) ---------- */
+
+.wipe {
+  container-type: inline-size;
+}
+
+.sideWindow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: var(--stage-h, 60svh);
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.side[data-side='after'] {
+  border-left: 1px solid var(--rule);
+}
+
+.sideLabel {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: var(--space-2) var(--space-3) 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.side[data-side='after'] .sideLabel {
+  color: var(--signal-ink);
+}
+
+.sidePage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* What does not fit on the phone: a hatched strip on the screen's edge. */
+.edge {
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-3);
+  bottom: var(--space-3);
+  width: 22px;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--signal) 0 4px,
+    transparent 4px 8px
+  );
+  border-left: 2px solid var(--signal-ink);
+  animation: var(--kf-fade) 400ms ease-out 300ms both;
+}
+
+.edge span {
+  writing-mode: vertical-rl;
+  padding: var(--space-2) 2px;
+  background: var(--signal-ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.switch {
+  display: none;
+  gap: var(--space-1);
+}
+
+.switch button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.switch button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Too narrow for two pages: one at a time, switched. */
+@container (max-width: 520px) {
+  .switch {
+    display: flex;
+  }
+  .sideWindow {
+    grid-template-columns: 1fr;
+  }
+  .sideWindow[data-show='before'] [data-side='after'],
+  .sideWindow[data-show='after'] [data-side='before'] {
+    display: none;
+  }
+  .side[data-side='after'] {
+    border-left: 0;
+  }
+  .sideLabel {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge {
+    animation: none !important;
+  }
+}
+
+/* The pinned phone panel keeps only what answers «what changes»: the
+   hours and the comparison. The release state lives in the decide bar. */
+@media (max-width: 1023px) {
+  .release,
+  .look,
+  [data-chapter-product] .demoNote {
+    display: none;
+  }
+}
+
+/* ---------- P7.6: looking vs deciding ---------- */
+
+/* Column heads: the left of a row is for looking, the right for deciding. */
+.cols {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-2) var(--space-1) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* «Сравнить →» on every row; the row on show says so in signal. */
+.inspect {
+  justify-self: start;
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono) !important;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.inspect::after {
+  content: ' →';
+}
+
+.layerPick:hover .inspect {
+  color: var(--ink);
+}
+
+.layer[data-focus='true'] .inspect {
+  color: var(--signal-ink) !important;
+}
+
+@media (max-width: 1023px) {
+  .inspect::after {
+    content: ' ↑';
+  }
+}
+
+@media (max-width: 599px) {
+  .inspect::after {
+    content: ' ↓';
+  }
+  .layer[data-focus='true'] .inspect::after {
+    content: '';
+  }
+  .cols span:last-child {
+    display: none;
+  }
+}
+
+.decision {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  margin-right: var(--space-2);
+}
+
+.decision .layerToggle {
+  margin-right: 0;
+}
+
+/* Not affordable now: still reachable (a tap explains why), but it reads
+   as out of reach before anyone taps it. */
+.short {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  color: var(--signal-ink);
+}
+
+.decision:has(.short) .layerToggle {
+  border-style: dashed;
+  color: var(--ink-2);
+}
+
+@media (max-width: 599px) {
+  .decision {
+    justify-items: start;
+    margin: 0 var(--space-3) var(--space-3) calc(3.25rem + var(--space-5));
+  }
+  .decision .layerToggle {
+    margin: 0;
+  }
+}
+
+/* The affected part of the page, outlined on both sides of the comparison.
+   The preview is scaled, so the line is divided by the scale. */
+.layer .wipe[data-block='hero'] [data-preview-block='hero'],
+.layer .wipe[data-block='journey'] [data-preview-block='journey'],
+.layer .wipe[data-block='footer'] [data-preview-block='footer'] {
+  outline: calc(2px / var(--preview-scale, 1)) dashed var(--signal);
+  outline-offset: calc(4px / var(--preview-scale, 1));
+}
+
+.compare {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-chapter-product] .compare {
+  gap: inherit;
+}
+
+/* Phones: the comparison opens inside the row it explains, tall enough to
+   see the change; only the hours stay pinned. */
+@media (max-width: 599px) {
+  .layer .compare {
+    grid-column: 1 / -1;
+    order: 2;
+    padding: 0 var(--space-3) var(--space-3);
+    --stage-h: min(46svh, 400px);
+    gap: var(--space-2);
+  }
+  /* Look first, then decide right under what was seen. */
+  .layer[data-focus='true'] .decision {
+    order: 3;
+  }
+  .layer[data-focus='true'] .message {
+    order: 4;
+  }
+  .layer[data-focus='true'] .layerDetail {
+    order: 5;
+  }
+}
+
+@media (max-width: 599px) and (max-height: 730px) {
+  .layer .compare {
+    --stage-h: 40svh;
+  }
+}
+
+/* ---------- Decide: progress, total, the way on ---------- */
+
+.decide {
+  display: grid;
+  gap: var(--space-2) var(--space-4);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-2);
+  background: var(--page-bg, var(--paper));
+  border-top: 1px solid var(--ink);
+}
+
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.tally .total {
+  flex: 1 0 100%;
+}
+
+.pips {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pips li {
+  width: 12px;
+  height: 12px;
+  border: 1.5px dashed var(--ink-2);
+  transition: background-color var(--m-meter) var(--m-ease);
+}
+
+.pips li[data-on='true'] {
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  animation: var(--kf-stamp) var(--m-stamp) var(--m-ease) both;
+}
+
+/* What the last tap cost or gave back. */
+.delta {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: 700;
+  letter-spacing: var(--tracking-mono);
+  color: var(--signal-ink);
+}
+
+.delta[data-sign='plus'] {
+  color: var(--ink);
+}
+
+.decideActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.decideNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.decideNote p {
+  margin: 0;
+}
+
+.decideNote:not(:has(button)) p:empty {
+  display: none;
+}
+
+.undo {
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+@media (min-width: 600px) {
+  .decide {
+    display: flex;
+  }
+  .decideNote {
+    flex-basis: 100%;
+  }
+  .pips {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .decideActions {
+    justify-content: stretch;
+  }
+  .decideActions :global(.button) {
+    flex: 1 1 auto;
+  }
+  .total {
+    font-size: var(--text-small);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .delta {
+    animation: delta-out 1800ms var(--m-ease) both;
+  }
+  .wipe[data-block] [data-preview-block] {
+    transition: outline-color 300ms ease-out;
+  }
+}
+
+@keyframes delta-out {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  15%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pips li,
+  .pips li[data-on='true'] {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ---------- P7.7: what each layer changes, shown ---------- */
+
+.proof {
+  margin-top: var(--space-2);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--signal);
+  background: var(--paper);
+  font-size: var(--text-small);
+}
+
+.proof p {
+  margin: 0;
+}
+
+.proofCaption {
+  color: var(--ink-2);
+}
+
+.proofVerdict {
+  font-weight: 600;
+}
+
+.proofSim {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.proofSim[data-strong] {
+  justify-self: start;
+  padding: 2px 6px;
+  border: 1px dashed var(--ink);
+  color: var(--ink);
+}
+
+.proofActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* Two columns, before and after, everywhere in the proof. */
+.proofPair,
+.motionDemo,
+.testsDemo,
+.focusDemo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.proofPair > div {
+  display: grid;
+  gap: 2px;
+}
+
+.proofPair dt,
+.focusLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.proofPair [data-side='after'] dt,
+[data-side='after'] > .focusLabel {
+  color: var(--signal-ink);
+}
+
+.proofPair dd {
+  margin: 0;
+}
+
+.proofPair [data-ok='false'] dd {
+  color: var(--signal-ink);
+}
+
+/* Design: the type roles of the page, measured. */
+.roles {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+}
+
+.roles th,
+.roles td {
+  padding: 4px var(--space-2) 4px 0;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.roles thead th {
+  border-top: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: 400;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.roles thead th:last-child {
+  color: var(--signal-ink);
+}
+
+.roles tbody th {
+  font-weight: 600;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 6px;
+  border: 1px solid var(--rule);
+}
+
+/* Motion: the same change, without and with a transition. */
+.motionDemo ol {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.motionDemo li {
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+
+.motionDemo [data-side='after'] li[data-new] {
+  background: color-mix(in srgb, var(--signal) 18%, var(--paper-2));
+  border-color: var(--signal-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motionDemo [data-side='after'] li[data-new] {
+    animation: proof-enter 520ms var(--m-ease) both;
+  }
+}
+
+@keyframes proof-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    background: var(--signal);
+  }
+}
+
+/* Accessibility: two samples of the same keyboard focus state. */
+.focusDemo > div {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.focusDemo > .tool {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.focusSample {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+}
+
+.focusDemo[data-ring='true'] [data-side='after'] .focusSample {
+  outline: 3px solid var(--signal-ink);
+  outline-offset: 3px;
+}
+
+/* Tests: three scenarios after a change (a labelled simulation). */
+.testsDemo ul {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.testsDemo li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 3px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.testMark {
+  flex: none;
+  align-self: baseline;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.testsDemo li[data-status='pass'] .testMark {
+  color: var(--ink);
+}
+
+.testsDemo li[data-status='fail'] {
+  color: var(--signal-ink);
+  font-weight: 600;
+}
+
+.testsDemo li[data-status='fail'] .testMark {
+  color: var(--paper);
+  background: var(--signal-ink);
+  padding: 1px 4px;
+  line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .testsDemo li[data-status] .testMark {
+    animation: var(--kf-stamp) var(--m-stamp) var(--m-ease) both;
+  }
+}
+
+.testOutcome {
+  min-height: 2.6em;
+  font-weight: 600;
+}
+
+/* Very narrow: stack before over after. */
+@media (max-width: 359px) {
+  .proofPair,
+  .motionDemo,
+  .testsDemo,
+  .focusDemo {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* After a decision: the way to the next layer, under the message. */
+.next {
+  grid-column: 1 / -1;
+  margin: calc(-1 * var(--space-3)) var(--space-3) var(--space-2)
+    calc(3.25rem + var(--space-5));
+}
+
+@media (max-width: 599px) {
+  .layer[data-focus='true'] .next {
+    order: 4;
+  }
+}

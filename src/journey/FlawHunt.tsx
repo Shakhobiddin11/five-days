@@ -1,17 +1,23 @@
-import { useRef, useState, type Dispatch } from 'react';
+import { useEffect, useId, useRef, useState, type Dispatch } from 'react';
+import { Provenance } from '../components/Provenance';
 import { decisionCopy as copy } from '../content/decisionsCopy.ru';
-import { FEATURED_CASE } from '../content/featuredCase.ru';
+import { EVIDENCE } from '../content/evidence';
+import {
+  FEATURED_CASE,
+  FEATURED_CASE_SIMULATION_NOTE,
+} from '../content/featuredCase.ru';
 import { FEATURE_BY_ID } from '../content/scenario.ru';
 import type { Action } from '../engine/actions';
 import { hoursLeft, needsFeaturedReview } from '../engine/selectors';
 import type { FeaturedCase, RunState } from '../engine/types';
+import { ACTOR_LABEL, formatMinutes, NO_DATA, WF } from '../workflow/copy.ru';
 import styles from './Days345.module.css';
 
 type Hotspot = NonNullable<FeaturedCase['hotspots']>[number];
 
 export function budgetReason(hours: number, left: number) {
   return hours > left
-    ? copy.lowBudget(copy.hours(hours), copy.hours(left))
+    ? copy.lowBudget(copy.hours(hours), copy.hours(Math.max(0, left)))
     : '';
 }
 
@@ -24,11 +30,13 @@ function CodeLines({
   choose?: (spot: Hotspot) => void;
   hinted?: boolean;
 }) {
+  const codeId = useId();
   if (!featured.code) return null;
   return (
     <ol className={styles.code} aria-label={copy.codeLabel}>
       {featured.code.text.split('\n').map((line, index) => {
         const number = index + 1;
+        const lineId = `${codeId}-${number}`;
         const spot = featured.hotspots?.find(
           ({ lines }) => lines && lines.from <= number && lines.to >= number,
         );
@@ -36,7 +44,7 @@ function CodeLines({
         const text = (
           <>
             <span aria-hidden="true">{number}</span>
-            <code>{line || ' '}</code>
+            <code id={lineId}>{line || ' '}</code>
           </>
         );
         return (
@@ -44,14 +52,17 @@ function CodeLines({
             {choose && spot ? (
               <button
                 type="button"
-                aria-label={spot.label + ' · ' + copy.codeLine(number)}
-                aria-describedby={highlighted ? 'hunt-hint' : undefined}
+                aria-label={copy.codeLine(number)}
+                aria-describedby={highlighted ? `${lineId} hunt-hint` : lineId}
                 className={styles.codeLine}
                 data-hint={highlighted || undefined}
                 tabIndex={spot.lines?.from === number ? undefined : -1}
                 onClick={() => choose(spot)}
               >
                 {text}
+                <span className={styles.codeTarget} aria-hidden="true">
+                  {copy.codeTarget}
+                </span>
               </button>
             ) : (
               <div className={styles.codeLine}>{text}</div>
@@ -225,21 +236,55 @@ function VisualCase({
 }
 
 function Receipt({ featured }: { featured: FeaturedCase }) {
-  const notes = [
+  const notes: [string, string][] = [
     [copy.prompt, featured.promptExcerpt],
     [copy.result, featured.whatAiDid],
     [copy.impact, featured.whyProblem],
     [copy.fix, featured.howFixed],
-  ].filter((entry) => entry[1]);
+  ];
+
+  if (featured.provenance === 'real') {
+    const session = EVIDENCE?.sessions.find(
+      ({ id }) => id === featured.evidenceId,
+    );
+    const duration = session?.durationMin;
+    const tokens = session?.tokens;
+    const tokenSummary =
+      tokens?.source === 'tool-reported'
+        ? [
+            [WF.tokenInput, tokens.input],
+            [WF.tokenOutput, tokens.output],
+            [WF.tokenTotal, tokens.total],
+          ]
+            .map(([label, count]) => `${label} ${count ?? NO_DATA}`)
+            .join(' · ')
+        : NO_DATA;
+    notes.push(
+      [WF.receiptSession, featured.evidenceId ?? NO_DATA],
+      [copy.receiptActor, session ? ACTOR_LABEL[session.actor] : NO_DATA],
+      [WF.model, session?.model ?? NO_DATA],
+      [
+        WF.field.duration,
+        typeof duration === 'number'
+          ? formatMinutes(duration) +
+            (session?.estimated ? ` (${WF.estimatedMark})` : '')
+          : NO_DATA,
+      ],
+      [WF.field.tokens, tokenSummary],
+    );
+  }
+
   return (
     <div className={styles.receipt}>
-      <dl>
-        {notes.map(([label, text]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{text}</dd>
-          </div>
-        ))}
+      <dl aria-label={copy.receiptDetails}>
+        {notes
+          .filter(([, text]) => text)
+          .map(([label, text]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
       </dl>
       {featured.provenance === 'real' && featured.commitUrl && (
         <a className="button button-secondary" href={featured.commitUrl}>
@@ -253,42 +298,56 @@ function Receipt({ featured }: { featured: FeaturedCase }) {
 export function FlawHunt({
   state,
   dispatch,
+  historicalOnly = false,
 }: {
   state: RunState;
   dispatch: Dispatch<Action>;
+  historicalOnly?: boolean;
 }) {
-  const [wrongCount, setWrongCount] = useState(0);
   const [feedback, setFeedback] = useState('');
   const [hinted, setHinted] = useState(false);
+  const [foundCause, setFoundCause] = useState(false);
+  const result = useRef<HTMLParagraphElement>(null);
+  const focusResult = useRef(false);
   const featured = FEATURED_CASE;
   const real = featured.provenance === 'real';
-  const review = needsFeaturedReview(state);
-  const found = review && state.featuredReview === 'found';
+  const review = !historicalOnly && needsFeaturedReview(state);
+  const found = historicalOnly
+    ? foundCause
+    : review && state.featuredReview === 'found';
   const reviewHours = FEATURE_BY_ID.journey.aiFailure.reviewHours;
-  const reason = budgetReason(reviewHours, hoursLeft(state));
-  const choose =
-    review && !found && !reason
-      ? (spot: Hotspot) => {
-          if (spot.correct) {
-            dispatch({ type: 'SET_FEATURED_REVIEW', result: 'found' });
-          } else {
-            setWrongCount((count) => count + 1);
-            setFeedback(spot.explanation);
-          }
+  const reason = historicalOnly
+    ? ''
+    : budgetReason(reviewHours, hoursLeft(state));
+  const canChoose = (historicalOnly || review) && !found && !reason;
+
+  useEffect(() => {
+    if (!focusResult.current) return;
+    result.current?.focus();
+    focusResult.current = false;
+  }, [foundCause, state.featuredReview]);
+
+  const choose = canChoose
+    ? (spot: Hotspot) => {
+        if (spot.correct) {
+          focusResult.current = true;
+          if (historicalOnly) setFoundCause(true);
+          else dispatch({ type: 'SET_FEATURED_REVIEW', result: 'found' });
+        } else {
+          setFeedback(spot.explanation);
         }
-      : undefined;
-  const toggleHint =
-    choose && wrongCount >= 2
-      ? () => setHinted((visible) => !visible)
-      : undefined;
+      }
+    : undefined;
+  const toggleHint = canChoose
+    ? () => setHinted((visible) => !visible)
+    : undefined;
+  const showReceipt = !review || !!reason || state.featuredReview === 'skipped';
 
   return (
     <section className={styles.featured} aria-labelledby="hunt-title">
       <div className={styles.row}>
         <h2 id="hunt-title">{copy.featured}</h2>
-        <span className={real ? styles.realBadge : styles.badge}>
-          {real ? copy.real : copy.model}
-        </span>
+        <Provenance kind={real ? 'real' : 'model'} />
       </div>
       {featured.kind === 'reviewLog' ? (
         <>
@@ -298,10 +357,49 @@ export function FlawHunt({
       ) : (
         <>
           {!real && <p className={styles.muted}>{copy.placeholder}</p>}
-          {!review && <p>{real ? copy.noEffect : copy.modelNoEffect}</p>}
-          {choose && (
+          {!historicalOnly && !review && (
+            <p>{real ? copy.noEffect : copy.modelNoEffect}</p>
+          )}
+          {canChoose && (
             <p>
-              {copy.playInstruction} {copy.review}: +{copy.hours(reviewHours)}
+              {historicalOnly
+                ? 'Выберите строку, которая снова открывала финал. Разбор не расходует модельные часы.'
+                : `${
+                    real && featured.kind === 'code'
+                      ? copy.playInstruction
+                      : copy.modelInstruction
+                  } Ревью стоит ${copy.hours(reviewHours)}.`}
+            </p>
+          )}
+          {toggleHint && (
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className="button button-secondary"
+                aria-pressed={hinted}
+                onClick={toggleHint}
+              >
+                {copy.hint}
+              </button>
+            </div>
+          )}
+          {canChoose && hinted && featured.kind === 'code' && (
+            <p id="hunt-hint" className={styles.muted} role="status">
+              {real ? copy.hintRegion : 'Подходящая строка выделена.'}
+            </p>
+          )}
+          {(found || (review && state.featuredReview === 'skipped')) && (
+            <p
+              className={styles.huntResult}
+              ref={result}
+              role="status"
+              tabIndex={-1}
+            >
+              {historicalOnly
+                ? 'Причина найдена.'
+                : found
+                  ? `${copy.reviewFound} На проверку выделено ${copy.hours(reviewHours)}.`
+                  : copy.reviewSkipped}
             </p>
           )}
           {featured.kind === 'visual' ? (
@@ -315,63 +413,39 @@ export function FlawHunt({
           ) : (
             <CodeLines featured={featured} choose={choose} hinted={hinted} />
           )}
-          {review ? (
+          {found ? (
+            <Receipt featured={featured} />
+          ) : (
             <>
-              {found ? (
-                <>
-                  <p role="status">{copy.reviewFound}</p>
-                  <Receipt featured={featured} />
-                </>
-              ) : (
+              {(review || historicalOnly) && (
                 <>
                   {reason && <p className={styles.reason}>{reason}</p>}
                   <p className={styles.feedback} role="status">
-                    {feedback ||
-                      (state.featuredReview === 'skipped' &&
-                        copy.reviewSkipped)}
+                    {feedback}
                   </p>
-                  {hinted && featured.kind === 'code' && (
-                    <p id="hunt-hint" className={styles.muted} role="status">
-                      {copy.hintRegion}
-                    </p>
-                  )}
-                  <div className={styles.actions}>
-                    {toggleHint && (
-                      <button
-                        type="button"
-                        className="button button-secondary"
-                        aria-pressed={hinted}
-                        onClick={toggleHint}
-                      >
-                        {copy.hint}
-                      </button>
-                    )}
-                    {state.featuredReview !== 'skipped' && (
-                      <button
-                        type="button"
-                        className="button button-secondary"
-                        onClick={() => {
-                          setFeedback('');
-                          dispatch({
-                            type: 'SET_FEATURED_REVIEW',
-                            result: 'skipped',
-                          });
-                        }}
-                      >
-                        {copy.skipReview}
-                      </button>
-                    )}
-                  </div>
                 </>
               )}
+              {showReceipt && (
+                <details>
+                  <summary>{copy.reveal}</summary>
+                  <Receipt featured={featured} />
+                </details>
+              )}
             </>
-          ) : (
-            <details>
-              <summary>{copy.reveal}</summary>
-              <Receipt featured={featured} />
-            </details>
           )}
         </>
+      )}
+      {!historicalOnly && real && FEATURED_CASE_SIMULATION_NOTE && (
+        <aside
+          className={styles.simulationNote}
+          aria-label="Последствия в симуляции"
+        >
+          <Provenance kind="model" />
+          <p>
+            В симуляции риск проявляется у сценария, собранного с AI.{' '}
+            {FEATURED_CASE_SIMULATION_NOTE}
+          </p>
+        </aside>
       )}
     </section>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { buildHash } from '../app/router';
 import { COPY } from '../content/copy.ru';
 import { LINKS, type Links } from '../content/links';
@@ -20,9 +20,10 @@ export function Menu({
   links = LINKS,
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current;
     const trigger = returnFocusRef.current;
+    const openedAt = window.location.hash;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     element?.showModal();
@@ -30,7 +31,7 @@ export function Menu({
     return () => {
       element?.close();
       document.body.style.overflow = previousOverflow;
-      trigger?.focus();
+      if (window.location.hash === openedAt) trigger?.focus();
     };
   }, [returnFocusRef]);
 

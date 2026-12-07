@@ -39,5 +39,11 @@
   --motion-day: 600ms;
   --motion-release: 700ms;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
-  --peek-height: 88px;
+  --header-height: 72px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-height: 80px;
+  }
 }

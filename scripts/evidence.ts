@@ -22,7 +22,7 @@ export function repositoryFileExists(
 ): boolean {
   if (!path || isAbsolute(path) || /^[a-z][a-z0-9+.-]*:/i.test(path))
     return false;
-  const segments = path.split(/[\/]/);
+  const segments = path.split(/[\\/]/);
   if (segments.includes('..') || segments.includes('')) return false;
   try {
     const base = realpathSync(root);
