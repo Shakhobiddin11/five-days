@@ -81,6 +81,42 @@ test('tests: a labelled simulation stops the broken scenario before release', as
   await expect(region).toContainText(PROOF_DEMO.tests.none);
 });
 
+test('tests: simulated marks do not overlap neighboring scenarios', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await pick(page, 'Автотесты');
+  const region = proof(page);
+  await region.getByRole('button', { name: PROOF_DEMO.tests.run }).click();
+  await expect(region.getByRole('status')).toHaveText(PROOF_DEMO.tests.caught);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+
+  const scenarios = region.locator('li[data-status]');
+  for (const width of [375, 390, 320, 1366]) {
+    await test.step(`scenario and status mark geometry at ${width}px`, async () => {
+      await page.setViewportSize({ width, height: 812 });
+      await expect(scenarios).toHaveCount(6);
+      const overlaps = await scenarios.evaluateAll((rows) =>
+        rows
+          .filter((row) => {
+            const [label, mark] = Array.from(row.children);
+            const rowBox = row.getBoundingClientRect();
+            const labelBox = label!.getBoundingClientRect();
+            const markBox = mark!.getBoundingClientRect();
+            // A mark may sit beside a label or wrap onto its own line.
+            return (
+              markBox.right > rowBox.right + 1 ||
+              (markBox.left < labelBox.right && markBox.top < labelBox.bottom)
+            );
+          })
+          .map((row) => row.textContent),
+      );
+      expect(overlaps).toEqual([]);
+    });
+  }
+});
+
 test('after a decision the row offers the next layer to compare', async ({
   page,
 }) => {

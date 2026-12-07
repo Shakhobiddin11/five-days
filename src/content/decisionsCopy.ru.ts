@@ -129,8 +129,7 @@ export const decisionCopy = {
     'Браузер измеряет собранное превью на телефоне и компьютере. Ширину и области нажатия он проверяет на телефоне.',
   modelGuide:
     'Семь правил оценивают выбранные решения сценария. Например, риск регрессии зависит от слоя автотестов.',
-  countsGuide:
-    'Замечания охватывают дефекты функций макета и риски пропущенных слоёв качества.',
+  countsGuide: 'В сводке также учитываются риски из-за пропущенных слоёв.',
   report: 'Сводка проверки',
   forecastTitle: 'Прогноз до замеров',
   totalLabel: 'Всего находок',
@@ -139,7 +138,7 @@ export const decisionCopy = {
   openCountLabel: 'Открытые замечания',
   acceptedCountLabel: 'Принятые риски',
   forecastCountLabel: 'Находок по прогнозу',
-  defectsCountLabel: 'Дефекты функций в макете',
+  defectsCountLabel: 'Ошибки в функциях по модели',
   resultStatus: (open: number, accepted: number) =>
     open > 0
       ? 'Открытые замечания останутся в итогах, если выпустить продукт сейчас.'
@@ -154,7 +153,6 @@ export const decisionCopy = {
   source: 'Источник',
   interfaceSource: 'сам интерфейс',
   fixAction: 'Исправить',
-  layerAction: 'Добавить слой',
   accept: 'Принять риск',
   accepted: 'Риск принят',
   confirm: (count: number) =>

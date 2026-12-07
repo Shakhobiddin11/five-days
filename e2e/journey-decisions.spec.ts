@@ -432,6 +432,14 @@ test('a Chapter 3 plan with zero AI tasks can go straight to Chapter 4', async (
   await page.goto(route(3, day3));
   const plan = page.getByRole('region', { name: 'Ревью в вашем плане' });
   await expect(plan.getByRole('status')).toHaveText(threeStory.plan.noAI);
+  const summary = plan.getByRole('region', { name: threeStory.plan.summary });
+  await expect(
+    summary.getByText('Ревью задач AI', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    summary.getByText('Не требуется', { exact: true }),
+  ).toBeVisible();
+  await expect(summary).not.toContainText('0 из 0');
   await expect(plan.getByRole('checkbox')).toHaveCount(0);
   await expect(nextAfterReview(page)).toBeEnabled();
   await nextAfterReview(page).click();

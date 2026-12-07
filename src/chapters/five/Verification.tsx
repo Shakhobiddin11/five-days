@@ -23,6 +23,7 @@ import type { PreflightFinding } from '../../qa/runPreflight';
 import { ChapterLayout, Reveal, Situation } from '../kit';
 import parts from '../parts.module.css';
 import { fiveStory } from '../story/five.ru';
+import { POLISH } from '../story/four.ru';
 import type { ChapterProps } from '../types';
 import { InspectionProof } from './InspectionProof';
 import {
@@ -213,8 +214,9 @@ function FindingRow({
             aria-describedby={reason ? reasonId : undefined}
             onClick={fix}
           >
-            {source.kind === 'defect' ? copy.fixAction : copy.layerAction}: +
-            {copy.hours(fixHours)}
+            {source.kind === 'defect'
+              ? `${copy.fixAction}: +${copy.hours(fixHours)}`
+              : POLISH.toRelease(copy.hours(fixHours))}
           </button>
         )}
         {accepted ? (
@@ -622,12 +624,9 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
           <dd>{acceptedTotal}</dd>
         </div>
       </dl>
-      <p className={styles.muted}>
+      <p className={proofStyles.countGuide}>
         <strong>
-          {withoutMeasurements
-            ? control.forecastDefects
-            : copy.defectsCountLabel}{' '}
-          · {activeDefects(state).length}.
+          {copy.defectsCountLabel} · {activeDefects(state).length}.
         </strong>{' '}
         {copy.countsGuide}
       </p>
@@ -645,8 +644,8 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
         aria-labelledby="inspection-intro-title"
         data-inspection-pass={phase}
       >
-        <h2 id="inspection-intro-title">{control.introTitle}</h2>
-        <p>{control.intro}</p>
+        <h2 id="inspection-intro-title">{control.introTitle[phase]}</h2>
+        <p>{phase === 'recorded' ? control.checkedIntro : control.intro}</p>
         {preflight.pending && (
           <p
             ref={progressLabel}
@@ -662,7 +661,10 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
           </p>
         )}
         {withoutMeasurements && summary}
-        <ul className={proofStyles.scanStrip} aria-label="Что проверит браузер">
+        <ul
+          className={proofStyles.scanStrip}
+          aria-label="Что проверяет браузер"
+        >
           <li>Ширина</li>
           <li>Читаемость</li>
           <li>Нажатия</li>

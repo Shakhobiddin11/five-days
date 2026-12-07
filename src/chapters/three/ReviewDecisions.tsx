@@ -400,10 +400,19 @@ export function Day3Decisions({
         </h3>
         <dl className={proofStyles.totals}>
           <div>
-            <dt>Проверено</dt>
-            <dd>
-              {reviewedCount} из {total}
-            </dd>
+            {total === 0 ? (
+              <>
+                <dt>Ревью задач AI</dt>
+                <dd>Не требуется</dd>
+              </>
+            ) : (
+              <>
+                <dt>Проверено</dt>
+                <dd>
+                  {reviewedCount} из {total}
+                </dd>
+              </>
+            )}
           </div>
           <div>
             <dt>Без решения</dt>

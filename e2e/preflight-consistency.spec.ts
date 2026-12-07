@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { decodeRunQuery, withRunQuery } from '../src/app/runUrl';
+import { POLISH } from '../src/chapters/story/four.ru';
 import { decisionCopy as copy } from '../src/content/decisionsCopy.ru';
 import { LAYER_BY_ID } from '../src/content/scenario.ru';
 import { ALL_AI_NO_REVIEW } from '../src/engine/presets';
@@ -170,7 +171,10 @@ test('Day 5 reconciles actual DOM measurements by source and identifies model ru
 
   const mobile = results.locator('[data-finding-key="missingLayer:mobile"]');
   await mobile
-    .getByRole('button', { name: new RegExp(copy.layerAction) })
+    .getByRole('button', {
+      name: POLISH.toRelease(copy.hours(LAYER_BY_ID.mobile.hours)),
+      exact: true,
+    })
     .click();
   await expect(results).toBeVisible();
   await expect

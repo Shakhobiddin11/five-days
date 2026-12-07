@@ -23,12 +23,14 @@
   padding: 0;
 }
 
-.budget {
+.budget,
+.countGuide {
   color: var(--ink-2);
   font-size: var(--text-small);
 }
 
-.budget strong {
+.budget strong,
+.countGuide strong {
   color: var(--ink);
 }
 

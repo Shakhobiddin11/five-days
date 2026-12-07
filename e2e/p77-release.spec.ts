@@ -21,6 +21,11 @@ test('a zero forecast keeps verification as the only primary action and never pr
   });
   const check = button(page, decisionCopy.run);
   const unchecked = button(page, 'Выпустить без проверки');
+  const readyHeading = page.getByRole('heading', {
+    name: 'Сначала проверьте макет',
+    exact: true,
+  });
+  await expect(readyHeading).toBeVisible();
   await expect(check).toHaveCount(1);
   await expect(check).not.toHaveClass(/\bbutton-secondary\b/);
   await expect(unchecked).toHaveClass(/\bbutton-secondary\b/);
@@ -31,6 +36,9 @@ test('a zero forecast keeps verification as the only primary action and never pr
     }),
   ).toBeVisible();
   await expect(forecast.locator('[data-provenance="model"]')).toBeVisible();
+  await expect(
+    forecast.getByText('Ошибки в функциях по модели · 0.', { exact: true }),
+  ).toBeVisible();
   await expect(forecast.locator('[data-provenance="measured"]')).toHaveCount(0);
   await expect(button(page, COPY.ship)).toHaveCount(0);
   await expect(
@@ -50,6 +58,13 @@ test('a zero forecast keeps verification as the only primary action and never pr
   await page.keyboard.press('Enter');
   const report = page.getByRole('group', { name: decisionCopy.report });
   await expect(report).toBeVisible();
+  await expect(readyHeading).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: 'Макет проверен', exact: true }),
+  ).toBeVisible();
+  await expect(
+    report.getByText('Ошибки в функциях по модели · 0.', { exact: true }),
+  ).toBeVisible();
   await expect(report.getByText(decisionCopy.resultStatus(0, 0))).toBeVisible();
   await expect(confirmation).toHaveCount(0);
   await button(page, COPY.ship).click();
