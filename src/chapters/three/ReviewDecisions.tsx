@@ -17,6 +17,7 @@ import type { FeatureId, RunState } from '../../engine/types';
 import { budgetReason } from '../../journey/FlawHunt';
 import styles from '../../journey/Days345.module.css';
 import { NextChapter } from '../kit';
+import { mobileChapterTop } from '../kit/ChapterProduct';
 import parts from '../parts.module.css';
 import { threeStory } from '../story/three.ru';
 import proofStyles from './ReviewDecisions.module.css';
@@ -45,7 +46,9 @@ function showDecision(id: string) {
     panelBounds.left < bounds.right &&
     panelBounds.right > bounds.left;
   const visibleTop = Math.max(
-    header?.getBoundingClientRect().bottom ?? 0,
+    window.innerWidth < 1024
+      ? mobileChapterTop()
+      : (header?.getBoundingClientRect().bottom ?? 0),
     overlappingPanel ? panelBounds.bottom : 0,
   );
   if (bounds.top < visibleTop + 12) {

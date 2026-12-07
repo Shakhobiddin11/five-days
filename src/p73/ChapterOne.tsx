@@ -1,10 +1,8 @@
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
-  useEffect,
-  useRef,
-  useState,
-  type FocusEvent,
-  type MouseEvent,
-} from 'react';
+  ChapterProduct,
+  showMobileChapterFocus,
+} from '../chapters/kit/ChapterProduct';
 import { Provenance } from '../components/Provenance';
 import { evidenceSourceUrl } from '../content/evidence';
 import {
@@ -81,7 +79,6 @@ export function ChapterOne({
   const [showMine, setShowMine] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const revealHeading = useRef<HTMLHeadingElement>(null);
-  const product = useRef<HTMLDivElement>(null);
   const focusBriefNext = useRef(false);
 
   useEffect(() => {
@@ -192,27 +189,9 @@ export function ChapterOne({
 
   const allRequired = required.length === REQUIREMENTS.length;
 
-  function showKeyboardFocus(event: FocusEvent<HTMLDivElement>) {
-    const target = event.target;
-    if (!target.matches(':focus-visible') || window.innerWidth >= 1024) return;
-    window.requestAnimationFrame(() => {
-      const panel = product.current;
-      if (!panel || document.activeElement !== target) return;
-      if (getComputedStyle(panel).position !== 'sticky') return;
-      const obstruction = panel.getBoundingClientRect();
-      const control = target.getBoundingClientRect();
-      if (
-        obstruction.bottom > control.top &&
-        obstruction.top < control.bottom
-      ) {
-        window.scrollBy(0, control.top - obstruction.bottom - 8);
-      }
-    });
-  }
-
   return (
     <div className={styles.chapter} data-phase={phase}>
-      <div className={styles.narrative} onFocusCapture={showKeyboardFocus}>
+      <div className={styles.narrative} onFocusCapture={showMobileChapterFocus}>
         <p className={styles.mono}>
           {CHAPTER_ONE.kicker} · {CHAPTER_ONE.title}
         </p>
@@ -415,7 +394,66 @@ export function ChapterOne({
         )}
       </div>
 
-      <div className={styles.side} ref={product}>
+      <ChapterProduct
+        className={styles.side}
+        compactBudget={
+          used > BUDGET_HOURS
+            ? `Вручную · перерасход ${h(used - BUDGET_HOURS)}`
+            : `Вручную · осталось ${h(BUDGET_HOURS - used)}`
+        }
+        preview={
+          <>
+            {revealed && (
+              <div
+                className={styles.compare}
+                role="group"
+                aria-label={PROOF.compare}
+              >
+                <span className={styles.mono}>{PROOF.compare}</span>
+                <button
+                  type="button"
+                  aria-pressed={!showMine}
+                  onClick={() => setShowMine(false)}
+                >
+                  {PROOF.yourPage}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={showMine}
+                  onClick={() => setShowMine(true)}
+                >
+                  {PROOF.myPage}
+                </button>
+              </div>
+            )}
+            <Stage
+              features={showMine ? MANDATORY_FEATURE_IDS : ordered}
+              fresh={showMine ? null : fresh}
+              device={device}
+              onDeviceChange={setDevice}
+              label={showMine ? 'Моя страница' : 'Ваш продукт'}
+            />
+          </>
+        }
+        afterPreview={
+          <section className={styles.journal} aria-labelledby="p73-journal">
+            <h2 id="p73-journal" className={styles.mono}>
+              {JOURNAL.title}
+            </h2>
+            {journal.length === 0 ? (
+              <p className={styles.small}>{JOURNAL.empty}</p>
+            ) : (
+              <ol className={styles.journalList}>
+                {journal.slice(0, 6).map((e) => (
+                  <li key={e.id} data-optional={e.optional || undefined}>
+                    {e.text}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        }
+      >
         <div className={styles.rulers}>
           <HourRuler
             features={ordered}
@@ -430,53 +468,7 @@ export function ChapterOne({
             />
           )}
         </div>
-        {revealed && (
-          <div
-            className={styles.compare}
-            role="group"
-            aria-label={PROOF.compare}
-          >
-            <span className={styles.mono}>{PROOF.compare}</span>
-            <button
-              type="button"
-              aria-pressed={!showMine}
-              onClick={() => setShowMine(false)}
-            >
-              {PROOF.yourPage}
-            </button>
-            <button
-              type="button"
-              aria-pressed={showMine}
-              onClick={() => setShowMine(true)}
-            >
-              {PROOF.myPage}
-            </button>
-          </div>
-        )}
-        <Stage
-          features={showMine ? MANDATORY_FEATURE_IDS : ordered}
-          fresh={showMine ? null : fresh}
-          device={device}
-          onDeviceChange={setDevice}
-          label={showMine ? 'Моя страница' : 'Ваш продукт'}
-        />
-        <section className={styles.journal} aria-labelledby="p73-journal">
-          <h2 id="p73-journal" className={styles.mono}>
-            {JOURNAL.title}
-          </h2>
-          {journal.length === 0 ? (
-            <p className={styles.small}>{JOURNAL.empty}</p>
-          ) : (
-            <ol className={styles.journalList}>
-              {journal.slice(0, 6).map((e) => (
-                <li key={e.id} data-optional={e.optional || undefined}>
-                  {e.text}
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
-      </div>
+      </ChapterProduct>
     </div>
   );
 }

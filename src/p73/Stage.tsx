@@ -55,11 +55,10 @@ export function Stage({
       `[data-preview-block="${block}"]`,
     );
     const scroller = root.querySelector<HTMLElement>('[data-stage-scroll]');
-    if (!el) return;
+    if (!el || !scroller) return;
     el.classList.add('p73-fresh');
-    // The frame rescales after a block mounts; scroll once layout settles.
-    const settle = window.setTimeout(() => {
-      if (!scroller) return;
+    const centreBlock = () => {
+      if (!scroller.clientHeight) return;
       const box = el.getBoundingClientRect();
       const view = scroller.getBoundingClientRect();
       const centred =
@@ -74,7 +73,16 @@ export function Stage({
         top: Math.max(0, centred),
         behavior: reduce ? 'auto' : 'smooth',
       });
-    }, 140);
+    };
+    // The frame rescales after a block mounts; scroll once layout settles.
+    const settle = window.setTimeout(centreBlock, 140);
+    let hidden = !scroller.clientHeight;
+    const resize = new ResizeObserver(() => {
+      const visible = scroller.clientHeight > 0;
+      if (window.innerWidth < 1024 && hidden && visible) centreBlock();
+      hidden = !visible;
+    });
+    resize.observe(scroller);
     const timer = window.setTimeout(
       () => el.classList.remove('p73-fresh'),
       1600,
@@ -82,6 +90,7 @@ export function Stage({
     return () => {
       window.clearTimeout(settle);
       window.clearTimeout(timer);
+      resize.disconnect();
       el.classList.remove('p73-fresh');
     };
   }, [fresh, features]);

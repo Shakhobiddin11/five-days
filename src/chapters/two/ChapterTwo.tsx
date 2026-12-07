@@ -125,28 +125,18 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
   });
   const { build } = hoursBreakdown(state);
 
-  const product = (
-    <>
-      <HourRuler
-        segments={segments}
-        fresh={fresh}
-        label="Модельные часы сборки · сам и с AI"
-        status={`${hours(build)} из ${hours(BUDGET_HOURS)}`}
-        marker={
-          owed > 0 && build + owed <= BUDGET_HOURS
-            ? { at: build + owed, text: `+ проверка ≈ ${hours(owed)}` }
-            : undefined
-        }
-      />
-      <Stage
-        preview={stagePreview(plan, device)}
-        fresh={fresh && blockOf(fresh)}
-        notes={notes}
-        label="Ваш продукт"
-        caption="Ваш продукт · собирается"
-        onDeviceChange={setDevice}
-      />
-    </>
+  const budget = (
+    <HourRuler
+      segments={segments}
+      fresh={fresh}
+      label="Модельные часы сборки · сам и с AI"
+      status={`${hours(build)} из ${hours(BUDGET_HOURS)}`}
+      marker={
+        owed > 0 && build + owed <= BUDGET_HOURS
+          ? { at: build + owed, text: `+ проверка ≈ ${hours(owed)}` }
+          : undefined
+      }
+    />
   );
 
   const card = (id: FeatureId) => {
@@ -369,7 +359,17 @@ export function ChapterTwo({ state, dispatch }: ChapterProps) {
     <ChapterLayout
       kicker="Глава 2 из 5 · Команда"
       story={story}
-      product={product}
+      product={budget}
+      preview={
+        <Stage
+          preview={stagePreview(plan, device)}
+          fresh={fresh && blockOf(fresh)}
+          notes={notes}
+          label="Ваш продукт"
+          caption="Ваш продукт · собирается"
+          onDeviceChange={setDevice}
+        />
+      }
       pinned={phase !== 'proof'}
     />
   );

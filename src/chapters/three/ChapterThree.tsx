@@ -159,7 +159,7 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
           )}
         </>
       }
-      product={
+      preview={
         showPlan ? (
           <Stage
             preview={previewState({ ...state, step: 'day4' }, device)}
@@ -185,7 +185,10 @@ export function ChapterThree({ state, dispatch, restored }: ChapterProps) {
                 : []
             }
           />
-        ) : (
+        ) : undefined
+      }
+      product={
+        !showPlan && (
           <BackReplayProduct
             phase={phase}
             backRef={back}

@@ -29,6 +29,7 @@ import {
   stagePreview,
   type Segment,
 } from '../kit';
+import { mobileChapterTop } from '../kit/ChapterProduct';
 import { REQUIREMENTS } from '../story/one.ru';
 import {
   LAYER_STORY,
@@ -165,13 +166,7 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
           ? row?.querySelector('[data-layer-decision]')
           : row;
     if (!target) return;
-    const panel = document.querySelector('[data-chapter-product]');
-    const sticky = panel && getComputedStyle(panel).position === 'sticky';
-    const top =
-      (sticky
-        ? panel.getBoundingClientRect().bottom
-        : (document.querySelector('header')?.getBoundingClientRect().bottom ??
-          0)) + 8;
+    const top = mobileChapterTop() + 8;
     const shift = target.getBoundingClientRect().top - top;
     if (Math.abs(shift) > 4)
       window.scrollBy({
@@ -408,13 +403,6 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
         <p className={styles.demoNote}>{POLISH.demoNote}</p>
       )}
     </div>
-  );
-
-  const product = (
-    <>
-      {budget}
-      {(!phone || phase === 'proof') && comparison}
-    </>
   );
 
   let story;
@@ -684,7 +672,8 @@ export function ChapterFour({ state, dispatch }: ChapterProps) {
     <ChapterLayout
       kicker="Глава 4 из 5 · Отделка"
       story={story}
-      product={product}
+      product={budget}
+      preview={!phone || phase === 'proof' ? comparison : undefined}
       pinned={phase !== 'proof'}
     />
   );
