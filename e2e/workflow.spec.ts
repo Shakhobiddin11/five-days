@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { COPY } from '../src/content/copy.ru';
 import { ANCHORS } from '../src/workflow/copy.ru';
 
 test('AI Workflow: ten anchored items, jump without leaving the route', async ({
@@ -94,6 +95,9 @@ for (const width of [320, 375]) {
     await page.setViewportSize({ width, height: 812 });
     for (const hash of ['#/workflow', '#/stack']) {
       await page.goto(`/${hash}`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        hash === '#/workflow' ? COPY.workflowTitle : COPY.stack,
+      );
       await page.evaluate(async () => {
         await document.fonts.ready;
         document.querySelectorAll('details').forEach((d) => (d.open = true));
