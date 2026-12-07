@@ -21,6 +21,7 @@ import { budgetReason } from '../../journey/FlawHunt';
 import styles from '../../journey/Days345.module.css';
 import type { PreflightFinding } from '../../qa/runPreflight';
 import { ChapterLayout, Reveal, Situation } from '../kit';
+import { mobileChapterTop } from '../kit/ChapterProduct';
 import parts from '../parts.module.css';
 import { fiveStory } from '../story/five.ru';
 import { POLISH } from '../story/four.ru';
@@ -282,7 +283,10 @@ function focusDecision(
   target.focus({ preventScroll: true });
   const bounds = target.getBoundingClientRect();
   const header = document.querySelector('[data-journey-header]');
-  let visibleTop = header?.getBoundingClientRect().bottom ?? 0;
+  let visibleTop =
+    window.innerWidth < 1024
+      ? mobileChapterTop()
+      : (header?.getBoundingClientRect().bottom ?? 0);
   const product = target
     .closest('[data-pinned]')
     ?.querySelector('[data-chapter-product]');
@@ -845,7 +849,7 @@ export function ChapterFive({ state, dispatch, onRelease }: ChapterProps) {
     <ChapterLayout
       kicker="Глава 5 из 5 · Выпуск"
       story={story}
-      product={
+      preview={
         <VerificationStage
           preview={previewState(state, device)}
           phase={phase}

@@ -99,9 +99,14 @@ export function Stage({
       frame = requestAnimationFrame(place);
     });
     const timer = window.setTimeout(place, 180);
+    const resize = new ResizeObserver(() => {
+      if (window.innerWidth < 1024 && box.clientHeight > 0) place();
+    });
+    resize.observe(box);
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
+      resize.disconnect();
     };
   }, [target, notesKey, preview, expanded]);
 

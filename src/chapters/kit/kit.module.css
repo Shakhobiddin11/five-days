@@ -101,6 +101,7 @@
 /* ---------- Layout ---------- */
 
 .layout {
+  --chapter-gutter: var(--page-gutter, 16px);
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -117,7 +118,7 @@
   --stage-h: 30svh;
 }
 
-/* On phones the pinned product stays under half the screen. */
+/* Keep the inline stage and its tool row compact on phones. */
 @media (max-width: 1023px) {
   .layout[data-pinned='true'] .product {
     gap: var(--space-2);
@@ -126,12 +127,10 @@
   .layout[data-pinned='true'] .track {
     margin-block: 18px 16px;
   }
-  /* One line for the ruler's title and total, one row of tools: the
-     pinned product stays well under half the screen. */
   .layout[data-pinned='true'] .rulerHead {
     flex-wrap: nowrap;
   }
-  /* P7.5: the ruler's caption is read, not shown, while pinned (the header
+  /* The ruler's caption is read, not shown in the compact layout (the header
      already says how many hours remain), so its total and «Расчёт часов»
      share one row; a long over-budget total may still wrap. */
   .layout[data-pinned='true'] .rulerHead > :first-child {
@@ -160,7 +159,7 @@
   }
 }
 
-@media (min-height: 651px) {
+@media (min-width: 1024px) and (min-height: 651px) {
   .layout[data-pinned='true'] .product:not(:has([data-expanded])) {
     position: sticky;
     top: var(--header-height);
