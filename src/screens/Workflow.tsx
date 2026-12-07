@@ -229,7 +229,8 @@ export function Workflow({
     : LINKS.worklog;
   const { sessions, aggregates: agg } = data;
   const block = (n: number) => data.narrative.find((b) => b.number === n);
-  const planned = block(2)?.table ?? [];
+  const timeBlock = block(2);
+  const planned = timeBlock?.table ?? [];
   const contexts = sessions.filter((s) => s.context);
   const { receipts, others } = receiptSessions(sessions);
   const phases = Object.entries(agg.minutesByPhase) as [WorklogPhase, number][];
@@ -312,16 +313,18 @@ export function Workflow({
                 {WF.sessionsCount(row.sessions)}
               </p>
               <dl className={styles.fields}>
-                <div className={styles.field}>
-                  <dt>{WF.model}</dt>
-                  <dd>
-                    {row.models.length
-                      ? Array.from(new Set(row.models.map(displayModel))).join(
-                          ', ',
-                        )
-                      : WF.modelUnknown}
-                  </dd>
-                </div>
+                {row.actor !== 'me' ? (
+                  <div className={styles.field}>
+                    <dt>{WF.model}</dt>
+                    <dd>
+                      {row.models.length
+                        ? Array.from(
+                            new Set(row.models.map(displayModel)),
+                          ).join(', ')
+                        : WF.modelUnknown}
+                    </dd>
+                  </div>
+                ) : null}
                 <div className={styles.field}>
                   <dt>{WF.phases}</dt>
                   <dd>{row.phases.map((p) => PHASE_LABEL[p]).join(', ')}</dd>
@@ -506,6 +509,13 @@ export function Workflow({
               agg.estimatedDurationCount,
             )}
           </p>
+        ) : null}
+        {timeBlock &&
+        (timeBlock.paragraphs.length || timeBlock.items.length) ? (
+          <>
+            <h3 className={styles.h3}>{WF.ownerTime}</h3>
+            <Narrative block={timeBlock} />
+          </>
         ) : null}
         <h3 className={styles.h3}>{WF.planned}</h3>
         <p className={styles.muted}>{WF.plannedNote}</p>

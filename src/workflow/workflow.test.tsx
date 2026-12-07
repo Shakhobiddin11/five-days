@@ -95,6 +95,44 @@ describe('Workflow screen', () => {
     expect(tokens.textContent).not.toMatch(/\d{3,}/);
   });
 
+  it('displays the owner estimate from the worklog apart from session totals and model time', () => {
+    const data = evidence(sessions);
+    data.narrative[0]!.paragraphs = [
+      'Оценка автора — около 30 часов.',
+      'Часы в симуляции — 25,5.',
+    ];
+    data.narrative[0]!.items = ['Первый день — по воспоминаниям автора.'];
+    const { container } = render(<Workflow evidence={data} />);
+    const time = within(container.querySelector('#time')!.closest('section')!);
+    expect(time.getByRole('heading', { name: WF.recorded })).toBeTruthy();
+    expect(time.getByRole('heading', { name: WF.ownerTime })).toBeTruthy();
+    expect(time.getByText('Оценка автора — около 30 часов.')).toBeTruthy();
+    expect(time.getByText('Часы в симуляции — 25,5.')).toBeTruthy();
+    expect(
+      time.getByText('Первый день — по воспоминаниям автора.'),
+    ).toBeTruthy();
+    expect(time.getByRole('table').textContent).not.toMatch(/30|25,5/);
+    expect(data.aggregates.recordedMinutes).toBe(0);
+    expect(data.aggregates.estimatedMinutes).toBe(0);
+  });
+
+  it('omits the model field from the human participant card only', () => {
+    render(<Workflow evidence={evidence(sessions)} />);
+    const owner = screen.getByRole('heading', { name: /^Я$/ });
+    const codex = screen.getByRole('heading', { name: /^Codex$/ });
+    const claude = screen.getByRole('heading', {
+      name: /^Claude Code$/,
+    });
+    expect(within(owner.closest('article')!).queryByText(WF.model)).toBeNull();
+    expect(within(owner.closest('article')!).getByText(WF.phases)).toBeTruthy();
+    expect(
+      within(codex.closest('article')!).getByText(WF.modelUnknown),
+    ).toBeTruthy();
+    expect(
+      within(claude.closest('article')!).getByText('fixture-model'),
+    ).toBeTruthy();
+  });
+
   it('sums only recorded minutes', () => {
     const timed = [
       session('s-x', { durationMin: 90 }),

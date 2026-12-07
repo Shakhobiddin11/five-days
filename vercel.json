@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "codex/final-submission": false
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
